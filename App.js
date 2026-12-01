@@ -2289,48 +2289,9 @@ function MainApp() {
             savedCloudEventId = createdEv.id;
           }
         }
-
-        // Atualiza imediatamente o snapshot da banda na API
-        try {
-          const snap = typeof bandObj.syncDataJson === 'string' ? JSON.parse(bandObj.syncDataJson) : (bandObj.syncDataJson || {});
-          if (!Array.isArray(snap.setlists)) snap.setlists = [];
-          
-          // Remove versão anterior se renomeada ou com data alterada
-          snap.setlists = snap.setlists.filter(sl => {
-            if (setlistId && String(sl.id) === String(setlistId)) return false;
-            if (savedCloudEventId && (sl.cloudEventId === savedCloudEventId || sl.id === `cloud_ev_${savedCloudEventId}`)) return false;
-            if (originalName && norm(sl.name) === norm(originalName) && String(sl.date || '').trim() === String(originalDate || '').trim()) return false;
-            if (norm(sl.name) === norm(setlistData.name) && String(sl.date || '').trim() === String(setlistData.date || '').trim()) return false;
-            return true;
-          });
-
-          // Insere a versão atualizada
-          snap.setlists.push({
-            id: savedCloudEventId ? `cloud_ev_${savedCloudEventId}` : (setlistId || `cloud_sl_${Date.now()}`),
-            cloudEventId: savedCloudEventId || null,
-            name: setlistData.name,
-            title: setlistData.name,
-            type: setlistData.type || 'show',
-            date: setlistData.date || '',
-            time: setlistData.time || '',
-            local: setlistData.local || '',
-            cachê: cleanCache,
-            cache: cleanCache,
-            notes: setlistData.notes || '',
-            cacheStatus: cacheStatus,
-            songs: setlistData.songIds || []
-          });
-
-          await bandService.updateBandSyncDataJson(bandObj.id, snap);
-        } catch (snapErr) {
-          console.warn('Erro ao atualizar snapshot em memória da banda:', snapErr);
-        }
-
-        // Commit direto na API da nuvem (fonte da verdade)
-        await bandService.commitBandToCloud(bandObj.id);
       }
 
-      // ── PRIORIDADE 2: CÓPIA OFFLINE NO SQLITE (DEPOIS QUE A API CONFIRMOU) ──
+      // ── PRIORIDADE 2: CÓPIA OFFLINE NO SQLITE (ANTES DO COMMIT DO SNAPSHOT DA BANDA) ──
       let savedSetlistId = existingSetlist?.id || setlistId;
       try {
         if (savedSetlistId) {
@@ -2370,6 +2331,49 @@ function MainApp() {
         }
       } catch (offlineErr) {
         console.warn('Cópia offline no SQLite avisou erro não fatal:', offlineErr);
+      }
+
+      // ── PRIORIDADE 3: ATUALIZA SNAPSHOT DA BANDA E COMMITA NA API ──
+      if (isOnlineBand) {
+        try {
+          const freshBand = (await bandService.getBandById(bandObj.id)) || bandObj;
+          const snap = typeof freshBand.syncDataJson === 'string' ? JSON.parse(freshBand.syncDataJson) : (freshBand.syncDataJson || {});
+          if (!Array.isArray(snap.setlists)) snap.setlists = [];
+
+          // Remove versão anterior se renomeada ou com data alterada
+          snap.setlists = snap.setlists.filter(sl => {
+            if (setlistId && String(sl.id) === String(setlistId)) return false;
+            if (savedSetlistId && String(sl.id) === String(savedSetlistId)) return false;
+            if (savedCloudEventId && (sl.cloudEventId === savedCloudEventId || sl.id === `cloud_ev_${savedCloudEventId}`)) return false;
+            if (originalName && norm(sl.name) === norm(originalName) && String(sl.date || '').trim() === String(originalDate || '').trim()) return false;
+            if (norm(sl.name) === norm(setlistData.name) && String(sl.date || '').trim() === String(setlistData.date || '').trim()) return false;
+            return true;
+          });
+
+          // Insere a versão atualizada
+          snap.setlists.push({
+            id: savedCloudEventId ? `cloud_ev_${savedCloudEventId}` : (savedSetlistId || setlistId || `cloud_sl_${Date.now()}`),
+            cloudEventId: savedCloudEventId || null,
+            name: setlistData.name,
+            title: setlistData.name,
+            type: setlistData.type || 'show',
+            date: setlistData.date || '',
+            time: setlistData.time || '',
+            local: setlistData.local || '',
+            cachê: cleanCache,
+            cache: cleanCache,
+            notes: setlistData.notes || '',
+            cacheStatus: cacheStatus,
+            songs: setlistData.songIds || []
+          });
+
+          await bandService.updateBandSyncDataJson(bandObj.id, snap);
+        } catch (snapErr) {
+          console.warn('Erro ao atualizar snapshot em memória da banda:', snapErr);
+        }
+
+        // Commit direto na API da nuvem (fonte da verdade)
+        await bandService.commitBandToCloud(bandObj.id);
       }
 
       await reloadAllData();

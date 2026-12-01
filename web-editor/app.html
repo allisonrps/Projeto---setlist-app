@@ -9766,9 +9766,20 @@
         if (res.ok) {
           const events = await res.json();
           if (Array.isArray(events)) {
-            myEvents = events;
+            const unsyncedLocal = (myEvents || []).filter(e => String(e.id || '').startsWith('local_'));
+            const normalized = events.map(ev => ({
+              ...ev,
+              local: ev.local || ev.location || '',
+              location: ev.location || ev.local || '',
+              band: ev.band || ev.bandName || '',
+              cache: ev.cache ?? ev.cacheValue ?? ''
+            }));
+            myEvents = [...normalized, ...unsyncedLocal];
             localStorage.setItem(EVENTS_CACHE_KEY, JSON.stringify(myEvents));
             renderProfileAgenda();
+            if (currentBandData && typeof renderBandAgendaTab === 'function') {
+              renderBandAgendaTab(currentBandData, currentBandSyncData);
+            }
           }
         }
       } catch (e) {
@@ -9939,6 +9950,10 @@
             loadOnlineSongs(),
             loadOnlineEvents()
           ]);
+          renderProfileBandsTab();
+          renderProjectsMainView();
+          renderProfileAgenda();
+          updateBandOptionsInEventModal();
           updateSongbookUI();
         } else {
           showAuthModal('login');
@@ -12227,7 +12242,49 @@
         ? syncData.members.length
         : (band?.membersCount || band?.members?.length || 0);
 
-      const setlists = syncData?.setlists || [];
+      const rawSetlists = Array.isArray(syncData?.setlists) ? syncData.setlists : [];
+      const setlists = [...rawSetlists];
+
+      // Mescla eventos da API (/Events) vinculados a esta banda que ainda não constam no syncDataJson
+      if (bandId && Array.isArray(myEvents) && myEvents.length > 0) {
+        const bandNameLower = (band?.name || '').trim().toLowerCase();
+        myEvents.forEach(ev => {
+          const evBandId = ev.bandId != null ? String(ev.bandId) : '';
+          const evBandName = (ev.bandName || ev.band || '').trim().toLowerCase();
+          const belongsToBand = (evBandId && evBandId === String(bandId)) ||
+            (!evBandId && bandNameLower && evBandName && evBandName === bandNameLower);
+          if (!belongsToBand) return;
+
+          const evTitleNorm = (ev.title || ev.name || '').trim().toLowerCase();
+          const evDateNorm = normalizeDateStr(ev.date);
+          const alreadyExists = setlists.some(sl => {
+            if (ev.id != null && (String(sl.cloudEventId) === String(ev.id) || String(sl.id) === `cloud_ev_${ev.id}`)) return true;
+            const slTitleNorm = (sl.name || sl.title || '').trim().toLowerCase();
+            const slDateNorm = normalizeDateStr(sl.date);
+            return evTitleNorm && slTitleNorm === evTitleNorm && evDateNorm && slDateNorm === evDateNorm;
+          });
+
+          if (!alreadyExists) {
+            const isReh = (ev.type === 'rehearsal') || ((ev.eventType || '').toLowerCase() === 'rehearsal') || evTitleNorm.includes('ensaio');
+            setlists.push({
+              id: ev.id != null ? `cloud_ev_${ev.id}` : `ev_${Math.random()}`,
+              cloudEventId: ev.id != null ? ev.id : null,
+              name: ev.title || ev.name || 'Evento',
+              title: ev.title || ev.name || 'Evento',
+              type: isReh ? 'rehearsal' : 'show',
+              date: evDateNorm,
+              time: ev.time || '',
+              local: ev.location || ev.local || '',
+              cachê: ev.cacheValue ?? ev.cache ?? '',
+              cache: ev.cacheValue ?? ev.cache ?? '',
+              notes: ev.notes || '',
+              songs: [],
+              fromCloudEvent: true
+            });
+          }
+        });
+      }
+
       const finances = Array.isArray(syncData?.finances) ? syncData.finances : [];
 
       let showsCount = 0;
@@ -12370,12 +12427,21 @@
             } catch (e) {}
           }
 
+          const localDirty = localStorage.getItem(`bandlink_band_${band.id}_dirty`) === '1';
           const localSavedAt = parseInt(localStorage.getItem(`bandlink_band_${band.id}_savedAt`) || '0', 10);
           const localCached = localStorage.getItem(`bandlink_band_${band.id}_sync`);
+          const parsedLocal = localCached ? parseJsonSafe(localCached) : null;
+          const parsedCloud = band.syncDataJson ? parseJsonSafe(band.syncDataJson) : null;
+          const cloudTime = Math.max(
+            band.lastSyncedAt ? new Date(band.lastSyncedAt).getTime() : 0,
+            band.updatedAt ? new Date(band.updatedAt).getTime() : 0,
+            parsedCloud?.updatedAt ? new Date(parsedCloud.updatedAt).getTime() : 0
+          );
+          const localTime = parsedLocal?.updatedAt ? new Date(parsedLocal.updatedAt).getTime() : localSavedAt;
 
-          if (localCached && localSavedAt > 0) {
+          // Só usa cache local se houver edição local NÃO sincronizada (dirty) E mais recente que a nuvem
+          if (localDirty && localCached && localTime > cloudTime + 2000) {
             band.syncDataJson = localCached;
-            // Se houver alterações locais mais recentes, mantém e sincroniza em background com a nuvem
             if (getAuthHeaders().Authorization) {
               fetch(`${API_URL}/Bands/${band.id}/sync`, {
                 method: 'POST',
@@ -12384,46 +12450,20 @@
                   name: band.name,
                   syncDataJson: localCached
                 })
+              }).then(r => {
+                if (r && r.ok) localStorage.removeItem(`bandlink_band_${band.id}_dirty`);
               }).catch(() => {});
             }
           } else if (band.syncDataJson) {
+            // Nuvem é a fonte da verdade — atualiza o cache local sem sobrescrever a nuvem
             localStorage.setItem(`bandlink_band_${band.id}_sync`, band.syncDataJson);
-          }
-        }
-
-        // Pull cloud setlists / events to auto-populate the agenda
-        const cloudEvents = [];
-        for (const band of myBands) {
-          let syncData = parseJsonSafe(band.syncDataJson);
-          if (syncData) {
-            const bandSetlists = syncData.setlists || syncData.events || [];
-            bandSetlists.forEach(s => {
-              if ((s.date && String(s.date).trim()) || (s.local && String(s.local).trim())) {
-                cloudEvents.push({
-                  id: s.id || `setlist_${band.id}_${Math.random()}`,
-                  title: s.name || s.title || `Show - ${band.name}`,
-                  date: normalizeDateStr(s.date),
-                  time: s.time || '',
-                  local: s.local || '',
-                  band: band.name,
-                  cache: s['cachê'] || s.cache || '',
-                  notes: s.notes || '',
-                  fromCloud: true
-                });
-              }
-            });
-          }
-        }
-
-        if (cloudEvents.length > 0) {
-          const merged = [...cloudEvents];
-          myEvents.forEach(localEv => {
-            if (!merged.some(m => m.id === localEv.id || (m.title === localEv.title && m.date === localEv.date))) {
-              merged.push(localEv);
+            localStorage.removeItem(`bandlink_band_${band.id}_dirty`);
+            if (cloudTime > 0) {
+              localStorage.setItem(`bandlink_band_${band.id}_savedAt`, String(cloudTime));
             }
-          });
-          myEvents = merged;
-          saveEventsCache();
+          } else if (localCached) {
+            band.syncDataJson = localCached;
+          }
         }
 
         renderProfileBandsTab();
@@ -12856,20 +12896,25 @@
             const fullData = await res.json();
             band = { ...(band || {}), ...fullData };
             const cloudSync = fullData.syncDataJson || fullData.SyncDataJson;
+            const localDirty = localStorage.getItem(`bandlink_band_${bandId}_dirty`) === '1';
             const localSavedRaw = localStorage.getItem(`bandlink_band_${bandId}_sync`);
             const localSavedAt = parseInt(localStorage.getItem(`bandlink_band_${bandId}_savedAt`) || '0', 10);
             const parsedLocal = localSavedRaw ? parseJsonSafe(localSavedRaw) : null;
 
             let shouldPreferLocal = false;
-            if (parsedLocal && cloudSync) {
+            if (localDirty && parsedLocal && cloudSync) {
               const parsedCloud = parseJsonSafe(cloudSync);
-              const cloudTime = parsedCloud?.updatedAt ? new Date(parsedCloud.updatedAt).getTime() : 0;
+              const cloudTime = Math.max(
+                fullData.lastSyncedAt ? new Date(fullData.lastSyncedAt).getTime() : 0,
+                fullData.updatedAt ? new Date(fullData.updatedAt).getTime() : 0,
+                parsedCloud?.updatedAt ? new Date(parsedCloud.updatedAt).getTime() : 0
+              );
               const localTime = parsedLocal?.updatedAt ? new Date(parsedLocal.updatedAt).getTime() : localSavedAt;
               if (localTime > cloudTime + 2000) {
                 shouldPreferLocal = true;
                 currentBandSyncData = parsedLocal;
                 band.syncDataJson = localSavedRaw;
-                console.log(`[BandSync] Preservando edições locais mais recentes (${new Date(localTime).toISOString()} > ${new Date(cloudTime).toISOString()}). Reenviando à nuvem...`);
+                console.log(`[BandSync] Preservando edições locais pendentes (${new Date(localTime).toISOString()} > ${new Date(cloudTime).toISOString()}). Reenviando à nuvem...`);
                 setTimeout(() => { persistCurrentBandSync(false, false); }, 600);
               }
             }
@@ -12879,12 +12924,59 @@
               if (parsedCloud) {
                 currentBandSyncData = parsedCloud;
                 band.syncDataJson = cloudSync;
+                const cloudTime = Math.max(
+                  fullData.lastSyncedAt ? new Date(fullData.lastSyncedAt).getTime() : 0,
+                  fullData.updatedAt ? new Date(fullData.updatedAt).getTime() : 0,
+                  parsedCloud?.updatedAt ? new Date(parsedCloud.updatedAt).getTime() : 0
+                );
                 localStorage.setItem(`bandlink_band_${bandId}_sync`, cloudSync);
-                localStorage.setItem(`bandlink_band_${bandId}_savedAt`, Date.now().toString());
+                localStorage.removeItem(`bandlink_band_${bandId}_dirty`);
+                if (cloudTime > 0) {
+                  localStorage.setItem(`bandlink_band_${bandId}_savedAt`, String(cloudTime));
+                }
               }
             } else if (!currentBandSyncData && parsedLocal) {
               currentBandSyncData = parsedLocal;
               band.syncDataJson = localSavedRaw;
+            }
+
+            // Garante que eventos da API (/Events) vinculados a esta banda estejam disponíveis no currentBandSyncData.setlists
+            if (Array.isArray(myEvents) && myEvents.length > 0) {
+              if (!currentBandSyncData) currentBandSyncData = { members: [], setlists: [], songs: [], finances: [] };
+              if (!Array.isArray(currentBandSyncData.setlists)) currentBandSyncData.setlists = [];
+              const bandNameLower = (band?.name || '').trim().toLowerCase();
+              myEvents.forEach(ev => {
+                const evBandId = ev.bandId != null ? String(ev.bandId) : '';
+                const evBandName = (ev.bandName || ev.band || '').trim().toLowerCase();
+                const belongsToBand = (evBandId && evBandId === String(bandId)) ||
+                  (!evBandId && bandNameLower && evBandName && evBandName === bandNameLower);
+                if (!belongsToBand) return;
+
+                const evTitleNorm = (ev.title || ev.name || '').trim().toLowerCase();
+                const evDateNorm = normalizeDateStr(ev.date);
+                const exists = currentBandSyncData.setlists.some(sl => {
+                  if (ev.id != null && (String(sl.cloudEventId) === String(ev.id) || String(sl.id) === `cloud_ev_${ev.id}`)) return true;
+                  return evTitleNorm && (sl.name || sl.title || '').trim().toLowerCase() === evTitleNorm && evDateNorm && normalizeDateStr(sl.date) === evDateNorm;
+                });
+                if (!exists) {
+                  const isReh = (ev.type === 'rehearsal') || ((ev.eventType || '').toLowerCase() === 'rehearsal') || evTitleNorm.includes('ensaio');
+                  currentBandSyncData.setlists.push({
+                    id: ev.id != null ? `cloud_ev_${ev.id}` : `ev_${Math.random()}`,
+                    cloudEventId: ev.id != null ? ev.id : null,
+                    name: ev.title || ev.name || 'Evento',
+                    title: ev.title || ev.name || 'Evento',
+                    type: isReh ? 'rehearsal' : 'show',
+                    date: evDateNorm,
+                    time: ev.time || '',
+                    local: ev.location || ev.local || '',
+                    cachê: ev.cacheValue ?? ev.cache ?? '',
+                    cache: ev.cacheValue ?? ev.cache ?? '',
+                    notes: ev.notes || '',
+                    songs: [],
+                    fromCloudEvent: true
+                  });
+                }
+              });
             }
             if (Array.isArray(fullData.members) && fullData.members.length > 0) {
               if (!currentBandSyncData) currentBandSyncData = { members: [], setlists: [], songs: [], finances: [] };
@@ -14157,6 +14249,7 @@
       if (bandId) {
         localStorage.setItem(`bandlink_band_${bandId}_sync`, serialized);
         localStorage.setItem(`bandlink_band_${bandId}_savedAt`, Date.now().toString());
+        localStorage.setItem(`bandlink_band_${bandId}_dirty`, '1');
       }
 
       if (skipApi || !bandId || typeof API_URL === 'undefined') {
@@ -14191,6 +14284,7 @@
         if (res.ok) {
           console.log(`[BandSync] Banda ${bandId} sincronizada com sucesso na nuvem.`);
           localStorage.setItem(`bandlink_band_${bandId}_savedAt`, Date.now().toString());
+          localStorage.removeItem(`bandlink_band_${bandId}_dirty`);
           if (showFeedback) {
             showToast('Alterações salvas na nuvem com sucesso!', 'success');
           }
@@ -16331,7 +16425,11 @@
         } else if (typeof identifier === 'number') {
           idx = identifier;
         } else if (typeof identifier === 'string') {
-          const foundIdx = setlists.findIndex(s => String(s.id) === String(identifier));
+          const foundIdx = setlists.findIndex(s =>
+            String(s.id) === String(identifier) ||
+            (s.cloudEventId != null && String(s.cloudEventId) === String(identifier)) ||
+            String(s.id) === `cloud_ev_${identifier}`
+          );
           if (foundIdx >= 0) {
             idx = foundIdx;
           } else {
@@ -19055,8 +19153,8 @@
           const titleEl = document.getElementById('eventTitle'); if (titleEl) titleEl.value = ev.title || '';
           const dateEl = document.getElementById('eventDate'); if (dateEl) dateEl.value = ev.date || '';
           const timeEl = document.getElementById('eventTime'); if (timeEl) timeEl.value = ev.time || '';
-          const locEl = document.getElementById('eventLocal'); if (locEl) locEl.value = ev.local || '';
-          const cacheEl = document.getElementById('eventCache'); if (cacheEl) cacheEl.value = ev.cache || '';
+          const locEl = document.getElementById('eventLocal'); if (locEl) locEl.value = ev.local || ev.location || '';
+          const cacheEl = document.getElementById('eventCache'); if (cacheEl) cacheEl.value = ev.cache ?? ev.cacheValue ?? '';
           const notesEl = document.getElementById('eventNotes'); if (notesEl) notesEl.value = ev.notes || '';
         }
       }
@@ -19065,6 +19163,8 @@
     function getMusicianAggregatedEvents() {
       const aggregated = [];
       const seenKeys = new Set();
+      const seenCloudEventIds = new Set();
+      const seenBandTitleDates = new Set();
 
       // 1. Coleta todas as bandas disponíveis
       const bandsToCheck = [...(myBands || [])];
@@ -19130,9 +19230,17 @@
             myShareNum = activeMemCount > 0 ? (cacheNum / activeMemCount) : cacheNum;
           }
 
-          const uniqueKey = sl.id ? `id_${sl.id}` : `val_${band.id}_${sName}_${dateStr}`;
-          if (!seenKeys.has(uniqueKey)) {
+          const normTitle = sName.trim().toLowerCase();
+          const uniqueKey = sl.id ? `band_${band.id}_sl_${sl.id}` : `val_${band.id}_${normTitle}_${dateStr}`;
+          const bandTitleDateKey = normTitle && dateStr ? `btd_${band.id}_${normTitle}_${dateStr}` : null;
+
+          if (!seenKeys.has(uniqueKey) && (!bandTitleDateKey || !seenBandTitleDates.has(bandTitleDateKey))) {
             seenKeys.add(uniqueKey);
+            if (bandTitleDateKey) seenBandTitleDates.add(bandTitleDateKey);
+            if (sl.cloudEventId != null) seenCloudEventIds.add(String(sl.cloudEventId));
+            if (typeof sl.id === 'string' && sl.id.startsWith('cloud_ev_')) {
+              seenCloudEventIds.add(sl.id.replace('cloud_ev_', ''));
+            }
             aggregated.push({
               id: sl.id ? String(sl.id) : `setlist_${band.id}_${Math.random()}`,
               bandId: band.id,
@@ -19142,7 +19250,7 @@
               name: sName || (isRehearsal ? 'Ensaio' : 'Show'),
               date: dateStr,
               time: sl.time || '',
-              local: sl.local || '',
+              local: sl.local || sl.location || '',
               cacheNum: Math.round(cacheNum * 100) / 100,
               myShareNum: Math.round(myShareNum * 100) / 100,
               isRehearsal: isRehearsal,
@@ -19155,41 +19263,65 @@
         });
       });
 
-      // 2. Mescla eventos locais de myEvents
+      // 2. Mescla eventos da API (/Events) e eventos locais de myEvents sem colisão de ID com setlists SQLite
       (myEvents || []).forEach(ev => {
         const sName = ev.title || ev.name || '';
-        const isRehearsal = (ev.type === 'rehearsal') || sName.toLowerCase().includes('ensaio');
+        const normTitle = sName.trim().toLowerCase();
+        const isRehearsal = (ev.type === 'rehearsal') ||
+          ((ev.eventType || '').toLowerCase() === 'rehearsal') ||
+          normTitle.includes('ensaio');
         const dateStr = normalizeDateStr(ev.date);
-        const uniqueKey = ev.id ? `id_${ev.id}` : `val_local_${sName}_${dateStr}`;
 
-        if (!seenKeys.has(uniqueKey)) {
-          seenKeys.add(uniqueKey);
-          let matchedBand = null;
-          if (ev.band) {
-            matchedBand = (myBands || []).find(b => (b.name || '').toLowerCase() === (ev.band || '').toLowerCase());
-          }
-          const rawC = ev['cachê'] ?? ev.cache ?? ev.valCache ?? ev.value;
-          const cacheNum = rawC ? (parseFloat(String(rawC).replace(/[^\d.,]/g, '').replace(',', '.')) || 0) : 0;
+        // Identifica a banda relacionada primeiro por bandId, depois por bandName / band
+        let matchedBand = null;
+        if (ev.bandId != null && ev.bandId !== '') {
+          matchedBand = (myBands || []).find(b => String(b.id) === String(ev.bandId));
+        }
+        const evBandNameRaw = ev.bandName || ev.band || '';
+        if (!matchedBand && evBandNameRaw) {
+          matchedBand = (myBands || []).find(b => (b.name || '').trim().toLowerCase() === evBandNameRaw.trim().toLowerCase());
+        }
+
+        const resolvedBandId = matchedBand ? matchedBand.id : (ev.bandId ?? null);
+        const resolvedBandName = matchedBand?.name || evBandNameRaw || 'Projeto Pessoal';
+
+        const apiEvKey = ev.id != null ? `api_ev_${ev.id}` : `val_local_${resolvedBandId || 'personal'}_${normTitle}_${dateStr}`;
+        const bandTitleDateKey = (resolvedBandId && normTitle && dateStr) ? `btd_${resolvedBandId}_${normTitle}_${dateStr}` : null;
+
+        const alreadySeenByCloudId = ev.id != null && seenCloudEventIds.has(String(ev.id));
+        const alreadySeenByBandTitleDate = bandTitleDateKey && seenBandTitleDates.has(bandTitleDateKey);
+
+        if (!seenKeys.has(apiEvKey) && !alreadySeenByCloudId && !alreadySeenByBandTitleDate) {
+          seenKeys.add(apiEvKey);
+          if (ev.id != null) seenCloudEventIds.add(String(ev.id));
+          if (bandTitleDateKey) seenBandTitleDates.add(bandTitleDateKey);
+
+          const rawC = ev['cachê'] ?? ev.cache ?? ev.cacheValue ?? ev.valCache ?? ev.value;
+          const cacheNum = rawC !== undefined && rawC !== null && rawC !== ''
+            ? (parseFloat(String(rawC).replace(/[^\d.,]/g, '').replace(',', '.')) || 0)
+            : 0;
           const activeMemCount = matchedBand ? ((matchedBand.membersCount || matchedBand.members?.length) || 1) : 1;
-          const myShareNum = ev.isSubstitute ? (parseFloat(ev.cacheValue || ev.cacheNum) || 0) : (activeMemCount > 0 ? (cacheNum / activeMemCount) : cacheNum);
+          const myShareNum = ev.isSubstitute
+            ? (parseFloat(ev.cacheValue || ev.cacheNum) || 0)
+            : (activeMemCount > 0 ? (cacheNum / activeMemCount) : cacheNum);
 
           aggregated.push({
-            id: ev.id ? String(ev.id) : `ev_${Math.random()}`,
-            bandId: matchedBand ? matchedBand.id : null,
-            bandName: ev.band || matchedBand?.name || 'Projeto Pessoal',
+            id: ev.id != null ? String(ev.id) : `ev_${Math.random()}`,
+            bandId: resolvedBandId,
+            bandName: resolvedBandName,
             bandImageUri: matchedBand?.imageUri || '',
             title: sName || (isRehearsal ? 'Ensaio' : 'Show'),
             name: sName || (isRehearsal ? 'Ensaio' : 'Show'),
             date: dateStr,
             time: ev.time || '',
-            local: ev.local || '',
+            local: ev.local || ev.location || '',
             cacheNum: Math.round(cacheNum * 100) / 100,
             myShareNum: Math.round(myShareNum * 100) / 100,
             isRehearsal: isRehearsal,
             type: isRehearsal ? 'rehearsal' : 'show',
             isSubstitute: !!ev.isSubstitute,
             notes: ev.notes || '',
-            fromBand: false
+            fromBand: Boolean(resolvedBandId)
           });
         }
       });
