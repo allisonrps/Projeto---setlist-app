@@ -1088,6 +1088,7 @@ export default function BandDetailScreen({
   const [splitBandFund, setSplitBandFund] = useState('');
   const [memberSplits, setMemberSplits] = useState({});
   const [substitutes, setSubstitutes] = useState([]);
+  const cacheSplitScrollRef = useRef(null);
 
   // Estados dos Lembretes da Banda (Home) & Modo Offline
   const [isUserLoggedIn, setIsUserLoggedIn] = useState(false);
@@ -1850,50 +1851,98 @@ export default function BandDetailScreen({
   // Member Cachet Split Handlers
   const handleOpenCacheSplitModal = async (showSetlist) => {
     setSelectedShowForSplit(showSetlist);
-    setSelectedShowCacheStatus(showSetlist.cacheStatus || 'paid');
-    let existing = await bandService.getShowCacheSplit(showSetlist.id);
-    if (!existing || Object.keys(existing).length === 0) {
-      if (showSetlist.cacheSplit && typeof showSetlist.cacheSplit === 'object') {
-        existing = showSetlist.cacheSplit;
-      }
+    const resolvedStatus = showSetlist.cacheSplit?.status || showSetlist.cacheStatus || 'paid';
+    setSelectedShowCacheStatus(resolvedStatus);
+
+    let localExisting = await bandService.getShowCacheSplit(showSetlist.id);
+    if ((!localExisting || Object.keys(localExisting).length === 0) && showSetlist.name && showSetlist.date) {
+      const nameDateKey = `${showSetlist.name.trim().toLowerCase()}_${String(showSetlist.date).trim()}`;
+      localExisting = await bandService.getShowCacheSplit(nameDateKey);
     }
+    const cloudExisting = (showSetlist.cacheSplit && typeof showSetlist.cacheSplit === 'object') ? showSetlist.cacheSplit : null;
+
+    // Escolhe a fonte mais recente entre nuvem e SQLite
+    let existing = null;
+    if (cloudExisting && localExisting && Object.keys(localExisting).length > 0) {
+      const cloudTs = cloudExisting.updatedAt ? new Date(cloudExisting.updatedAt).getTime() : 0;
+      const localTs = localExisting.updatedAt ? new Date(localExisting.updatedAt).getTime() : 0;
+      existing = cloudTs >= localTs ? cloudExisting : localExisting;
+    } else if (cloudExisting && Object.keys(cloudExisting).length > 0) {
+      existing = cloudExisting;
+    } else if (localExisting && Object.keys(localExisting).length > 0) {
+      existing = localExisting;
+    }
+
     const rawCache = showSetlist.cachê || showSetlist.cache || showSetlist.valCache || showSetlist.value;
     const totalVal = parseCurrency(rawCache);
 
     let initialFund = 0;
     if (existing && typeof existing === 'object') {
-      if (existing.bandFund !== undefined) initialFund = parseFloat(existing.bandFund) || 0;
-      else if (existing.band_fund !== undefined) initialFund = parseFloat(existing.band_fund) || 0;
-      else if (showSetlist.cacheSplit?.bandFund !== undefined) initialFund = parseFloat(showSetlist.cacheSplit.bandFund) || 0;
+      if (existing.bandFund !== undefined) initialFund = parseFloat(String(existing.bandFund).replace(',', '.')) || 0;
+      else if (existing.band_fund !== undefined) initialFund = parseFloat(String(existing.band_fund).replace(',', '.')) || 0;
+      else if (showSetlist.cacheSplit?.bandFund !== undefined) initialFund = parseFloat(String(showSetlist.cacheSplit.bandFund).replace(',', '.')) || 0;
     }
     setSplitBandFund(initialFund > 0 ? String(initialFund) : '');
 
     if (existing && Object.keys(existing).length > 0) {
-      const subs = [];
-      const memberEntries = {};
+      const rawMembersObj = (existing.members && typeof existing.members === 'object') ? existing.members : existing;
+      const cleanMemberEntries = {};
 
-      if (existing.members && typeof existing.members === 'object') {
-        Object.assign(memberEntries, existing.members);
-      }
+      // Mapeia apenas os integrantes ativos reais (evita duplicatas e chaves extras como bandFund/status)
+      (activeMembers || []).forEach(m => {
+        const candidates = [
+          m.id != null ? String(m.id) : null,
+          m.userId != null ? String(m.userId) : null,
+          m.username ? m.username.trim() : null,
+          m.name ? m.name.trim() : null
+        ].filter(Boolean);
 
-      if (Array.isArray(existing.substitutes)) {
-        setSubstitutes(existing.substitutes);
-      } else {
-        Object.keys(existing).forEach(key => {
-          if (key.startsWith('sub_')) {
-            const idx = parseInt(key.split('_')[1], 10);
-            subs[idx] = existing[key];
-          } else if (key !== 'bandFund' && key !== 'band_fund' && key !== 'status' && key !== 'updatedAt' && key !== 'members' && key !== 'substitutes') {
-            if (!memberEntries[key]) memberEntries[key] = existing[key];
+        let foundVal = undefined;
+        for (const key of candidates) {
+          if (rawMembersObj[key] !== undefined && rawMembersObj[key] !== null && rawMembersObj[key] !== '') {
+            foundVal = rawMembersObj[key];
+            break;
           }
+        }
+        cleanMemberEntries[m.id] = foundVal !== undefined ? String(foundVal) : '0';
+      });
+
+      // Carrega substitutos do array estruturado ou de chaves legadas sub_0, sub_1...
+      let parsedSubs = [];
+      if (Array.isArray(existing.substitutes) && existing.substitutes.length > 0) {
+        parsedSubs = existing.substitutes.map(s => ({
+          ...s,
+          name: s?.name != null ? String(s.name) : '',
+          amount: s?.amount != null ? String(s.amount) : ''
+        }));
+      } else {
+        const legacySources = [existing, rawMembersObj].filter(Boolean);
+        const legacySubs = [];
+        legacySources.forEach(src => {
+          Object.keys(src).forEach(key => {
+            if (key.startsWith('sub_')) {
+              const idx = parseInt(key.split('_')[1], 10);
+              if (!isNaN(idx) && !legacySubs[idx]) {
+                legacySubs[idx] = src[key];
+              }
+            }
+          });
         });
-        const parsedSubs = subs.filter(Boolean).map(s => {
-          if (typeof s === 'object') return s;
-          try { return JSON.parse(s); } catch(e) { return { name: '', amount: s }; }
+        parsedSubs = legacySubs.filter(Boolean).map(s => {
+          let obj = s;
+          if (typeof s === 'string') {
+            try { obj = JSON.parse(s); } catch (e) { obj = { name: '', amount: s }; }
+          }
+          return {
+            ...(typeof obj === 'object' && obj ? obj : {}),
+            name: obj?.name != null ? String(obj.name) : '',
+            amount: obj?.amount != null ? String(obj.amount) : ''
+          };
         });
-        setSubstitutes(parsedSubs.length > 0 ? parsedSubs : []);
       }
-      setMemberSplits(memberEntries);
+
+      setMemberSplits(cleanMemberEntries);
+      setSubstitutes(parsedSubs);
     } else {
       const activeM = activeMembers;
       const share = activeM.length > 0 ? (totalVal / activeM.length).toFixed(2) : '0';
@@ -1935,37 +1984,49 @@ export default function BandDetailScreen({
     try {
       setIsSavingSplit(true);
       const fundVal = parseFloat(String(splitBandFund || '0').replace(',', '.')) || 0;
-      // Merge member splits with substitute entries and bandFund
-      const fullSplits = {
-        ...memberSplits,
+
+      // Monta objeto limpo apenas com integrantes ativos reais (sem poluir com bandFund/status/duplicatas)
+      const cleanMembers = {};
+      (activeMembers || []).forEach(m => {
+        const rawVal = memberSplits[m.id];
+        if (rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== '') {
+          cleanMembers[String(m.id)] = String(rawVal).trim().replace(',', '.');
+        }
+      });
+
+      // Normaliza substitutos (mantém qualquer linha com nome ou valor preenchido)
+      const cleanSubstitutes = (substitutes || [])
+        .map(sub => {
+          const cleanName = String(sub?.name || '').trim();
+          const rawAmt = String(sub?.amount ?? '').trim().replace(',', '.');
+          const parsedAmt = parseFloat(rawAmt);
+          return {
+            ...(typeof sub === 'object' && sub ? sub : {}),
+            name: cleanName,
+            amount: rawAmt !== '' && !isNaN(parsedAmt) ? parsedAmt.toFixed(2) : rawAmt
+          };
+        })
+        .filter(sub => sub.name !== '' || (sub.amount !== '' && parseFloat(sub.amount) > 0));
+
+      const splitPayload = {
+        members: cleanMembers,
+        substitutes: cleanSubstitutes,
         bandFund: fundVal,
         band_fund: fundVal,
-        status: selectedShowCacheStatus
+        status: selectedShowCacheStatus,
+        updatedAt: new Date().toISOString()
       };
 
-      // Mapeia tambem por nome, username e userId para garantir resolucao perfeita em todas as telas
-      (activeMembers || []).forEach(m => {
-        const val = memberSplits[m.id];
-        if (val !== undefined && val !== null && val !== '') {
-          if (m.name) fullSplits[m.name.trim()] = val;
-          if (m.username) fullSplits[m.username.trim()] = val;
-          if (m.userId) fullSplits[String(m.userId)] = val;
-        }
-      });
-
-      substitutes.forEach((sub, idx) => {
-        if (sub.name || sub.amount) {
-          fullSplits[`sub_${idx}`] = JSON.stringify({ name: sub.name, amount: sub.amount });
-        }
-      });
-      await bandService.saveShowCacheSplit(selectedShowForSplit.id, fullSplits, selectedShowCacheStatus);
+      const isCloudBand = Boolean(band?.cloudId);
+      // Salva o mesmo objeto estruturado no SQLite (sem disparar autoSync conflitante se vamos subir direto agora)
+      await bandService.saveShowCacheSplit(selectedShowForSplit.id, splitPayload, selectedShowCacheStatus, isCloudBand);
       if (selectedShowForSplit.name && selectedShowForSplit.date) {
         const nameDateKey = `${selectedShowForSplit.name.trim().toLowerCase()}_${String(selectedShowForSplit.date).trim()}`;
-        await bandService.saveShowCacheSplit(nameDateKey, fullSplits, selectedShowCacheStatus);
+        await bandService.saveShowCacheSplit(nameDateKey, splitPayload, selectedShowCacheStatus, true);
       }
 
       // Se for banda online, sincroniza o split no snapshot da nuvem
-      if (band?.cloudId) {
+      if (isCloudBand) {
         try {
           const cloudData = await api.pullBand(band.cloudId);
           const snapshot = typeof cloudData?.syncDataJson === 'string'
@@ -1982,15 +2043,6 @@ export default function BandDetailScreen({
             (String(s.name || s.title || '').trim().toLowerCase() === String(selectedShowForSplit.name || selectedShowForSplit.title || '').trim().toLowerCase() &&
              String(s.date || '').trim() === String(selectedShowForSplit.date || '').trim())
           );
-
-          const splitPayload = {
-            members: { ...fullSplits },
-            substitutes: [...substitutes],
-            bandFund: fundVal,
-            band_fund: fundVal,
-            status: selectedShowCacheStatus,
-            updatedAt: new Date().toISOString()
-          };
 
           if (targetSl) {
             targetSl.cacheSplit = splitPayload;
@@ -2012,6 +2064,8 @@ export default function BandDetailScreen({
             };
             snapshot.setlists.push(targetSl);
           }
+
+          snapshot.updatedAt = new Date().toISOString();
 
           await api.syncBand(band.cloudId, {
             name: band.name,
@@ -2063,14 +2117,6 @@ export default function BandDetailScreen({
               (String(s.name || s.title || '').trim().toLowerCase() === String(selectedShowForSplit.name || selectedShowForSplit.title || '').trim().toLowerCase() &&
                String(s.date || '').trim() === String(selectedShowForSplit.date || '').trim())
             );
-            const splitPayload = {
-              members: { ...fullSplits },
-              substitutes: [...substitutes],
-              bandFund: fundVal,
-              band_fund: fundVal,
-              status: selectedShowCacheStatus,
-              updatedAt: new Date().toISOString()
-            };
             if (targetSl) {
               targetSl.cacheSplit = splitPayload;
               targetSl.cacheStatus = selectedShowCacheStatus;
@@ -2089,11 +2135,13 @@ export default function BandDetailScreen({
                 songs: Array.isArray(selectedShowForSplit.songs) ? selectedShowForSplit.songs : []
               });
             }
+            snapshot.updatedAt = new Date().toISOString();
             await bandService.updateBandSyncDataJson(band.id, snapshot);
           }
         } catch (localErr) {}
       }
 
+      setSubstitutes(cleanSubstitutes);
       await loadData();
       if (onReloadAll) onReloadAll();
       setShowCacheSplitModal(false);
@@ -2108,6 +2156,9 @@ export default function BandDetailScreen({
 
   const handleAddSubstitute = () => {
     setSubstitutes(prev => [...prev, { name: '', amount: '' }]);
+    setTimeout(() => {
+      cacheSplitScrollRef.current?.scrollToEnd({ animated: true });
+    }, 100);
   };
 
   const handleRemoveSubstitute = (idx) => {
@@ -6481,7 +6532,14 @@ export default function BandDetailScreen({
             </View>
 
             {/* Lista de Integrantes Ativos e Input de Cachê */}
-            <ScrollView style={{ maxHeight: 350, marginVertical: 8 }} showsVerticalScrollIndicator={false}>
+            <ScrollView
+              ref={cacheSplitScrollRef}
+              style={{ maxHeight: 350, marginVertical: 8 }}
+              contentContainerStyle={{ paddingBottom: 16 }}
+              keyboardShouldPersistTaps="handled"
+              nestedScrollEnabled
+              showsVerticalScrollIndicator={false}
+            >
               {activeMembers.length === 0 ? (
                 <Text style={{ textAlign: 'center', color: colors.textMuted, marginVertical: 20 }}>
                   {t('noActiveMembersBand')}
@@ -6542,7 +6600,7 @@ export default function BandDetailScreen({
                       }]}
                       placeholder={t('substituteName')}
                       placeholderTextColor={colors.textMuted}
-                      value={sub.name}
+                      value={sub.name != null ? String(sub.name) : ''}
                       onChangeText={(txt) => handleUpdateSubstitute(idx, 'name', txt)}
                       maxLength={100}
                     />
@@ -6551,10 +6609,10 @@ export default function BandDetailScreen({
                       <TextInput
                         style={[styles.splitCurrencyInput, {
                           color: colors.text, borderColor: '#eab30840',
-                          backgroundColor: isDark ? '#18181b' : '#f4f4f5', width: 80
+                          backgroundColor: isDark ? '#18181b' : '#f4f4f5', width: 84
                         }]}
-                        keyboardType="numeric"
-                        value={sub.amount}
+                        keyboardType="decimal-pad"
+                        value={sub.amount != null ? String(sub.amount) : ''}
                         onChangeText={(txt) => handleUpdateSubstitute(idx, 'amount', txt)}
                         placeholder="0.00"
                         placeholderTextColor={colors.textMuted}

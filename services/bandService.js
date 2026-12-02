@@ -590,7 +590,7 @@ export const bandService = {
   },
 
   // ===== GESTÃO DE DIVISÃO DE CACHÊ POR INTEGRANTE =====
-  async saveShowCacheSplit(setlistId, splitsMap, cacheStatus = 'paid') {
+  async saveShowCacheSplit(setlistId, splitsMap, cacheStatus = 'paid', skipAutoSync = false) {
     try {
       const key = `cache_split_${setlistId}`;
       const jsonVal = JSON.stringify(splitsMap || {});
@@ -598,14 +598,16 @@ export const bandService = {
         await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?);', [key, jsonVal]);
         await db.runAsync('UPDATE setlists SET cacheStatus = ? WHERE id = ?;', [cacheStatus, setlistId]);
         // Marca a banda como alterada e envia para a nuvem (sen�o o pr�ximo pull sobrescreve o pagamento)
-        try {
-          const slRows = await db.getAllAsync('SELECT myBandId FROM setlists WHERE id = ?;', [setlistId]);
-          const bId = slRows && slRows[0] ? slRows[0].myBandId : null;
-          if (bId) {
-            await this.markBandNeedsSync(bId);
-            this.autoSyncIfOnline(bId).catch(() => {});
-          }
-        } catch (markErr) {}
+        if (!skipAutoSync) {
+          try {
+            const slRows = await db.getAllAsync('SELECT myBandId FROM setlists WHERE id = ?;', [setlistId]);
+            const bId = slRows && slRows[0] ? slRows[0].myBandId : null;
+            if (bId) {
+              await this.markBandNeedsSync(bId);
+              this.autoSyncIfOnline(bId).catch(() => {});
+            }
+          } catch (markErr) {}
+        }
       } catch (sqle) {
         if (typeof localStorage !== 'undefined') {
           localStorage.setItem(key, jsonVal);

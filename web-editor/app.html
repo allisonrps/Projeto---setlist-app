@@ -15570,11 +15570,26 @@
             const sl = item.sl;
             const originalIdx = setlists.indexOf(sl);
             const num = item.amount;
-            const hasSplit = sl.cacheSplit && (sl.cacheSplit.bandFund !== undefined || Object.keys(sl.cacheSplit.members || {}).length > 0);
+            const subsArr = Array.isArray(sl.cacheSplit?.substitutes) ? sl.cacheSplit.substitutes : [];
+            const subsSum = subsArr.reduce((acc, s) => acc + (parseFloat(String(s?.amount || '0').replace(',', '.')) || 0), 0);
+            const hasSplit = sl.cacheSplit && (sl.cacheSplit.bandFund !== undefined || Object.keys(sl.cacheSplit.members || {}).length > 0 || subsArr.length > 0);
             const showBandFund = sl.cacheSplit ? (parseFloat(sl.cacheSplit.bandFund) || 0) : 0;
             let memSum = 0;
             if (sl.cacheSplit?.members) {
-              Object.values(sl.cacheSplit.members).forEach(v => memSum += parseFloat(String(v || '0').replace(',', '.')) || 0);
+              const bandMems = getBandMembersList(band, syncData);
+              if (bandMems.length > 0) {
+                bandMems.forEach(bm => {
+                  const candidates = [bm.id != null ? String(bm.id) : null, bm.userId != null ? String(bm.userId) : null, bm.username?.trim(), bm.name?.trim()].filter(Boolean);
+                  for (const k of candidates) {
+                    if (sl.cacheSplit.members[k] !== undefined && sl.cacheSplit.members[k] !== null && sl.cacheSplit.members[k] !== '') {
+                      memSum += parseFloat(String(sl.cacheSplit.members[k]).replace(',', '.')) || 0;
+                      break;
+                    }
+                  }
+                });
+              } else {
+                Object.values(sl.cacheSplit.members).forEach(v => memSum += parseFloat(String(v || '0').replace(',', '.')) || 0);
+              }
             }
             const indiv = sl.cacheSplit
               ? (m.membersCount > 0 ? (memSum / m.membersCount) : 0)
@@ -15617,6 +15632,11 @@
                       ${showBandFund > 0 ? `
                         <span class="badge" style="background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.3); color: #fbbf24; font-size: 0.68rem; padding: 1.5px 6px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;" title="Caixa da Banda">
                           <ion-icon name="wallet-outline"></ion-icon> <span>$ ${formatCompactNumber(showBandFund)}</span>
+                        </span>
+                      ` : ''}
+                      ${subsSum > 0 ? `
+                        <span class="badge" style="background: rgba(234,179,8,0.14); border: 1px solid rgba(234,179,8,0.35); color: #facc15; font-size: 0.68rem; padding: 1.5px 6px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;" title="Pago a Substitutos / Convidados">
+                          <ion-icon name="swap-horizontal-outline"></ion-icon> <span>$ ${formatCompactNumber(subsSum)}</span>
                         </span>
                       ` : ''}
                       ${hasSplit ? `<span class="badge badge-cyan" style="font-size: 0.65rem; padding: 1px 5px;">Split OK</span>` : ''}
@@ -18652,7 +18672,12 @@
         currentBandSyncData.setlists = JSON.parse(JSON.stringify(setlists));
       }
 
-      currentSplitShow = currentBandSyncData.setlists[originalIdx] || setlists[originalIdx];
+      const selectedFromList = setlists[originalIdx];
+      currentSplitShow = (selectedFromList && currentBandSyncData.setlists.find(s =>
+        (selectedFromList.id && String(s.id) === String(selectedFromList.id)) ||
+        (selectedFromList.cloudEventId && String(s.cloudEventId) === String(selectedFromList.cloudEventId)) ||
+        (s.name === selectedFromList.name && normalizeDateStr(s.date) === normalizeDateStr(selectedFromList.date))
+      )) || selectedFromList || currentBandSyncData.setlists[originalIdx];
       const ev = currentSplitShow;
 
       const rawC = ev['cachê'] ?? ev.cache ?? ev.valCache ?? ev.value;
@@ -18671,12 +18696,71 @@
 
       const membersList = getBandMembersList(band, currentBandSyncData);
 
-      // Carrega divisão existente ou calcula cota igual inicial
-      if (ev.cacheSplit && (ev.cacheSplit.bandFund !== undefined || Object.keys(ev.cacheSplit.members || {}).length > 0)) {
-        currentSplitBandFund = ev.cacheSplit.bandFund !== undefined ? (parseFloat(ev.cacheSplit.bandFund) || 0) : 0;
-        currentSplitMembers = { ...(ev.cacheSplit.members || {}) };
-        currentSplitSubstitutes = Array.isArray(ev.cacheSplit.substitutes) ? [...ev.cacheSplit.substitutes] : [];
-        if (statusSelect) statusSelect.value = ev.cacheSplit.status || 'paid';
+      // Carrega divisão existente (incluindo substitutos) ou calcula cota igual inicial
+      const hasExistingSplit = ev.cacheSplit && (
+        ev.cacheSplit.bandFund !== undefined ||
+        ev.cacheSplit.band_fund !== undefined ||
+        Object.keys(ev.cacheSplit.members || {}).length > 0 ||
+        (Array.isArray(ev.cacheSplit.substitutes) && ev.cacheSplit.substitutes.length > 0)
+      );
+
+      if (hasExistingSplit) {
+        const rawFund = ev.cacheSplit.bandFund !== undefined ? ev.cacheSplit.bandFund : ev.cacheSplit.band_fund;
+        currentSplitBandFund = rawFund !== undefined ? (parseFloat(String(rawFund).replace(',', '.')) || 0) : 0;
+
+        // Resolve apenas integrantes reais da banda (evita chaves extras/duplicadas que inflam a soma)
+        const rawMembersObj = (ev.cacheSplit.members && typeof ev.cacheSplit.members === 'object') ? ev.cacheSplit.members : ev.cacheSplit;
+        currentSplitMembers = {};
+        membersList.forEach(mem => {
+          const candidates = [
+            mem.id != null ? String(mem.id) : null,
+            mem.userId != null ? String(mem.userId) : null,
+            mem.username ? mem.username.trim() : null,
+            mem.name ? mem.name.trim() : null
+          ].filter(Boolean);
+          let val = '0';
+          for (const key of candidates) {
+            if (rawMembersObj[key] !== undefined && rawMembersObj[key] !== null && rawMembersObj[key] !== '') {
+              val = String(rawMembersObj[key]).replace(',', '.');
+              break;
+            }
+          }
+          currentSplitMembers[mem.id] = val;
+        });
+
+        // Carrega substitutos do array estruturado ou de chaves legadas sub_0, sub_1...
+        if (Array.isArray(ev.cacheSplit.substitutes) && ev.cacheSplit.substitutes.length > 0) {
+          currentSplitSubstitutes = ev.cacheSplit.substitutes.map(s => ({
+            ...s,
+            name: s?.name != null ? String(s.name) : '',
+            amount: s?.amount != null ? String(s.amount).replace(',', '.') : ''
+          }));
+        } else {
+          const legacySubs = [];
+          [ev.cacheSplit, rawMembersObj].filter(Boolean).forEach(src => {
+            Object.keys(src).forEach(key => {
+              if (key.startsWith('sub_')) {
+                const idx = parseInt(key.split('_')[1], 10);
+                if (!isNaN(idx) && !legacySubs[idx]) {
+                  legacySubs[idx] = src[key];
+                }
+              }
+            });
+          });
+          currentSplitSubstitutes = legacySubs.filter(Boolean).map(s => {
+            let obj = s;
+            if (typeof s === 'string') {
+              try { obj = JSON.parse(s); } catch (_) { obj = { name: '', amount: s }; }
+            }
+            return {
+              ...(typeof obj === 'object' && obj ? obj : {}),
+              name: obj?.name != null ? String(obj.name) : '',
+              amount: obj?.amount != null ? String(obj.amount).replace(',', '.') : ''
+            };
+          });
+        }
+
+        if (statusSelect) statusSelect.value = ev.cacheSplit.status || ev.cacheStatus || 'paid';
       } else {
         currentSplitBandFund = 0;
         currentSplitMembers = {};
@@ -18685,7 +18769,7 @@
         membersList.forEach(mem => {
           currentSplitMembers[mem.id] = perMember;
         });
-        if (statusSelect) statusSelect.value = 'paid';
+        if (statusSelect) statusSelect.value = ev.cacheStatus || 'paid';
       }
 
       if (fundInput) fundInput.value = currentSplitBandFund > 0 ? currentSplitBandFund.toFixed(2) : '0.00';
@@ -18722,7 +18806,7 @@
             </div>
             <div style="display: flex; align-items: center; gap: 6px;">
               <span style="font-size: 0.85rem; color: #94a3b8; font-weight: 700;">$</span>
-              <input type="number" step="0.01" class="form-input" style="width: 110px; padding: 6px 10px; font-size: 0.9rem; font-weight: 800; color: #4ade80; text-align: right;" value="${val}" oninput="handleMemberSplitInputChange('${mem.id}', this.value)">
+              <input type="text" inputmode="decimal" data-member-split-id="${escapeHtml(String(mem.id))}" class="form-input" style="width: 110px; padding: 6px 10px; font-size: 0.9rem; font-weight: 800; color: #4ade80; text-align: right;" value="${escapeHtml(String(val))}" oninput="handleMemberSplitInputChange('${escapeHtml(String(mem.id))}', this.value)" onchange="handleMemberSplitInputChange('${escapeHtml(String(mem.id))}', this.value)">
             </div>
           </div>
         `;
@@ -18746,11 +18830,11 @@
         <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: rgba(251, 191, 36, 0.05); border: 1px solid rgba(251, 191, 36, 0.22); border-radius: 8px;">
           <div style="display: flex; align-items: center; gap: 8px; width: 100%;">
             <div style="flex: 1; min-width: 0;">
-              <input type="text" class="form-input" placeholder="Nome ou @username" value="${escapeHtml(sub.name || '')}" oninput="handleSubstituteNameInput(${idx}, this.value)" style="width: 100%; font-size: 0.85rem; padding: 6px 10px; box-sizing: border-box;">
+              <input type="text" data-sub-name-idx="${idx}" class="form-input" placeholder="Nome ou @username" value="${escapeHtml(sub.name != null ? String(sub.name) : '')}" oninput="handleSubstituteNameInput(${idx}, this.value)" onchange="handleSubstituteNameInput(${idx}, this.value)" style="width: 100%; font-size: 0.85rem; padding: 6px 10px; box-sizing: border-box;">
             </div>
             <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
               <span style="font-size: 0.85rem; color: #94a3b8; font-weight: 700;">$</span>
-              <input type="number" step="0.01" class="form-input" placeholder="0.00" value="${sub.amount || ''}" oninput="handleSubstituteAmountInput(${idx}, this.value)" style="width: 90px; padding: 6px 8px; font-size: 0.9rem; font-weight: 800; color: #fbbf24; text-align: right; box-sizing: border-box;">
+              <input type="text" inputmode="decimal" data-sub-amount-idx="${idx}" class="form-input" placeholder="0.00" value="${escapeHtml(sub.amount != null ? String(sub.amount) : '')}" oninput="handleSubstituteAmountInput(${idx}, this.value)" onchange="handleSubstituteAmountInput(${idx}, this.value)" style="width: 95px; padding: 6px 8px; font-size: 0.9rem; font-weight: 800; color: #fbbf24; text-align: right; box-sizing: border-box;">
             </div>
             <button type="button" class="btn btn-sm" onclick="removeSubstituteFromCacheSplit(${idx})" style="padding: 6px 8px; color: #f87171; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.25); flex-shrink: 0;" title="Remover substituto">
               <ion-icon name="trash-outline"></ion-icon>
@@ -18841,9 +18925,17 @@
     }
 
     function addSubstituteToCacheSplit() {
-      currentSplitSubstitutes.push({ name: '', amount: '0', isPlatformUser: false, username: '', userId: null });
+      const newIdx = currentSplitSubstitutes.length;
+      currentSplitSubstitutes.push({ name: '', amount: '', isPlatformUser: false, username: '', userId: null });
       renderCacheSplitSubstitutesList();
       updateCacheSplitTotals();
+      setTimeout(() => {
+        const nameInput = document.querySelector(`#cacheSplitSubstitutesList input[data-sub-name-idx="${newIdx}"]`);
+        if (nameInput) {
+          nameInput.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          nameInput.focus();
+        }
+      }, 60);
     }
 
     function removeSubstituteFromCacheSplit(idx) {
@@ -19002,14 +19094,57 @@
       } catch (_) {}
     }
 
-    function saveCacheSplitModal() {
+    async function saveCacheSplitModal() {
       if (!currentSplitShow) return;
+
+      // Sincroniza valores diretamente dos inputs do DOM antes de salvar (evita perda em preenchimento rápido/mobile)
+      const fundInputEl = document.getElementById('cacheSplitBandFundInput');
+      if (fundInputEl) {
+        currentSplitBandFund = Math.max(0, parseFloat(String(fundInputEl.value || '0').replace(',', '.')) || 0);
+      }
+
+      document.querySelectorAll('#cacheSplitMembersList input[data-member-split-id]').forEach(inp => {
+        const mid = inp.getAttribute('data-member-split-id');
+        if (mid) {
+          currentSplitMembers[mid] = String(inp.value || '0').trim().replace(',', '.');
+        }
+      });
+
+      document.querySelectorAll('#cacheSplitSubstitutesList input[data-sub-name-idx]').forEach(inp => {
+        const idx = parseInt(inp.getAttribute('data-sub-name-idx'), 10);
+        if (!isNaN(idx) && currentSplitSubstitutes[idx]) {
+          currentSplitSubstitutes[idx].name = String(inp.value || '').trim();
+        }
+      });
+
+      document.querySelectorAll('#cacheSplitSubstitutesList input[data-sub-amount-idx]').forEach(inp => {
+        const idx = parseInt(inp.getAttribute('data-sub-amount-idx'), 10);
+        if (!isNaN(idx) && currentSplitSubstitutes[idx]) {
+          currentSplitSubstitutes[idx].amount = String(inp.value || '').trim().replace(',', '.');
+        }
+      });
+
+      const cleanSubstitutes = (currentSplitSubstitutes || [])
+        .map(sub => {
+          const cleanName = String(sub?.name || '').trim();
+          const rawAmt = String(sub?.amount ?? '').trim().replace(',', '.');
+          const parsedAmt = parseFloat(rawAmt);
+          return {
+            ...sub,
+            name: cleanName,
+            amount: rawAmt !== '' && !isNaN(parsedAmt) ? parsedAmt.toFixed(2) : rawAmt
+          };
+        })
+        .filter(sub => sub.name !== '' || (sub.amount !== '' && parseFloat(sub.amount) > 0));
+
+      currentSplitSubstitutes = cleanSubstitutes;
 
       const status = document.getElementById('cacheSplitStatusSelect')?.value || 'paid';
       const splitObj = {
         members: { ...currentSplitMembers },
-        substitutes: [...currentSplitSubstitutes],
+        substitutes: cleanSubstitutes.map(s => ({ ...s })),
         bandFund: currentSplitBandFund,
+        band_fund: currentSplitBandFund,
         status,
         updatedAt: new Date().toISOString()
       };
@@ -19021,8 +19156,9 @@
       if (!currentBandSyncData.setlists) currentBandSyncData.setlists = [];
 
       let targetSl = currentBandSyncData.setlists.find(s =>
-        (currentSplitShow.id && s.id === currentSplitShow.id) ||
-        (s.name === currentSplitShow.name && s.date === currentSplitShow.date)
+        (currentSplitShow.id && String(s.id) === String(currentSplitShow.id)) ||
+        (currentSplitShow.cloudEventId && String(s.cloudEventId) === String(currentSplitShow.cloudEventId)) ||
+        (s.name === currentSplitShow.name && normalizeDateStr(s.date) === normalizeDateStr(currentSplitShow.date))
       );
       if (targetSl) {
         targetSl.cacheSplit = splitObj;
@@ -19031,21 +19167,21 @@
         currentBandSyncData.setlists.push(currentSplitShow);
       }
 
-      persistCurrentBandSync();
-
       // Sincroniza e agenda o evento para os substitutos reconhecidos
       const band = currentBandData || { name: 'Bad Badgers' };
-      currentSplitSubstitutes.forEach(sub => {
+      cleanSubstitutes.forEach(sub => {
         if (sub.isPlatformUser || (sub.name && sub.name.trim().startsWith('@')) || sub.username) {
           scheduleEventInSubstituteAgenda(sub, currentSplitShow, band);
         }
       });
 
       closeModal('cacheSplitModal');
-      showToast('Divisão de cachê salva com sucesso!', 'success');
+
+      await persistCurrentBandSync(false, true);
 
       renderBandFinancesTab(currentBandData, currentBandSyncData);
       renderBandAgendaTab(currentBandData, currentBandSyncData);
+      renderProfileAgenda();
       renderProjectsMainView();
     }
 
