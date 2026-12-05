@@ -287,6 +287,10 @@ export default function LoginScreen({ onLogin, onClose }) {
     }
 
     let formattedBirthIso = null;
+    const cleanCity = city.trim();
+    const cleanState = stateVal.trim();
+    const cleanCountry = country.trim();
+
     if (isRegistering) {
       if (!username.trim()) {
         Alert.alert(t('attention') || 'Atenção', t('fillUsername') || 'Informe seu nome de usuário.');
@@ -320,13 +324,10 @@ export default function LoginScreen({ onLogin, onClose }) {
         Alert.alert(t('attention') || 'Atenção', 'A confirmação de senha não coincide com a senha informada.');
         return;
       }
-      const cleanCity = city.trim();
-      const cleanState = stateVal.trim();
-      const cleanCountry = country.trim() || 'Brasil';
-      if (!cleanCity || !cleanState) {
+      if (!cleanCity || !cleanCountry) {
         Alert.alert(
           t('attention') || 'Atenção',
-          t('locationRequiredError') || 'Cidade e estado são obrigatórios para realizar o cadastro.'
+          t('locationRequiredError') || 'Cidade e país são obrigatórios para realizar o cadastro.'
         );
         return;
       }
@@ -336,8 +337,8 @@ export default function LoginScreen({ onLogin, onClose }) {
     try {
       if (isRegistering) {
         const res = await api.register(username.trim(), cleanEmail, password, formattedBirthIso, {
-          city: city.trim(),
-          state: stateVal.trim(),
+          city: cleanCity,
+          state: cleanState,
           country: cleanCountry
         });
         if (res?.requiresConfirmation) {
@@ -752,7 +753,7 @@ export default function LoginScreen({ onLogin, onClose }) {
                   <TextInput
                     maxLength={30}
                     style={[styles.input, { color: colors.text, paddingLeft: 12 }]}
-                    placeholder={t('stateRegPlaceholder') || 'UF (ex: SP)'}
+                    placeholder={t('stateRegPlaceholder') || 'UF (opcional)'}
                     placeholderTextColor={colors.textMuted}
                     value={stateVal}
                     onChangeText={setStateVal}

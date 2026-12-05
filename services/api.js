@@ -162,8 +162,8 @@ export const api = {
     const state = (location?.state || '').trim();
     const country = (location?.country || '').trim();
 
-    if (!city || !state || !country) {
-      throw new Error("A localização completa (cidade, estado e país) é obrigatória para o cadastro.");
+    if (!city || !country) {
+      throw new Error("Cidade e país são obrigatórios para o cadastro.");
     }
 
     const payload = {
@@ -171,9 +171,11 @@ export const api = {
       email: cleanEmail,
       password,
       city,
-      state,
       country
     };
+    if (state) {
+      payload.state = state;
+    }
     if (birthDate && birthDate.trim()) {
       payload.birthDate = birthDate.trim();
     }

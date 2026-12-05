@@ -7717,7 +7717,7 @@
               <input type="text" id="regCity" class="form-input" placeholder="Cidade (ex: São Paulo)" data-i18n-placeholder="authCityPlaceholder" maxlength="100" required>
             </div>
             <div>
-              <input type="text" id="regState" class="form-input" placeholder="UF (ex: SP)" data-i18n-placeholder="authStatePlaceholder" maxlength="30" required>
+              <input type="text" id="regState" class="form-input" placeholder="UF (opcional)" data-i18n-placeholder="authStatePlaceholder" maxlength="30">
             </div>
             <div>
               <input type="text" id="regCountry" class="form-input" placeholder="País" data-i18n-placeholder="authCountryPlaceholder" maxlength="100" required>
@@ -10299,8 +10299,8 @@
         return;
       }
 
-      if (!city || !state || !country) {
-        showToast(t('authLocationRequiredToast', 'A localização completa (cidade, estado e país) é obrigatória.'), 'warning');
+      if (!city || !country) {
+        showToast(t('authLocationRequiredToast', 'Cidade e país são obrigatórios para o cadastro.'), 'warning');
         return;
       }
 
