@@ -1763,7 +1763,7 @@
             <h2 style="font-size: 1.12rem; font-weight: 800; margin: 0;">Camada de Testes Automatizados da API (E2E &amp; Integração)</h2>
           </div>
           <p style="font-size: 0.82rem; color: var(--text-muted); margin: 6px 0 0 0;">
-            Execução automática pós-deploy e a cada 6 horas em banco isolado em memória (SQLite Sandbox) + leitura segura de conectividade PostgreSQL, sem poluir dados de produção nem disparar e-mails reais.
+            Execução automática pós-deploy e 1x a cada 24 horas em banco isolado em memória (SQLite Sandbox) + leitura segura de conectividade PostgreSQL, sem poluir dados de produção nem disparar e-mails reais.
           </p>
           <div class="test-meta-chips">
             <span class="test-meta-chip">
@@ -1776,7 +1776,7 @@
             </span>
             <span class="test-meta-chip">
               <ion-icon name="calendar-outline" style="color: var(--emerald);"></ion-icon>
-              Próxima agendada: <strong id="testsNextRunAt" style="color: var(--text-main);">A cada 6h</strong>
+              Próxima agendada: <strong id="testsNextRunAt" style="color: var(--text-main);">A cada 24h</strong>
             </span>
           </div>
         </div>
@@ -3633,7 +3633,7 @@
       const nextDate = payload.nextScheduledRunUtc ? new Date(payload.nextScheduledRunUtc) : null;
       document.getElementById('testsNextRunAt').textContent = nextDate
         ? nextDate.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-        : 'A cada 6h';
+        : 'A cada 24h';
 
       // KPIs
       const passRateEl = document.getElementById('kpiTestPassRate');
