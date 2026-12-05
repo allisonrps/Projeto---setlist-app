@@ -569,6 +569,119 @@
       color: var(--text-muted);
     }
 
+    /* AUTOMATED TESTS SUITE STYLES */
+    .tab-mini-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 2px;
+    }
+    .tab-mini-badge.ok {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .tab-mini-badge.fail {
+      background: rgba(244, 63, 94, 0.22);
+      border: 1px solid rgba(244, 63, 94, 0.55);
+      color: #fda4af;
+    }
+
+    .test-run-banner {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.10), rgba(139, 92, 246, 0.08));
+      border: 1px solid rgba(14, 165, 233, 0.28);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .test-meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .test-meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: rgba(6, 8, 13, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 4px 10px;
+    }
+
+    .test-progress-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(14, 165, 233, 0.15);
+      overflow: hidden;
+      display: none;
+    }
+
+    .test-progress-bar.active {
+      display: block;
+    }
+
+    .test-progress-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 35%;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--emerald), transparent);
+      animation: testSlideAnim 1.2s infinite ease-in-out;
+    }
+
+    @keyframes testSlideAnim {
+      0% { left: -35%; }
+      100% { left: 100%; }
+    }
+
+    .test-cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .test-cat-pill {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .test-cat-pill:hover {
+      border-color: var(--border-medium);
+      color: var(--text-main);
+    }
+
+    .test-cat-pill.active {
+      background: rgba(14, 165, 233, 0.16);
+      border-color: rgba(14, 165, 233, 0.45);
+      color: var(--cyan-light);
+    }
+
     /* FILTER BAR */
     .filter-bar {
       display: flex;
@@ -1001,6 +1114,11 @@
     <button class="tab-btn" onclick="switchTab('audit')">
       <ion-icon name="shield-checkmark-outline"></ion-icon>
       5. Logs de Auditoria
+    </button>
+    <button class="tab-btn" onclick="switchTab('tests')">
+      <ion-icon name="flask-outline"></ion-icon>
+      6. Testes Automatizados
+      <span id="tabTestsBadge" class="tab-mini-badge" style="display:none;">--</span>
     </button>
   </nav>
 
@@ -1633,6 +1751,158 @@
         </table>
       </div>
     </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB 6: TESTES AUTOMATIZADOS E2E & SAÚDE DA API -->
+    <!-- ============================================================== -->
+    <section id="tab-tests" class="tab-content">
+      <div class="test-run-banner">
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <ion-icon name="flask" style="font-size: 1.45rem; color: var(--cyan-light);"></ion-icon>
+            <h2 style="font-size: 1.12rem; font-weight: 800; margin: 0;">Camada de Testes Automatizados da API (E2E &amp; Integração)</h2>
+          </div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin: 6px 0 0 0;">
+            Execução automática pós-deploy e a cada 6 horas em banco isolado em memória (SQLite Sandbox) + leitura segura de conectividade PostgreSQL, sem poluir dados de produção nem disparar e-mails reais.
+          </p>
+          <div class="test-meta-chips">
+            <span class="test-meta-chip">
+              <ion-icon name="time-outline" style="color: var(--cyan);"></ion-icon>
+              Última execução: <strong id="testsLastRunAt" style="color: var(--text-main);">Carregando...</strong>
+            </span>
+            <span class="test-meta-chip">
+              <ion-icon name="flash-outline" style="color: var(--violet-light);"></ion-icon>
+              Gatilho: <strong id="testsLastTrigger" style="color: var(--text-main);">--</strong>
+            </span>
+            <span class="test-meta-chip">
+              <ion-icon name="calendar-outline" style="color: var(--emerald);"></ion-icon>
+              Próxima agendada: <strong id="testsNextRunAt" style="color: var(--text-main);">A cada 6h</strong>
+            </span>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <button class="btn-action" onclick="fetchAutomatedTests(true)">
+            <ion-icon name="refresh-outline"></ion-icon>
+            Atualizar
+          </button>
+          <button class="btn-action btn-primary" id="btnRunTestsNow" onclick="runApiTestsNow()">
+            <ion-icon name="play-outline"></ion-icon>
+            Rodar Bateria Agora
+          </button>
+        </div>
+
+        <div class="test-progress-bar" id="testsRunningBar"></div>
+      </div>
+
+      <!-- KPI GRID DOS TESTES -->
+      <div class="kpi-grid">
+        <div class="kpi-card emerald" id="kpiCardPassRate">
+          <div class="kpi-head">
+            <span class="kpi-title">Taxa de Aprovação</span>
+            <ion-icon name="checkmark-done-circle-outline" class="kpi-icon" style="color: var(--emerald);"></ion-icon>
+          </div>
+          <div class="kpi-value" id="kpiTestPassRate" style="color: var(--emerald);">--%</div>
+          <div class="kpi-sub" id="kpiTestRunId">Aguardando relatório...</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-title">Casos Aprovados</span>
+            <ion-icon name="shield-checkmark-outline" class="kpi-icon"></ion-icon>
+          </div>
+          <div class="kpi-value" id="kpiTestPassed">--</div>
+          <div class="kpi-sub" id="kpiTestTotalSub">De -- casos verificados</div>
+        </div>
+
+        <div class="kpi-card rose" id="kpiCardFailed">
+          <div class="kpi-head">
+            <span class="kpi-title">Falhas Detectadas</span>
+            <ion-icon name="bug-outline" class="kpi-icon" style="color: var(--rose);"></ion-icon>
+          </div>
+          <div class="kpi-value" id="kpiTestFailed">0</div>
+          <div class="kpi-sub" id="kpiTestFailedSub">Nenhuma regressão ativa</div>
+        </div>
+
+        <div class="kpi-card violet">
+          <div class="kpi-head">
+            <span class="kpi-title">Tempo Total da Bateria</span>
+            <ion-icon name="speedometer-outline" class="kpi-icon" style="color: var(--violet-light);"></ion-icon>
+          </div>
+          <div class="kpi-value" id="kpiTestDuration">-- ms</div>
+          <div class="kpi-sub">Execução ponta a ponta (16 casos)</div>
+        </div>
+      </div>
+
+      <!-- BARRA DE FILTROS DE CATEGORIA + BUSCA -->
+      <div class="filter-bar">
+        <div class="test-cat-pills" id="testCategoryPills">
+          <button class="test-cat-pill active" onclick="setTestCategoryFilter('ALL')">Todos</button>
+        </div>
+        <div class="search-input-wrap" style="max-width: 280px;">
+          <ion-icon name="search-outline" style="color: var(--text-dim);"></ion-icon>
+          <input type="text" id="testCaseSearch" placeholder="Filtrar caso por ID ou nome..." oninput="renderTestCasesTable()">
+        </div>
+      </div>
+
+      <!-- TABELA DE RESULTADOS CASO A CASO -->
+      <div class="card-panel" style="margin-bottom: 24px;">
+        <div class="card-panel-header">
+          <div class="panel-title">
+            <ion-icon name="list-circle-outline" style="color: var(--cyan); font-size: 1.2rem;"></ion-icon>
+            Resultados Detalhados por Caso de Teste
+          </div>
+          <span class="code-chip" id="testsShowingCount">0 casos</span>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 95px;">Código</th>
+                <th style="width: 115px;">Status</th>
+                <th style="width: 155px;">Módulo</th>
+                <th>Caso de Teste &amp; Escopo</th>
+                <th>Resultado / Asserção Verificada</th>
+                <th style="width: 95px; text-align: right;">Tempo</th>
+              </tr>
+            </thead>
+            <tbody id="testCasesTableBody">
+              <tr><td colspan="6" style="text-align: center; padding: 28px; color: var(--text-muted);">Carregando bateria de testes...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- HISTÓRICO DAS ÚLTIMAS EXECUÇÕES -->
+      <div class="card-panel">
+        <div class="card-panel-header">
+          <div class="panel-title">
+            <ion-icon name="time-outline" style="color: var(--violet-light); font-size: 1.2rem;"></ion-icon>
+            Histórico de Execuções Automáticas &amp; Manuais
+          </div>
+          <span style="font-size: 0.75rem; color: var(--text-dim);">Últimas 25 execuções em memória</span>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Run ID</th>
+                <th>Data / Hora</th>
+                <th>Gatilho</th>
+                <th>Resultado</th>
+                <th>Aprovação</th>
+                <th style="text-align: right;">Duração</th>
+              </tr>
+            </thead>
+            <tbody id="testHistoryTableBody">
+              <tr><td colspan="6" style="text-align: center; padding: 20px; color: var(--text-muted);">Sem histórico carregado.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ============================================================== -->
@@ -1777,6 +2047,8 @@
     let playActiveUsersChart = null;
     let playCurrentDays = 28;
     let playStoreData = null;
+    let automatedTestsData = null;
+    let selectedTestCategory = 'ALL';
 
     // Traffic simulation history for smooth graphs
     const trafficHistory = {
@@ -1792,10 +2064,11 @@
       initCharts();
       fetchFullDashboard();
       fetchPlayStore();
+      fetchAutomatedTests(false);
 
       if (window.location.hash) {
         const hashTab = window.location.hash.replace('#', '');
-        if (['obs', 'users', 'announcements', 'playstore', 'audit'].includes(hashTab)) {
+        if (['obs', 'users', 'announcements', 'playstore', 'audit', 'tests'].includes(hashTab)) {
           switchTab(hashTab);
         }
       }
@@ -1824,6 +2097,7 @@
       localStorage.setItem('bandlink_admin_api', currentApiBase);
       showToast(`Ambiente alterado para: ${currentApiBase}`, 'info');
       fetchFullDashboard(true);
+      fetchAutomatedTests(false);
     }
 
     function getAuthHeaders() {
@@ -1872,6 +2146,7 @@
       if (tabId === 'announcements') fetchAnnouncements();
       if (tabId === 'playstore') fetchPlayStore();
       if (tabId === 'audit') fetchAuditLogs();
+      if (tabId === 'tests') fetchAutomatedTests(false);
     }
 
     // ==============================================================
@@ -3223,6 +3498,248 @@
       sessionStorage.removeItem('bandlink_admin_user');
       renderAuthBlock();
       showToast('Sessão encerrada com segurança.', 'info');
+    }
+
+    // ==============================================================
+    // 6. AUTOMATED API TEST SUITE (E2E & INTEGRATION)
+    // ==============================================================
+    function escapeHtmlTest(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function fetchAutomatedTests(manual = false) {
+      const bar = document.getElementById('testsRunningBar');
+      if (manual && bar) bar.classList.add('active');
+
+      try {
+        const res = await fetch(`${currentApiBase}/admin/tests`, {
+          method: 'GET',
+          headers: getAuthHeaders()
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const payload = await res.json();
+        automatedTestsData = payload;
+        renderAutomatedTestsUI(payload);
+        if (manual) showToast('Relatório de testes atualizado.', 'success');
+      } catch (err) {
+        console.error('Erro ao buscar testes automatizados:', err);
+        if (manual) showToast('Não foi possível carregar os testes da API.', 'error');
+        const tbody = document.getElementById('testCasesTableBody');
+        if (tbody && !automatedTestsData) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#fda4af;">Falha ao consultar <code>/api/admin/tests</code> (${escapeHtmlTest(err.message)}).</td></tr>`;
+        }
+      } finally {
+        if (bar && (!automatedTestsData || !automatedTestsData.isRunning)) {
+          bar.classList.remove('active');
+        }
+      }
+    }
+
+    async function runApiTestsNow() {
+      const btn = document.getElementById('btnRunTestsNow');
+      const bar = document.getElementById('testsRunningBar');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<ion-icon name="sync-outline"></ion-icon> Executando 16 casos...`;
+      }
+      if (bar) bar.classList.add('active');
+
+      try {
+        const res = await fetch(`${currentApiBase}/admin/tests/run`, {
+          method: 'POST',
+          headers: getAuthHeaders()
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const payload = await res.json();
+        automatedTestsData = payload;
+        renderAutomatedTestsUI(payload);
+
+        const rep = payload.latestReport;
+        if (rep && rep.failedCount === 0) {
+          showToast(`Bateria aprovada! ${rep.passedCount}/${rep.totalCases} casos em ${rep.totalDurationMs} ms.`, 'success');
+        } else if (rep) {
+          showToast(`Atenção: ${rep.failedCount} falha(s) detectada(s) na bateria.`, 'error');
+        }
+      } catch (err) {
+        console.error('Erro ao disparar bateria de testes:', err);
+        showToast(`Erro ao executar bateria: ${err.message}`, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<ion-icon name="play-outline"></ion-icon> Rodar Bateria Agora`;
+        }
+        if (bar) bar.classList.remove('active');
+      }
+    }
+
+    function setTestCategoryFilter(cat) {
+      selectedTestCategory = cat;
+      renderCategoryPills();
+      renderTestCasesTable();
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById('testCategoryPills');
+      if (!container) return;
+      const cases = automatedTestsData?.latestReport?.cases || [];
+      const counts = {};
+      cases.forEach(c => {
+        const k = c.category || 'Geral';
+        counts[k] = (counts[k] || 0) + 1;
+      });
+
+      const categories = Object.keys(counts);
+      let html = `<button class="test-cat-pill ${selectedTestCategory === 'ALL' ? 'active' : ''}" onclick="setTestCategoryFilter('ALL')">Todos (${cases.length})</button>`;
+      categories.forEach(cat => {
+        const isAct = selectedTestCategory === cat ? 'active' : '';
+        const safeAttr = cat.replace(/'/g, "\\'");
+        html += `<button class="test-cat-pill ${isAct}" onclick="setTestCategoryFilter('${safeAttr}')">${escapeHtmlTest(cat)} (${counts[cat]})</button>`;
+      });
+      container.innerHTML = html;
+    }
+
+    function renderAutomatedTestsUI(payload) {
+      const rep = payload?.latestReport;
+      const navBadge = document.getElementById('tabTestsBadge');
+
+      if (!rep) return;
+
+      // Update Navbar Badge
+      if (navBadge) {
+        navBadge.style.display = 'inline-block';
+        if (rep.failedCount === 0) {
+          navBadge.className = 'tab-mini-badge ok';
+          navBadge.textContent = `${rep.passedCount}/${rep.totalCases}`;
+        } else {
+          navBadge.className = 'tab-mini-badge fail';
+          navBadge.textContent = `${rep.failedCount} FALHA`;
+        }
+      }
+
+      // Meta Banner
+      const completedDate = rep.completedAtUtc ? new Date(rep.completedAtUtc) : null;
+      document.getElementById('testsLastRunAt').textContent = completedDate
+        ? completedDate.toLocaleString('pt-BR')
+        : '--';
+      document.getElementById('testsLastTrigger').textContent = rep.trigger || 'Automático';
+
+      const nextDate = payload.nextScheduledRunUtc ? new Date(payload.nextScheduledRunUtc) : null;
+      document.getElementById('testsNextRunAt').textContent = nextDate
+        ? nextDate.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+        : 'A cada 6h';
+
+      // KPIs
+      const passRateEl = document.getElementById('kpiTestPassRate');
+      const passCard = document.getElementById('kpiCardPassRate');
+      const failedEl = document.getElementById('kpiTestFailed');
+      const failedSub = document.getElementById('kpiTestFailedSub');
+
+      passRateEl.textContent = `${rep.passRate}%`;
+      if (rep.failedCount === 0) {
+        passRateEl.style.color = 'var(--emerald)';
+        passCard.className = 'kpi-card emerald';
+        failedEl.style.color = 'var(--emerald)';
+        failedSub.textContent = 'Nenhuma regressão ativa';
+      } else {
+        passRateEl.style.color = 'var(--rose)';
+        passCard.className = 'kpi-card rose';
+        failedEl.style.color = 'var(--rose)';
+        failedSub.textContent = 'Verifique os casos em vermelho abaixo';
+      }
+
+      document.getElementById('kpiTestRunId').innerHTML = `Run <span class="code-chip">#${escapeHtmlTest(rep.runId)}</span>`;
+      document.getElementById('kpiTestPassed').textContent = `${rep.passedCount}`;
+      document.getElementById('kpiTestTotalSub').textContent = `De ${rep.totalCases} casos verificados`;
+      failedEl.textContent = `${rep.failedCount}`;
+      document.getElementById('kpiTestDuration').textContent = `${rep.totalDurationMs} ms`;
+
+      renderCategoryPills();
+      renderTestCasesTable();
+
+      // Render History
+      const histBody = document.getElementById('testHistoryTableBody');
+      const history = payload.history || [];
+      if (histBody) {
+        if (history.length === 0) {
+          histBody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--text-muted);">Nenhuma execução registrada ainda.</td></tr>`;
+        } else {
+          histBody.innerHTML = history.map(h => {
+            const dt = h.completedAtUtc ? new Date(h.completedAtUtc).toLocaleString('pt-BR') : '--';
+            const ok = h.failedCount === 0;
+            const badge = ok
+              ? `<span class="status-badge active"><ion-icon name="checkmark-circle"></ion-icon> ${h.passedCount}/${h.totalCases} OK</span>`
+              : `<span class="status-badge banned"><ion-icon name="close-circle"></ion-icon> ${h.failedCount} FALHA(S)</span>`;
+            return `
+              <tr>
+                <td><span class="code-chip">#${escapeHtmlTest(h.runId)}</span></td>
+                <td>${escapeHtmlTest(dt)}</td>
+                <td><span class="status-badge role-mod">${escapeHtmlTest(h.trigger)}</span></td>
+                <td>${badge}</td>
+                <td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:${ok ? 'var(--emerald)' : 'var(--rose)'};">${h.passRate}%</td>
+                <td style="text-align:right;font-family:'JetBrains Mono',monospace;color:var(--text-muted);">${h.totalDurationMs} ms</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    function renderTestCasesTable() {
+      const tbody = document.getElementById('testCasesTableBody');
+      const countChip = document.getElementById('testsShowingCount');
+      if (!tbody) return;
+
+      const allCases = automatedTestsData?.latestReport?.cases || [];
+      const searchVal = (document.getElementById('testCaseSearch')?.value || '').trim().toLowerCase();
+
+      const filtered = allCases.filter(c => {
+        if (selectedTestCategory !== 'ALL' && c.category !== selectedTestCategory) return false;
+        if (searchVal) {
+          const hay = `${c.id} ${c.category} ${c.name} ${c.description} ${c.details} ${c.errorMessage || ''}`.toLowerCase();
+          if (!hay.includes(searchVal)) return false;
+        }
+        return true;
+      });
+
+      if (countChip) countChip.textContent = `${filtered.length} de ${allCases.length} casos`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Nenhum caso corresponde ao filtro selecionado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        const statusBadge = c.passed
+          ? `<span class="status-badge active"><ion-icon name="checkmark-circle"></ion-icon> PASSOU</span>`
+          : `<span class="status-badge banned"><ion-icon name="alert-circle"></ion-icon> FALHOU</span>`;
+
+        const resultBlock = c.passed
+          ? `<div style="color:#cbd5e1;font-size:0.8rem;line-height:1.45;">${escapeHtmlTest(c.details)}</div>`
+          : `<div style="background:rgba(244,63,94,0.14);border:1px solid rgba(244,63,94,0.4);color:#fda4af;padding:8px 10px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:0.75rem;">${escapeHtmlTest(c.errorMessage || 'Erro não especificado')}</div>`;
+
+        const durationColor = c.durationMs > 500 ? 'var(--amber)' : 'var(--text-muted)';
+
+        return `
+          <tr style="${c.passed ? '' : 'background:rgba(244,63,94,0.05);'}">
+            <td><span class="code-chip">${escapeHtmlTest(c.id)}</span></td>
+            <td>${statusBadge}</td>
+            <td><span class="status-badge role-user">${escapeHtmlTest(c.category)}</span></td>
+            <td>
+              <div style="font-weight:700;color:var(--text-main);margin-bottom:3px;">${escapeHtmlTest(c.name)}</div>
+              <div style="font-size:0.76rem;color:var(--text-dim);line-height:1.35;">${escapeHtmlTest(c.description)}</div>
+            </td>
+            <td>${resultBlock}</td>
+            <td style="text-align:right;font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:${durationColor};">${c.durationMs} ms</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     // ==============================================================
