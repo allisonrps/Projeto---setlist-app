@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Setlist Band Manager - Web Editor Pro</title>
+  <title>BandLink Web Editor Pro • Setlist &amp; Chord Chart Editor for PC</title>
+  <meta name="description" content="Free PC chord chart &amp; setlist editor for musicians and bands. Format lyrics and chords, transpose keys, export 2-column Word (.doc) stage sheets, and sync via QR Code.">
+  <meta name="keywords" content="chord chart editor PC, setlist maker online, editor de cifras online, roteiro de show word, setlist band manager">
+  <link rel="canonical" href="https://www.bandlink.pro/editor">
+  <script src="/assets/locale-detect.js"></script>
   
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2337,7 +2341,7 @@
     /* ----------------------------------------------------
        INTERNATIONALIZATION (i18n) DICTIONARY
     ---------------------------------------------------- */
-    let currentLang = localStorage.getItem('setlist_editor_lang') || localStorage.getItem('sbm_landing_lang') || 'en';
+    let currentLang = (window.BandLinkLocale && window.BandLinkLocale.detect({ pageDefaultLang: 'pt' })) || 'en';
 
         const translations = {
   "en": {
@@ -2926,6 +2930,7 @@
     function changeLanguage(lang) {
       if (!translations[lang]) lang = 'en';
       currentLang = lang;
+      if (window.BandLinkLocale) window.BandLinkLocale.saveManual(lang);
       localStorage.setItem('setlist_editor_lang', lang);
       localStorage.setItem('sbm_landing_lang', lang);
       const sel = document.getElementById('langSelector');
@@ -3019,10 +3024,22 @@
     let selectedSongIdsForSetlist = new Set();
 
     function init() {
-      currentLang = localStorage.getItem('setlist_editor_lang') || localStorage.getItem('sbm_landing_lang') || 'en';
+      currentLang = (window.BandLinkLocale && window.BandLinkLocale.detect({ pageDefaultLang: 'pt' })) || 'en';
+      document.documentElement.setAttribute('lang', currentLang === 'pt' ? 'pt-BR' : (currentLang === 'es' ? 'es-ES' : 'en'));
       const langSel = document.getElementById('langSelector');
       if (langSel) langSel.value = currentLang;
       applyStaticTranslations();
+      if (window.BandLinkLocale) {
+        window.BandLinkLocale.verifyCountryAsync(function (resolved) {
+          if (resolved && resolved !== currentLang) {
+            currentLang = resolved;
+            document.documentElement.setAttribute('lang', currentLang === 'pt' ? 'pt-BR' : 'en');
+            if (langSel) langSel.value = currentLang;
+            applyStaticTranslations();
+            renderAll();
+          }
+        });
+      }
       const savedTheme = localStorage.getItem('setlist_web_theme') || 'dark';
       document.documentElement.setAttribute('data-theme', savedTheme);
       updateThemeIcon(savedTheme);

@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Perfil da Banda | BandLink</title>
-  <link rel="icon" type="image/png" href="assets/bandlink-logo-official.png">
+  <meta name="description" id="bandMetaDesc" content="Veja integrantes, repertório e agenda oficial da banda na rede musical BandLink.">
+  <link rel="icon" type="image/png" href="/assets/bandlink-logo-official.png">
+  <script src="/assets/locale-detect.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -168,6 +170,76 @@
 
   <script>
     const API_BASE = 'https://bandlink-api.azurewebsites.net/api';
+    const BAND_I18N = {
+      pt: {
+        pageTitleDefault: 'Perfil da Banda | BandLink',
+        share: 'Compartilhar',
+        download: 'Baixar App',
+        loading: 'Carregando dados da banda na nuvem...',
+        notAvailTitle: 'Banda Não Disponível na Rede',
+        notAvailDesc: 'Esta banda não está pública no momento ou teve sua visibilidade na Rede desativada pelo líder.',
+        backHome: 'Voltar para o Início',
+        onNetwork: 'Na Rede Musical',
+        members: 'Integrantes',
+        repertoire: 'Repertório da Banda',
+        songsSuffix: 'músicas',
+        noMembers: 'Nenhum integrante cadastrado publicamente.',
+        musicianFallback: 'Músico',
+        memberFallback: 'Integrante',
+        leaderBadge: 'LÍDER',
+        privateRep: 'Repertório privado ou não sincronizado ainda pelo líder.',
+        copiedAlert: 'Link copiado para a área de transferência!',
+        footerSync: 'Perfil sincronizado via <strong class="text-zinc-300">BandLink Cloud</strong>',
+        footerCopy: '© 2026 BandLink Pro • O App Definitivo para Músicos e Bandas'
+      },
+      en: {
+        pageTitleDefault: 'Band Profile | BandLink',
+        share: 'Share',
+        download: 'Get App',
+        loading: 'Loading band profile from cloud...',
+        notAvailTitle: 'Band Unavailable on Network',
+        notAvailDesc: 'This band is currently private or had its network visibility disabled by the band leader.',
+        backHome: 'Back to Home',
+        onNetwork: 'On Music Network',
+        members: 'Band Members',
+        repertoire: 'Band Repertoire',
+        songsSuffix: 'songs',
+        noMembers: 'No public members listed.',
+        musicianFallback: 'Musician',
+        memberFallback: 'Member',
+        leaderBadge: 'LEADER',
+        privateRep: 'Private repertoire or not synced yet by the band leader.',
+        copiedAlert: 'Link copied to clipboard!',
+        footerSync: 'Profile synced via <strong class="text-zinc-300">BandLink Cloud</strong>',
+        footerCopy: '© 2026 BandLink Pro • The Ultimate App for Musicians & Bands'
+      }
+    };
+    let pageLang = (window.BandLinkLocale && window.BandLinkLocale.detect({ pageDefaultLang: 'pt' })) === 'pt' ? 'pt' : 'en';
+    function bt(k) { return (BAND_I18N[pageLang] && BAND_I18N[pageLang][k]) || BAND_I18N.en[k] || k; }
+
+    function applyBandStaticLang() {
+      document.documentElement.lang = pageLang === 'pt' ? 'pt-BR' : 'en';
+      if (!window.__loadedBandName) document.title = bt('pageTitleDefault');
+      const btnShareSpan = document.querySelector('#btnShare span');
+      if (btnShareSpan) btnShareSpan.textContent = bt('share');
+      const dlSpan = document.querySelector('header a[href*="play.google.com"] span');
+      if (dlSpan) dlSpan.textContent = bt('download');
+      const loadP = document.querySelector('#loadingState p');
+      if (loadP) loadP.textContent = bt('loading');
+      const errH2 = document.querySelector('#errorState h2');
+      if (errH2) errH2.textContent = bt('notAvailTitle');
+      const errP = document.querySelector('#errorState p');
+      if (errP) errP.textContent = bt('notAvailDesc');
+      const errA = document.querySelector('#errorState a span');
+      if (errA) errA.textContent = bt('backHome');
+      const headings = document.querySelectorAll('#bandContent h2 span');
+      if (headings[0]) headings[0].textContent = bt('members');
+      if (headings[1]) headings[1].textContent = bt('repertoire');
+      const footerPs = document.querySelectorAll('footer p');
+      if (footerPs[0]) footerPs[0].innerHTML = bt('footerSync');
+      if (footerPs[1]) footerPs[1].textContent = bt('footerCopy');
+    }
+    applyBandStaticLang();
 
     function getParam(param) {
       const urlParams = new URLSearchParams(window.location.search);
@@ -197,7 +269,14 @@
     }
 
     function renderBand(band) {
+      window.__loadedBandName = band.name;
       document.title = `${band.name} | BandLink`;
+      const metaDesc = document.getElementById('bandMetaDesc');
+      if (metaDesc) {
+        metaDesc.setAttribute('content', pageLang === 'pt'
+          ? `Confira integrantes, estilo musical e repertório de ${band.name} no BandLink.`
+          : `Check out band members, genre, and repertoire of ${band.name} on BandLink.`);
+      }
 
       // Name & Type
       document.getElementById('bandName').textContent = band.name || 'Banda';
@@ -219,17 +298,28 @@
 
       // Genres
       let genres = [];
-      try {
-        genres = typeof band.genresJson === 'string' ? JSON.parse(band.genresJson) : (band.genre ? [band.genre] : []);
-      } catch {
-        genres = band.genre ? [band.genre] : [];
-      }
+      const tryParse = (val) => {
+        if (!val) return null;
+        if (Array.isArray(val)) return val;
+        if (typeof val === 'string') {
+          const t = val.trim();
+          if (t.startsWith('[') && t.endsWith(']')) {
+            try { return JSON.parse(t); } catch (e) {}
+          }
+          return t.split(',').map(s => s.trim()).filter(Boolean);
+        }
+        return null;
+      };
+
+      genres = tryParse(band.genresJson) || tryParse(band.genre) || [];
       const genresContainer = document.getElementById('bandGenres');
       genresContainer.innerHTML = '';
       genres.forEach(g => {
+        const cleanTag = String(g).replace(/[\[\]{}"']/g, '').trim();
+        if (!cleanTag) return;
         const span = document.createElement('span');
         span.className = 'px-2.5 py-0.5 rounded-lg text-xs font-medium bg-zinc-800/80 text-zinc-300 border border-zinc-700/60';
-        span.textContent = g;
+        span.textContent = cleanTag;
         genresContainer.appendChild(span);
       });
 
@@ -266,7 +356,7 @@
       const membersList = document.getElementById('membersList');
       membersList.innerHTML = '';
       if (members.length === 0) {
-        membersList.innerHTML = `<div class="glass-card rounded-xl p-4 text-center text-xs text-zinc-500">Nenhum integrante cadastrado publicamente.</div>`;
+        membersList.innerHTML = `<div class="glass-card rounded-xl p-4 text-center text-xs text-zinc-500">${bt('noMembers')}</div>`;
       } else {
         members.forEach(m => {
           membersList.innerHTML += `
@@ -276,23 +366,23 @@
                   ${(m.name || m.username || 'M')[0].toUpperCase()}
                 </div>
                 <div>
-                  <div class="font-semibold text-xs text-white">${m.name || m.username || 'Músico'}</div>
-                  <div class="text-[11px] text-zinc-400">${m.role || 'Integrante'}</div>
+                  <div class="font-semibold text-xs text-white">${m.name || m.username || bt('musicianFallback')}</div>
+                  <div class="text-[11px] text-zinc-400">${m.role || bt('memberFallback')}</div>
                 </div>
               </div>
-              ${m.isLeader ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">LÍDER</span>' : ''}
+              ${m.isLeader ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">${bt('leaderBadge')}</span>` : ''}
             </div>
           `;
         });
       }
 
       // Songs (Repertoire)
-      const songs = (snapshot && snapshot.songs) ? snapshot.songs : [];
-      document.getElementById('songsCount').textContent = `${songs.length} músicas`;
+      const songs = (Array.isArray(band.publicSongs) && band.publicSongs.length > 0) ? band.publicSongs : ((snapshot && snapshot.songs) ? snapshot.songs : []);
+      document.getElementById('songsCount').textContent = `${songs.length} ${bt('songsSuffix')}`;
       const songsList = document.getElementById('songsList');
       songsList.innerHTML = '';
       if (songs.length === 0) {
-        songsList.innerHTML = `<div class="glass-card rounded-xl p-6 text-center text-xs text-zinc-500">Repertório privado ou não sincronizado ainda pelo líder.</div>`;
+        songsList.innerHTML = `<div class="glass-card rounded-xl p-6 text-center text-xs text-zinc-500">${bt('privateRep')}</div>`;
       } else {
         songs.forEach((s, idx) => {
           songsList.innerHTML += `
@@ -329,7 +419,7 @@
         } catch (e) {}
       } else {
         await navigator.clipboard.writeText(window.location.href);
-        alert('Link copiado para a área de transferência!');
+        alert(bt('copiedAlert'));
       }
     });
 

@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /en/
+Allow: /app
+Allow: /editor
+Allow: /banda
+Allow: /musico
+Disallow: /admin
+Disallow: /admin.html
+
+Sitemap: https://www.bandlink.pro/sitemap.xml

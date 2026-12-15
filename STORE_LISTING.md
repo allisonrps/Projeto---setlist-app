@@ -1,30 +1,27 @@
 # Ficha da Loja - BandLink (Google Play Store)
 
-## Descrição Curta (até 80 caracteres)
-BandLink: Setlists, cifras no palco, rede de músicos, integrantes e finanças.
+## Descrição Curta (72/80 caracteres)
+Repertório, setlists, cifras no palco, agenda, cachês e rede de músicos.
 
 ---
 
 ## Descrição Completa (para colar no Google Play Console)
 
-O **BandLink** (antigo Setlist Band Manager) é o ecossistema definitivo e completo para músicos, bandas, grupos e ministérios de louvor gerenciarem repertório, apresentações, integrantes, finanças e conexões musicais — com performance ultrarrápida e arquitetura 100% offline!
+O BandLink organiza toda a rotina de músicos, bandas e ministérios de louvor em um só lugar: repertório, palco, agenda, financeiro e networking. Funciona 100% offline no palco e sincroniza na nuvem quando você quiser.
 
-🚀 **Recursos Principais:**
+Principais recursos:
 
-• 🎵 **Organização Inteligente de Repertório:** Cadastre suas músicas com tom original, BPM/andamento, estilo musical, letras e cifras completas. Transponha tons em tempo real e mantenha tudo catalogado.
-• 📋 **Setlists & Roteiros Personalizados:** Monte playlists estruturadas para shows ou ensaios, arraste e solte para reordenar, insira pausas cronometradas, avisos de palco e acompanhe o tempo total previsto.
-• 🎤 **Modo Palco Profissional com Rolagem Automática:** Visualize letras e cifras em tela cheia com alto contraste, rolagem automática inteligente ajustável ao seu andamento, controle de zoom e formatação impecável.
-• 💻 **Web Editor Pro no PC:** Edite e estruture letras, cifras e repertórios complexos no conforto do teclado e monitor do seu computador através do nosso editor web dedicado.
-• ⚡ **Sincronização Instantânea via QR Code & PIN (QR-PIN Share):** Transfira setlists, músicas ou dados completos entre aparelhos e com o Web Editor no PC em segundos — sem burocracia de cadastros ou senhas, estilo WhatsApp Web!
-• 🎸 **Gestão de Bandas, Projetos & Integrantes:** Gerencie múltiplas bandas separadamente. Cadastre membros com seus respectivos instrumentos, defina líderes de projeto e acione integrantes via atalho direto para WhatsApp.
-• 💰 **Controle Financeiro de Shows & Divisão de Cachês:** Registre cachês e despesas por evento, visualize o faturamento mensal consolidado da banda e divida os ganhos por integrante com total transparência.
-• 🌐 **Rede BandLink (Comunidade de Músicos):** Crie seu perfil de músico com seus instrumentos, localização e redes sociais. Descubra outros músicos e bandas para convites, substituições (freelas) e parcerias.
-• 📅 **Agenda de Shows Integrada:** Acompanhe os próximos eventos da banda agrupados por mês, compartilhe datas e mantenha toda a equipe alinhada.
-• 📝 **Modo Ensaio & Anotações:** Registre observações técnicas, detalhes de arranjo e feedbacks individuais de cada música direto no roteiro do ensaio.
-• 📄 **Exportação para Word (.doc) & Impressão:** Gere roteiros profissionais compactos em duas colunas com um clique, prontos e formatados para impressão física no palco.
-• 💾 **Backup Seguro & Portabilidade:** Exporte e importe seus dados de forma consolidada em arquivo JSON. Seus dados sempre seguros ao trocar de celular ou para guardar na nuvem.
-• 🔒 **100% Offline-First & Seguro:** Funciona perfeitamente sem internet! Seus dados ficam gravados com total privacidade no banco de dados local do seu aparelho. A conexão só é usada quando você quiser sincronizar ou explorar a rede.
+• Repertório e Cifras: Cadastre músicas com letra, cifra, tom, BPM e estilo, com busca rápida e anotações de ensaio.
+• Setlists Dinâmicos: Monte roteiros para shows e ensaios, reordene arrastando, insira pausas/avisos, veja a duração total e duplique listas com 1 toque.
+• Modo Palco: Tela cheia de alto contraste com rolagem automática ajustável, controle de zoom e leitura limpa para ambientes escuros.
+• Gestão de Bandas e Integrantes: Gerencie múltiplos projetos, funções de cada membro, avisos internos e perfil público da banda.
+• Agenda e Divulgação: Organize datas de shows e ensaios por mês e gere imagens prontas da agenda para postar nas redes sociais.
+• Financeiro e Divisão de Cachês: Registre cachês e despesas do show, inclua músicos substitutos (freelas), fundo de caixa e divida valores entre os membros.
+• Rede BandLink, Vagas e Classificados: Crie seu perfil musical, encontre músicos e bandas na sua região, publique vagas no mural e anuncie equipamentos negociáveis.
+• Acesso Web e Sincronização Rápida: Edite repertórios e gerencie sua banda pelo computador (bandlink.pro) via conta na nuvem ou transfira dados em segundos por QR Code / PIN.
+• Impressão e Backup: Exporte setlists diagramados para Word (.doc) prontos para imprimir no palco e faça backup completo em JSON.
+• Offline-First: Seus setlists e cifras ficam salvos no aparelho para funcionar sem internet em qualquer palco.
 
-Ideal para vocalistas, guitarristas, baixistas, bateristas, tecladistas, bandas cover, bandas de casamento, eventos corporativos e líderes de ministério de louvor.
+Feito para músicos solo, bandas autorais ou cover, grupos de eventos e equipes de louvor.
 
-Baixe o **BandLink** agora e profissionalize sua música do ensaio ao palco!
+Baixe o BandLink e simplifique a gestão da sua banda do ensaio ao palco.

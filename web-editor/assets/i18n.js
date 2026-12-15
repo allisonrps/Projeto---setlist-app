@@ -5,6 +5,26 @@
 (function() {
   const translations = {
   "pt": {
+    "offlineSongbookTitle": "Levar Songbook para a Nuvem",
+    "offlineSongbookDesc": "Você está no modo offline com dados locais (SQLite).\n\nDeseja entrar ou criar sua conta BandLink para migrar suas músicas e sincronizar tudo na nuvem?",
+    "continueOffline": "Continuar Offline",
+    "connectAndSync": "Entrar e Migrar Songbook",
+    "migratingSongbookTitle": "Migrando Songbook para a Nuvem",
+    "migratingSongbookSubtitle": "Enviando suas músicas e cifras locais para a sua conta online...",
+    "migratingSongItem": "Enviando música",
+    "dontCloseAppDuringSync": "Não feche o aplicativo durante o envio.",
+    "migrationCompleteTitle": "Songbook Migrado com Sucesso!",
+    "migrationCompleteDesc": "músicas foram sincronizadas na sua conta online.",
+    "noOfflineSongsToMigrate": "Você não possui músicas offline salvas para migrar.",
+    "migrationError": "Não foi possível concluir a migração do Songbook.",
+    "onlineModeTitle": "Modo Online",
+    "onlineModeDesc": "BandLink Cloud",
+    "syncNow": "Sincronizar Agora",
+    "offlineCopy": "Cópia offline",
+    "cloudSaveFailedTitle": "Não foi salvo na nuvem",
+    "cloudSaveRevertedMsg": "A alteração foi recusada pelo servidor e os dados foram restaurados conforme a nuvem. Tente novamente.",
+    "cloudSavePendingMsg": "Sem conexão com o servidor. A alteração ficou salva apenas neste aparelho e será enviada quando a conexão voltar.",
+    "conclude": "Concluir",
     "home": "Home",
     "songs": "Músicas",
     "setlists": "Setlists",
@@ -174,7 +194,6 @@
     "offlineMode": "Offline",
     "offlineModeDesc": "Apenas neste aparelho",
     "onlineMode": "Online",
-    "onlineModeDesc": "BandLink Cloud",
     "publishBandTitle": "Publicar Banda Online",
     "publishBandExplanation": "Para publicar esta banda na nuvem e permitir compartilhamento com os integrantes, escolha um username exclusivo (@handle):",
     "publishNowBtn": "Publicar na Nuvem",
@@ -863,6 +882,11 @@
     "noServerConnectionDesc": "Não foi possível conectar à API do Setlist.",
     "tryAgain": "Tentar Novamente",
     "switchAccountOrLogout": "Trocar de Conta / Sair",
+    "logoutConfirmTitle": "Sair da Conta",
+    "logoutConfirmMsg": "Deseja realmente sair da sua conta?",
+    "logout": "Sair",
+    "loadMore": "Carregar mais",
+    "loadingMore": "Carregando mais...",
     "backToNetwork": "Voltar para Rede",
     "viewPublicPage": "Ver Página Pública",
     "addLocation": "Adicionar localização",
@@ -953,7 +977,10 @@
     "networkProfileRequired": "Perfil na Rede Necessário",
     "networkProfileRequiredMsg": "Para sincronizar sua banda na rede BandLink e conectá-la a outros músicos, faça login ou complete seu perfil na aba Rede.",
     "incompleteProfileTitle": "Complete seu Perfil",
-    "incompleteProfileMsg": "Adicione ao menos seus instrumentos ou localização para liberar seu acesso ao feed da Rede BandLink.",
+    "incompleteProfileMsg": "A sua localização (Cidade/Estado) é obrigatória para liberar seu acesso ao feed da Rede BandLink e conectar você a músicos da sua região.",
+    "mandatoryLocationTitle": "Localização Obrigatória",
+    "mandatoryLocationDesc": "Informe sua Cidade e Estado para liberar seu acesso à Rede BandLink.",
+    "noBioProvided": "Nenhuma descrição informada.",
     "bandSyncedActive": "Banda visível na Rede",
     "bandSyncedOffline": "Banda fora da Rede",
     "emailVerifiedBadge": "Verificado",
@@ -1047,9 +1074,9 @@
     "birthDateLabel": "Data de Nascimento",
     "locationLabelMandatory": "Localização *",
     "cityRegPlaceholder": "Cidade (ex: São Paulo)",
-    "stateRegPlaceholder": "UF (ex: SP)",
-    "countryRegPlaceholder": "País",
-    "locationRequiredError": "Cidade, estado e país são obrigatórios para realizar o cadastro.",
+    "stateRegPlaceholder": "UF (opcional)",
+    "countryRegPlaceholder": "País *",
+    "locationRequiredError": "Cidade e país são obrigatórios para realizar o cadastro.",
     "confirmPasswordLabel": "Confirmar Senha",
     "repeatPasswordPlaceholder": "Repita sua senha",
     "passwordRequirements": "Requisitos da Senha:",
@@ -2067,6 +2094,26 @@
     "sbFooterMobileSyncHint": "Alterações sincronizam com o App Mobile"
   },
   "en": {
+    "offlineSongbookTitle": "Bring Songbook to Cloud",
+    "offlineSongbookDesc": "You are currently in offline mode with local data (SQLite).\n\nWould you like to log in or create your BandLink account to migrate your songs and sync everything to the cloud?",
+    "continueOffline": "Continue Offline",
+    "connectAndSync": "Log In & Migrate Songbook",
+    "migratingSongbookTitle": "Migrating Songbook to Cloud",
+    "migratingSongbookSubtitle": "Uploading your local songs and chords to your online account...",
+    "migratingSongItem": "Uploading song",
+    "dontCloseAppDuringSync": "Please do not close the app during upload.",
+    "migrationCompleteTitle": "Songbook Migrated Successfully!",
+    "migrationCompleteDesc": "songs have been synced to your online account.",
+    "noOfflineSongsToMigrate": "You have no offline songs to migrate.",
+    "migrationError": "Could not complete Songbook migration.",
+    "onlineModeTitle": "Online Mode",
+    "onlineModeDesc": "BandLink Cloud",
+    "syncNow": "Sync Now",
+    "offlineCopy": "Offline copy",
+    "cloudSaveFailedTitle": "Not saved to the cloud",
+    "cloudSaveRevertedMsg": "The server rejected the change and your data was restored from the cloud. Please try again.",
+    "cloudSavePendingMsg": "Could not reach the server. The change was saved on this device only and will be sent when the connection is back.",
+    "conclude": "Done",
     "home": "Home",
     "songs": "Songs",
     "setlists": "Setlists",
@@ -2236,7 +2283,6 @@
     "offlineMode": "Offline",
     "offlineModeDesc": "On this device only",
     "onlineMode": "Online",
-    "onlineModeDesc": "BandLink Cloud",
     "publishBandTitle": "Publish Band Online",
     "publishBandExplanation": "To publish this band to the cloud and share with other members, pick a unique username (@handle):",
     "publishNowBtn": "Publish to Cloud",
@@ -2925,6 +2971,11 @@
     "noServerConnectionDesc": "Could not connect to the Setlist API.",
     "tryAgain": "Try Again",
     "switchAccountOrLogout": "Switch Account / Logout",
+    "logoutConfirmTitle": "Log Out",
+    "logoutConfirmMsg": "Are you sure you want to log out of your account?",
+    "logout": "Log Out",
+    "loadMore": "Load more",
+    "loadingMore": "Loading more...",
     "backToNetwork": "Back to Network",
     "viewPublicPage": "View Public Page",
     "addLocation": "Add location",
@@ -3015,7 +3066,10 @@
     "networkProfileRequired": "Network Profile Required",
     "networkProfileRequiredMsg": "To sync your band on the BandLink network and connect it with other musicians, log in or complete your profile in the Network tab.",
     "incompleteProfileTitle": "Complete Your Profile",
-    "incompleteProfileMsg": "Add at least your instruments or location to unlock access to the BandLink Network feed.",
+    "incompleteProfileMsg": "Your location (City/State) is required to unlock access to the BandLink Network and connect with musicians in your area.",
+    "mandatoryLocationTitle": "Mandatory Location",
+    "mandatoryLocationDesc": "Enter your City and State to unlock access to the BandLink Network.",
+    "noBioProvided": "No description provided.",
     "bandSyncedActive": "Band visible on Network",
     "bandSyncedOffline": "Band offline from Network",
     "emailVerifiedBadge": "Verified",
@@ -3109,9 +3163,9 @@
     "birthDateLabel": "Date of Birth",
     "locationLabelMandatory": "Location *",
     "cityRegPlaceholder": "City (e.g. New York)",
-    "stateRegPlaceholder": "State / Prov (e.g. NY)",
-    "countryRegPlaceholder": "Country",
-    "locationRequiredError": "City, state, and country are required to register.",
+    "stateRegPlaceholder": "State (optional)",
+    "countryRegPlaceholder": "Country *",
+    "locationRequiredError": "City and country are required to register.",
     "confirmPasswordLabel": "Confirm Password",
     "repeatPasswordPlaceholder": "Repeat your password",
     "passwordRequirements": "Password Requirements:",
@@ -4129,6 +4183,26 @@
     "sbFooterMobileSyncHint": "Changes sync with Mobile App"
   },
   "es": {
+    "offlineSongbookTitle": "Llevar Songbook a la Nube",
+    "offlineSongbookDesc": "Estás en modo offline con datos locales (SQLite).\n\n¿Deseas iniciar sesión o crear tu cuenta BandLink para migrar tus canciones y sincronizar todo en la nube?",
+    "continueOffline": "Continuar Offline",
+    "connectAndSync": "Iniciar Sesión y Migrar Songbook",
+    "migratingSongbookTitle": "Migrando Songbook a la Nube",
+    "migratingSongbookSubtitle": "Subiendo tus canciones y acordes locales a tu cuenta online...",
+    "migratingSongItem": "Subiendo canción",
+    "dontCloseAppDuringSync": "Por favor, no cierres la aplicación durante el envío.",
+    "migrationCompleteTitle": "¡Songbook Migrado con Éxito!",
+    "migrationCompleteDesc": "canciones han sido sincronizadas en tu cuenta online.",
+    "noOfflineSongsToMigrate": "No tienes canciones offline para migrar.",
+    "migrationError": "No se pudo completar la migración del Songbook.",
+    "onlineModeTitle": "Modo Online",
+    "onlineModeDesc": "BandLink Cloud",
+    "syncNow": "Sincronizar Ahora",
+    "offlineCopy": "Copia offline",
+    "cloudSaveFailedTitle": "No se guardó en la nube",
+    "cloudSaveRevertedMsg": "El servidor rechazó el cambio y los datos se restauraron desde la nube. Inténtalo de nuevo.",
+    "cloudSavePendingMsg": "Sin conexión con el servidor. El cambio se guardó solo en este dispositivo y se enviará cuando vuelva la conexión.",
+    "conclude": "Concluir",
     "home": "Inicio",
     "songs": "Canciones",
     "setlists": "Setlists",
@@ -4298,7 +4372,6 @@
     "offlineMode": "Offline",
     "offlineModeDesc": "Solo en este dispositivo",
     "onlineMode": "Online",
-    "onlineModeDesc": "BandLink Cloud",
     "publishBandTitle": "Publicar Banda Online",
     "publishBandExplanation": "Para publicar esta banda en la nube y compartirla con los demás miembros, elige un nombre de usuario único (@handle):",
     "publishNowBtn": "Publicar en la Nube",
@@ -4987,6 +5060,11 @@
     "noServerConnectionDesc": "No se pudo conectar a la API de Setlist.",
     "tryAgain": "Intentar de Nuevo",
     "switchAccountOrLogout": "Cambiar de Cuenta / Salir",
+    "logoutConfirmTitle": "Cerrar Sesión",
+    "logoutConfirmMsg": "¿Realmente deseas cerrar sesión en tu cuenta?",
+    "logout": "Cerrar Sesión",
+    "loadMore": "Cargar más",
+    "loadingMore": "Cargando más...",
     "backToNetwork": "Volver a la Red",
     "viewPublicPage": "Ver Página Pública",
     "addLocation": "Añadir ubicación",
@@ -5077,7 +5155,10 @@
     "networkProfileRequired": "Perfil de Red Requerido",
     "networkProfileRequiredMsg": "Para sincronizar tu banda en la red BandLink y conectarla con outros músicos, inicia sesión o completa tu perfil en la pestaña Red.",
     "incompleteProfileTitle": "Completa tu Perfil",
-    "incompleteProfileMsg": "Agrega al menos tus instrumentos o ubicación para desbloquear el acceso al feed de la Red BandLink.",
+    "incompleteProfileMsg": "Tu ubicación (Ciudad/Estado) es obligatoria para desbloquear el acceso al feed de la Red BandLink y conectarte con músicos de tu región.",
+    "mandatoryLocationTitle": "Ubicación Obligatoria",
+    "mandatoryLocationDesc": "Ingresa tu Ciudad y Estado para desbloquear el acceso a la Red BandLink.",
+    "noBioProvided": "Ninguna descripción proporcionada.",
     "bandSyncedActive": "Banda visible en la Red",
     "bandSyncedOffline": "Banda fuera de la Red",
     "emailVerifiedBadge": "Verificado",
@@ -5171,9 +5252,9 @@
     "birthDateLabel": "Fecha de Nacimiento",
     "locationLabelMandatory": "Ubicación *",
     "cityRegPlaceholder": "Ciudad (ej: Madrid)",
-    "stateRegPlaceholder": "Provincia / Estado (ej: MD)",
-    "countryRegPlaceholder": "País",
-    "locationRequiredError": "La ciudad, el estado y el país son obligatorios para registrarse.",
+    "stateRegPlaceholder": "Provincia (opcional)",
+    "countryRegPlaceholder": "País *",
+    "locationRequiredError": "La ciudad y el país son obligatorios para registrarse.",
     "confirmPasswordLabel": "Confirmar Contraseña",
     "repeatPasswordPlaceholder": "Repite tu contraseña",
     "passwordRequirements": "Requisitos de la Contraseña:",
@@ -6192,8 +6273,29 @@
   }
 };
 
-  // DEFAULT LANGUAGE: ENGLISH ('en')
-  let currentLang = (typeof localStorage !== 'undefined' && localStorage.getItem('bandlink_lang')) || 'en';
+  // Smart Lusophone (PT) vs Global (EN) auto-detection
+  function detectInitialLang() {
+    if (typeof window !== 'undefined' && window.BandLinkLocale && typeof window.BandLinkLocale.detect === 'function') {
+      return window.BandLinkLocale.detect({ pageDefaultLang: 'en' });
+    }
+    try {
+      const manual = typeof localStorage !== 'undefined' && localStorage.getItem('bandlink_lang_manual');
+      if (manual && ['en', 'pt', 'es'].includes(manual)) return manual;
+      const navLang = String((typeof navigator !== 'undefined' && ((navigator.languages && navigator.languages[0]) || navigator.language)) || '').toLowerCase();
+      if (navLang === 'pt' || navLang.indexOf('pt-') === 0 || navLang.indexOf('pt_') === 0) return 'pt';
+      const navParts = navLang.toUpperCase().split(/[-_]/);
+      const cplp = ['BR', 'PT', 'AO', 'MZ', 'CV', 'GW', 'ST', 'TL', 'GQ', 'MO'];
+      if (navParts.length >= 2 && cplp.includes(navParts[navParts.length - 1])) return 'pt';
+      const tz = (typeof Intl !== 'undefined' && Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
+      const ptTzs = ['America/Sao_Paulo','America/Fortaleza','America/Recife','America/Bahia','America/Belem','America/Manaus','America/Cuiaba','America/Campo_Grande','America/Porto_Velho','America/Boa_Vista','America/Rio_Branco','America/Maceio','America/Araguaina','America/Santarem','America/Noronha','Europe/Lisbon','Atlantic/Madeira','Atlantic/Azores','Atlantic/Cape_Verde','Africa/Luanda','Africa/Maputo','Africa/Bissau','Africa/Sao_Tome','Asia/Dili'];
+      if (ptTzs.includes(tz)) {
+        return 'pt';
+      }
+    } catch (e) {}
+    return 'en';
+  }
+
+  let currentLang = detectInitialLang();
 
   function getCurrentLanguage() {
     return currentLang;
@@ -6216,11 +6318,18 @@
     return fallback || key;
   }
 
-  function setLanguage(lang) {
+  function setLanguage(lang, isManual = true) {
     if (!['en', 'pt', 'es'].includes(lang)) return;
     currentLang = lang;
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('bandlink_lang', lang);
+      if (isManual) {
+        if (typeof window !== 'undefined' && window.BandLinkLocale && typeof window.BandLinkLocale.saveManual === 'function') {
+          window.BandLinkLocale.saveManual(lang);
+        } else {
+          localStorage.setItem('bandlink_lang_manual', lang);
+        }
+      }
     }
     if (typeof document !== 'undefined') {
       document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang === 'es' ? 'es-ES' : 'en-US';
@@ -6325,10 +6434,24 @@
   }
 
   if (typeof document !== 'undefined') {
+    const bootI18n = () => {
+      document.documentElement.lang = currentLang === 'pt' ? 'pt-BR' : currentLang === 'es' ? 'es-ES' : 'en-US';
+      applyTranslations();
+      if (typeof window !== 'undefined' && window.BandLinkLocale && typeof window.BandLinkLocale.verifyCountryAsync === 'function') {
+        window.BandLinkLocale.verifyCountryAsync((resolvedLang) => {
+          if (resolvedLang && resolvedLang !== currentLang) {
+            currentLang = resolvedLang;
+            document.documentElement.lang = currentLang === 'pt' ? 'pt-BR' : 'en-US';
+            applyTranslations();
+            window.dispatchEvent(new CustomEvent('languageChanged', { detail: { lang: currentLang } }));
+          }
+        });
+      }
+    };
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', applyTranslations);
+      document.addEventListener('DOMContentLoaded', bootI18n);
     } else {
-      setTimeout(applyTranslations, 10);
+      setTimeout(bootI18n, 10);
     }
   }
 })();

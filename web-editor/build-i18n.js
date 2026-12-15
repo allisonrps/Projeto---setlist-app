@@ -1026,8 +1026,29 @@ const fileContent = `/**
 (function() {
   const translations = ${JSON.stringify(dict, null, 2)};
 
-  // DEFAULT LANGUAGE: ENGLISH ('en')
-  let currentLang = (typeof localStorage !== 'undefined' && localStorage.getItem('bandlink_lang')) || 'en';
+  // Smart Lusophone (PT) vs Global (EN) auto-detection
+  function detectInitialLang() {
+    if (typeof window !== 'undefined' && window.BandLinkLocale && typeof window.BandLinkLocale.detect === 'function') {
+      return window.BandLinkLocale.detect({ pageDefaultLang: 'en' });
+    }
+    try {
+      const manual = typeof localStorage !== 'undefined' && localStorage.getItem('bandlink_lang_manual');
+      if (manual && ['en', 'pt', 'es'].includes(manual)) return manual;
+      const navLang = String((typeof navigator !== 'undefined' && ((navigator.languages && navigator.languages[0]) || navigator.language)) || '').toLowerCase();
+      if (navLang === 'pt' || navLang.indexOf('pt-') === 0 || navLang.indexOf('pt_') === 0) return 'pt';
+      const navParts = navLang.toUpperCase().split(/[-_]/);
+      const cplp = ['BR', 'PT', 'AO', 'MZ', 'CV', 'GW', 'ST', 'TL', 'GQ', 'MO'];
+      if (navParts.length >= 2 && cplp.includes(navParts[navParts.length - 1])) return 'pt';
+      const tz = (typeof Intl !== 'undefined' && Intl.DateTimeFormat().resolvedOptions().timeZone) || '';
+      const ptTzs = ['America/Sao_Paulo','America/Fortaleza','America/Recife','America/Bahia','America/Belem','America/Manaus','America/Cuiaba','America/Campo_Grande','America/Porto_Velho','America/Boa_Vista','America/Rio_Branco','America/Maceio','America/Araguaina','America/Santarem','America/Noronha','Europe/Lisbon','Atlantic/Madeira','Atlantic/Azores','Atlantic/Cape_Verde','Africa/Luanda','Africa/Maputo','Africa/Bissau','Africa/Sao_Tome','Asia/Dili'];
+      if (ptTzs.includes(tz)) {
+        return 'pt';
+      }
+    } catch (e) {}
+    return 'en';
+  }
+
+  let currentLang = detectInitialLang();
 
   function getCurrentLanguage() {
     return currentLang;
@@ -1050,11 +1071,18 @@ const fileContent = `/**
     return fallback || key;
   }
 
-  function setLanguage(lang) {
+  function setLanguage(lang, isManual = true) {
     if (!['en', 'pt', 'es'].includes(lang)) return;
     currentLang = lang;
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('bandlink_lang', lang);
+      if (isManual) {
+        if (typeof window !== 'undefined' && window.BandLinkLocale && typeof window.BandLinkLocale.saveManual === 'function') {
+          window.BandLinkLocale.saveManual(lang);
+        } else {
+          localStorage.setItem('bandlink_lang_manual', lang);
+        }
+      }
     }
     if (typeof document !== 'undefined') {
       document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang === 'es' ? 'es-ES' : 'en-US';
@@ -1159,10 +1187,24 @@ const fileContent = `/**
   }
 
   if (typeof document !== 'undefined') {
+    const bootI18n = () => {
+      document.documentElement.lang = currentLang === 'pt' ? 'pt-BR' : currentLang === 'es' ? 'es-ES' : 'en-US';
+      applyTranslations();
+      if (typeof window !== 'undefined' && window.BandLinkLocale && typeof window.BandLinkLocale.verifyCountryAsync === 'function') {
+        window.BandLinkLocale.verifyCountryAsync((resolvedLang) => {
+          if (resolvedLang && resolvedLang !== currentLang) {
+            currentLang = resolvedLang;
+            document.documentElement.lang = currentLang === 'pt' ? 'pt-BR' : 'en-US';
+            applyTranslations();
+            window.dispatchEvent(new CustomEvent('languageChanged', { detail: { lang: currentLang } }));
+          }
+        });
+      }
+    };
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', applyTranslations);
+      document.addEventListener('DOMContentLoaded', bootI18n);
     } else {
-      setTimeout(applyTranslations, 10);
+      setTimeout(bootI18n, 10);
     }
   }
 })();

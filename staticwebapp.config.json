@@ -1,6 +1,26 @@
 {
   "routes": [
     {
+      "route": "/en",
+      "rewrite": "/en/index.html"
+    },
+    {
+      "route": "/en/",
+      "rewrite": "/en/index.html"
+    },
+    {
+      "route": "/en/index.html",
+      "rewrite": "/en/index.html"
+    },
+    {
+      "route": "/robots.txt",
+      "rewrite": "/robots.txt"
+    },
+    {
+      "route": "/sitemap.xml",
+      "rewrite": "/sitemap.xml"
+    },
+    {
       "route": "/editor",
       "rewrite": "/editor.html"
     },
@@ -29,6 +49,18 @@
       "rewrite": "/band.html"
     },
     {
+      "route": "/musico",
+      "rewrite": "/musico.html"
+    },
+    {
+      "route": "/musico/*",
+      "rewrite": "/musico.html"
+    },
+    {
+      "route": "/musico.html",
+      "rewrite": "/musico.html"
+    },
+    {
       "route": "/privacidade",
       "rewrite": "/privacy.html"
     },
@@ -39,6 +71,26 @@
     {
       "route": "/privacy.html",
       "rewrite": "/privacy.html"
+    },
+    {
+      "route": "/app",
+      "rewrite": "/app.html"
+    },
+    {
+      "route": "/app.html",
+      "rewrite": "/app.html"
+    },
+    {
+      "route": "/login",
+      "rewrite": "/app.html"
+    },
+    {
+      "route": "/social",
+      "rewrite": "/app.html"
+    },
+    {
+      "route": "/songbook",
+      "rewrite": "/app.html"
     },
     {
       "route": "/termos",
@@ -57,17 +109,24 @@
     "rewrite": "/index.html",
     "exclude": [
       "/assets/*",
+      "/en/*",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/app.html",
+      "/app/*",
       "/editor.html",
       "/editor/*",
       "/admin.html",
       "/admin/*",
       "/privacy.html",
       "/terms.html",
-      "/*.{png,jpg,jpeg,gif,svg,ico,css,js,json}"
+      "/*.{png,jpg,jpeg,gif,svg,ico,css,js,json,xml,txt}"
     ]
   },
   "mimeTypes": {
-    ".json": "application/json"
+    ".json": "application/json",
+    ".xml": "application/xml",
+    ".txt": "text/plain"
   },
   "globalHeaders": {
     "Access-Control-Allow-Origin": "*",

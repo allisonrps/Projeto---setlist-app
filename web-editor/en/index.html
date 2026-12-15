@@ -1,0 +1,5012 @@
+<!DOCTYPE html>
+<html lang="en" data-page-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="pageTitle">BandLink • Setlist Maker App, Offline Stage Chords, Band Manager & Musician Network</title>
+  
+  <meta id="pageMetaDesc" name="description" content="Free offline setlist maker and band management app: lyrics & chord charts with stage autoscroll, key transposition, gig schedule, band payout splits, PC chord editor, and local musician finder.">
+  <meta id="pageMetaKeywords" name="keywords" content="setlist maker app, band management app, offline chord chart app, stage autoscroll lyrics chords, transpose chords live, find musicians near me, band auditions classifieds, band gig schedule app, gig payout split calculator, worship team setlist app, PC chord editor QR sync, setlist band manager, bandlink">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="author" content="BandLink">
+  <meta name="theme-color" content="#06080d">
+
+  <!-- Canonical & International Hreflang SEO -->
+  <link id="canonicalLink" rel="canonical" href="https://www.bandlink.pro/en/">
+  <link rel="alternate" hreflang="pt" href="https://www.bandlink.pro/">
+  <link rel="alternate" hreflang="pt-BR" href="https://www.bandlink.pro/">
+  <link rel="alternate" hreflang="pt-PT" href="https://www.bandlink.pro/">
+  <link rel="alternate" hreflang="pt-AO" href="https://www.bandlink.pro/">
+  <link rel="alternate" hreflang="pt-MZ" href="https://www.bandlink.pro/">
+  <link rel="alternate" hreflang="en" href="https://www.bandlink.pro/en/">
+  <link rel="alternate" hreflang="x-default" href="https://www.bandlink.pro/en/">
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/favicon.png">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BandLink">
+  <meta id="ogUrl" property="og:url" content="https://www.bandlink.pro/en/">
+  <meta id="ogLocale" property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="pt_PT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta id="ogTitle" property="og:title" content="BandLink • Setlist Maker App, Offline Stage Chords, Band Manager & Musician Network">
+  <meta id="ogDesc" property="og:description" content="Free offline setlist maker and band management app: lyrics & chord charts with stage autoscroll, key transposition, gig schedule, band payout splits, PC chord editor, and local musician finder.">
+  <meta property="og:image" content="https://www.bandlink.pro/assets/bandlink_logo_black_full.jpg">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta id="twTitle" name="twitter:title" content="BandLink • Setlist Maker App, Offline Stage Chords, Band Manager & Musician Network">
+  <meta id="twDesc" name="twitter:description" content="Free offline setlist maker and band management app: lyrics & chord charts with stage autoscroll, key transposition, gig schedule, band payout splits, PC chord editor, and local musician finder.">
+  <meta name="twitter:image" content="https://www.bandlink.pro/assets/bandlink_logo_black_full.jpg">
+
+  <!-- Structured Data (Schema.org JSON-LD for Google Rich Results) -->
+  <script id="seoJsonLd" type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.bandlink.pro/#organization",
+      "name": "BandLink",
+      "url": "https://www.bandlink.pro/en/",
+      "logo": "https://www.bandlink.pro/assets/favicon.png",
+      "sameAs": [
+        "https://play.google.com/store/apps/details?id=com.allison.setlist"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://www.bandlink.pro/en/#mobileapp",
+      "name": "BandLink - Setlist Maker, Stage Chords & Musician Network",
+      "alternateName": "Setlist Band Manager",
+      "operatingSystem": "Android, Web",
+      "applicationCategory": "MusicApplication",
+      "inLanguage": [
+        "en",
+        "pt-BR",
+        "pt-PT",
+        "es"
+      ],
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.allison.setlist",
+      "installUrl": "https://play.google.com/store/apps/details?id=com.allison.setlist",
+      "url": "https://www.bandlink.pro/en/",
+      "description": "Free offline-first setlist maker, stage chord chart reader with hands-free autoscroll, gig schedule & payout split manager, PC web chord editor, and social network to find local musicians and bands.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "featureList": [
+        "Offline songbook, lyrics & chord charts with real-time key transposition",
+        "Full-screen Stage Mode with smooth hands-free autoscroll",
+        "Drag-and-drop setlist builder with 2-column Word (.doc) stage print export",
+        "Band gig schedule, social media tour poster generator & member payout split",
+        "Desktop Web Editor Pro with instant QR Code / PIN and cloud sync",
+        "Musician social network, band audition board & gear classifieds"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://www.bandlink.pro/en/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does the app require internet during live gigs?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No! BandLink uses a local SQLite database directly on your phone. All your songs, setlists, and chords are stored offline on the device."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the PC Web Editor free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes! The Pro Web Editor is 100% free and runs directly in your desktop browser without installing third-party software."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does the Musician Social Network work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can create your musician profile with your instruments, genres, city, and social links (Instagram, Spotify, YouTube). Post audition vacancies and publish your band public agenda online."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I print or export setlists for bandmates?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes! Both the Web Editor and Mobile App support direct export to 2-column Word (.doc) formatted documents and full JSON backups."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <!-- Smart Locale & Lusophone Country Auto-Detector -->
+  <script src="/assets/locale-detect.js"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Ionicons -->
+  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #06080d;
+      --bg-surface: #0c1018;
+      --bg-surface-elevated: #121824;
+      --bg-card: rgba(14, 20, 32, 0.7);
+      --bg-card-hover: rgba(22, 32, 50, 0.85);
+      --bg-glass: rgba(12, 16, 24, 0.75);
+      
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-medium: rgba(255, 255, 255, 0.12);
+      --border-focus: #0ea5e9;
+      --border-glow: rgba(14, 165, 233, 0.35);
+
+      --cyan: #0ea5e9;
+      --cyan-light: #38bdf8;
+      --cyan-glow: rgba(14, 165, 233, 0.35);
+      
+      --violet: #8b5cf6;
+      --violet-light: #a78bfa;
+      --violet-glow: rgba(139, 92, 246, 0.35);
+      
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.3);
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --radius-full: 9999px;
+
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.6);
+      --shadow-glow-cyan: 0 0 35px var(--cyan-glow);
+      --shadow-glow-violet: 0 0 35px var(--violet-glow);
+
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-smooth: all 0.3s var(--ease-spring);
+    }
+
+    /* Reset & Base */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+      selection-background-color: var(--cyan);
+      selection-color: #fff;
+    }
+
+    ::selection {
+      background: rgba(14, 165, 233, 0.3);
+      color: #fff;
+    }
+
+    /* Ambient Dynamic Mesh Glows */
+    .ambient-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .ambient-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    .glow-1 {
+      top: -150px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      height: 600px;
+      background: radial-gradient(circle, #0ea5e9 0%, #8b5cf6 50%, transparent 80%);
+    }
+
+    .glow-2 {
+      top: 1400px;
+      left: -200px;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, #8b5cf6 0%, #0ea5e9 40%, transparent 80%);
+      opacity: 0.12;
+    }
+
+    .glow-3 {
+      top: 2600px;
+      right: -250px;
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, #10b981 0%, #0ea5e9 50%, transparent 80%);
+      opacity: 0.1;
+    }
+
+    .glow-4 {
+      top: 4200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      height: 700px;
+      background: radial-gradient(circle, #0ea5e9 0%, #8b5cf6 50%, transparent 80%);
+      opacity: 0.14;
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Typography Utilities */
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff 10%, #38bdf8 60%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+
+    .gradient-text-cyan {
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gradient-text-violet {
+      background: linear-gradient(135deg, #c084fc 0%, #8b5cf6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 24px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.35);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+      box-shadow: 0 12px 30px rgba(14, 165, 233, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .btn-violet {
+      background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.35);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-violet:hover {
+      background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+      box-shadow: 0 12px 30px rgba(139, 92, 246, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      border-color: var(--border-medium);
+      backdrop-filter: blur(12px);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .btn-playstore {
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn-playstore:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 10px 30px rgba(14, 165, 233, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .btn-lg {
+      padding: 15px 30px;
+      font-size: 15px;
+      border-radius: var(--radius-lg);
+    }
+
+    .btn-sm {
+      padding: 8px 16px;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Badges & Pills */
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      border-radius: var(--radius-full);
+      color: var(--cyan-light);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      backdrop-filter: blur(8px);
+    }
+
+    .pill-badge-violet {
+      background: rgba(139, 92, 246, 0.1);
+      border-color: rgba(139, 92, 246, 0.3);
+      color: var(--violet-light);
+    }
+
+    .pill-badge-emerald {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: #34d399;
+    }
+
+    /* Section Headers */
+    .section-header {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 60px auto;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 20px;
+      letter-spacing: -0.5px;
+    }
+
+    .section-desc {
+      font-size: 17px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* Header & Navigation */
+    header.site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      max-width: 100vw;
+      height: 80px;
+      background: rgba(6, 8, 13, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      transition: var(--transition-smooth);
+      box-sizing: border-box;
+      overflow-x: clip;
+    }
+
+    header.site-header.scrolled {
+      background: rgba(6, 8, 13, 0.96);
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+      height: 68px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 24px;
+      gap: 20px;
+      box-sizing: border-box;
+    }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-wide {
+      height: 48px;
+      width: auto;
+      max-width: 220px;
+      object-fit: contain;
+      display: block;
+      transition: height 0.25s ease, max-width 0.25s ease;
+    }
+
+    header.site-header.scrolled .brand-logo-wide {
+      height: 38px;
+      max-width: 180px;
+    }
+
+    /* Fixed Top Logo: completely static, no zoom or filter on hover */
+    .brand-link:hover .brand-logo-wide {
+      transform: none !important;
+      filter: none !important;
+    }
+
+    .brand-logo-img {
+      height: 42px;
+      width: 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 0 16px rgba(14, 165, 233, 0.25);
+      transition: var(--transition-smooth);
+    }
+
+    .brand-link:hover .brand-logo-img {
+      transform: scale(1.08) rotate(-3deg);
+      border-color: var(--cyan);
+      box-shadow: 0 6px 22px rgba(14, 165, 233, 0.5);
+    }
+
+    .brand-text-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      background: linear-gradient(135deg, #ffffff 40%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .brand-tagline {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-dim);
+    }
+
+    nav.main-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: var(--transition-smooth);
+      position: relative;
+      padding: 6px 0;
+      white-space: nowrap;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      transition: var(--transition-smooth);
+      transform: translateX(-50%);
+      border-radius: 2px;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: #fff;
+    }
+
+    .nav-link:hover::after, .nav-link.active::after {
+      width: 100%;
+    }
+
+    .nav-link-network {
+      color: #38bdf8;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link-network .badge-new {
+      background: linear-gradient(135deg, #8b5cf6, #0ea5e9);
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Language Switcher */
+    .lang-switcher {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+      padding: 3px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .lang-btn.active {
+      background: var(--bg-surface-elevated);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-medium);
+    }
+
+    .lang-btn:hover:not(.active) {
+      color: #fff;
+    }
+
+    /* Mobile Menu Toggle Button */
+    .mobile-menu-btn {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 24px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .mobile-menu-btn:hover, .mobile-menu-btn.active {
+      background: rgba(14, 165, 233, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan-light);
+    }
+
+    /* ==========================================================
+       MOBILE NAVIGATION DRAWER & BACKDROP
+       ========================================================== */
+    .mobile-nav-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 10, 0.75);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 1999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .mobile-nav-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mobile-nav-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(340px, 86vw);
+      height: 100vh;
+      height: 100dvh;
+      background: linear-gradient(180deg, #0e1420 0%, #06080d 100%);
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: -10px 0 40px rgba(0, 0, 0, 0.7);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow-y: auto;
+      box-sizing: border-box;
+      padding: 20px;
+    }
+
+    .mobile-nav-drawer.active {
+      transform: translateX(0);
+    }
+
+    .mobile-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 16px;
+    }
+
+    .mobile-drawer-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mobile-drawer-close:hover {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: #f43f5e;
+    }
+
+    .mobile-drawer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 20px;
+    }
+
+    .mobile-drawer-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .mobile-drawer-link ion-icon {
+      font-size: 20px;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .mobile-drawer-link:hover, .mobile-drawer-link:active {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      transform: translateX(4px);
+    }
+
+    .mobile-drawer-link.drawer-network {
+      color: #38bdf8;
+    }
+
+    .mobile-drawer-link .badge-new {
+      margin-left: auto;
+    }
+
+    .mobile-drawer-lang-section {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+
+    .mobile-drawer-lang-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mobile-drawer-lang-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .mobile-drawer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* ==========================================================
+       HERO SECTION
+       ========================================================== */
+    .hero-section {
+      padding: 160px 0 100px 0;
+      position: relative;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* Stage concert atmospheric background silhouette */
+    .hero-stage-backdrop {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .hero-stage-backdrop svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.16;
+    }
+
+    .hero-stage-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 20%, transparent 20%, var(--bg-dark) 85%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .hero-badge-wrap {
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-size: 54px;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -1.2px;
+      margin-bottom: 24px;
+    }
+
+    .hero-desc {
+      font-size: 19px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      max-width: 760px;
+      margin: 0 auto 36px auto;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    .hero-trust-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+      margin-bottom: 60px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .trust-item ion-icon {
+      color: var(--cyan);
+      font-size: 17px;
+    }
+
+    /* Multi-Device Interactive Hero Showcase */
+    .hero-showcase {
+      position: relative;
+      margin-top: 20px;
+      z-index: 3;
+    }
+
+    .showcase-window {
+      background: rgba(14, 20, 32, 0.85);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 60px rgba(14, 165, 233, 0.15);
+      backdrop-filter: blur(24px);
+      overflow: hidden;
+      transition: var(--transition-smooth);
+    }
+
+    .showcase-window:hover {
+      border-color: rgba(14, 165, 233, 0.4);
+      box-shadow: 0 35px 90px rgba(0, 0, 0, 0.8), 0 0 80px rgba(14, 165, 233, 0.25);
+    }
+
+    .window-header {
+      background: rgba(8, 12, 20, 0.95);
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .window-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
+    .window-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 0;
+    }
+
+    /* Showcase PC Side */
+    .showcase-pc {
+      padding: 28px;
+      background: rgba(10, 15, 25, 0.6);
+      border-right: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+
+    .pc-song-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .pc-song-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .pc-song-artist {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .pc-song-tags {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mini-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tag-cyan { background: rgba(14, 165, 233, 0.15); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.3); }
+    .tag-violet { background: rgba(139, 92, 246, 0.15); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .tag-emerald { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    .pc-chords-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1.8;
+      color: #e2e8f0;
+      background: rgba(6, 9, 15, 0.75);
+      padding: 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      white-space: pre-wrap;
+    }
+
+    .sim-c {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    /* Showcase Mobile Side */
+    .showcase-mobile {
+      padding: 28px;
+      background: rgba(12, 17, 28, 0.7);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .mobile-live-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .pulse-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--rose);
+      background: rgba(244, 63, 94, 0.1);
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--rose);
+      box-shadow: 0 0 10px var(--rose);
+      animation: livePulse 1.8s infinite;
+    }
+
+    @keyframes livePulse {
+      0% { transform: scale(0.9); opacity: 0.8; }
+      50% { transform: scale(1.3); opacity: 1; box-shadow: 0 0 16px var(--rose); }
+      100% { transform: scale(0.9); opacity: 0.8; }
+    }
+
+    .mobile-telemetry {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .telem-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .telem-lbl {
+      font-size: 10px;
+      color: var(--text-dim);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .telem-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .mobile-scroll-preview {
+      background: #04060a;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #94a3b8;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mobile-scroll-preview::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: linear-gradient(to top, #04060a, transparent);
+      pointer-events: none;
+    }
+
+    .sync-ribbon {
+      margin-top: 18px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(139, 92, 246, 0.15));
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .sync-ribbon span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+    }
+
+    .sync-ribbon ion-icon {
+      font-size: 18px;
+      color: var(--cyan);
+    }
+
+    /* ==========================================================
+       SECTION: REDE MUSICAL (SOCIAL NETWORK SHOWCASE)
+       ========================================================== */
+    .network-section {
+      padding: 120px 0;
+      position: relative;
+    }
+
+    .network-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-full);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(139, 92, 246, 0.2));
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.25);
+    }
+
+    .tab-btn ion-icon {
+      font-size: 18px;
+    }
+
+    .network-pane {
+      display: none;
+      animation: fadeInTab 0.4s var(--ease-spring);
+    }
+
+    .network-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeInTab {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Grid for Musicians */
+    .musicians-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .musician-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      transition: var(--transition-smooth);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .musician-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      opacity: 0;
+      transition: var(--transition-smooth);
+    }
+
+    .musician-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(14, 165, 233, 0.4);
+      background: var(--bg-card-hover);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(14, 165, 233, 0.15);
+    }
+
+    .musician-card:hover::before {
+      opacity: 1;
+    }
+
+    .musician-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .musician-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 16px rgba(14, 165, 233, 0.35);
+      object-fit: cover;
+    }
+
+    .musician-avatar-fallback {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .musician-info h4 {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .musician-role {
+      font-size: 13px;
+      color: var(--cyan-light);
+      font-weight: 700;
+    }
+
+    .musician-location {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .musician-bio {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 16px;
+      min-height: 40px;
+    }
+
+    .musician-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .skill-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .musician-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .musician-socials {
+      display: flex;
+      gap: 12px;
+    }
+
+    .social-ico-link {
+      color: var(--text-muted);
+      font-size: 18px;
+      transition: var(--transition-smooth);
+    }
+
+    .social-ico-link:hover {
+      color: var(--cyan);
+      transform: scale(1.15);
+    }
+
+    /* Mural de Vagas (Classifieds) */
+    .classifieds-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .classified-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      backdrop-filter: blur(16px);
+      transition: var(--transition-smooth);
+      position: relative;
+    }
+
+    .classified-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(139, 92, 246, 0.4);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(139, 92, 246, 0.15);
+    }
+
+    .classified-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .classified-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .classified-band {
+      font-size: 13px;
+      color: var(--violet-light);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .classified-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-urgent {
+      background: rgba(244, 63, 94, 0.15);
+      color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+
+    .badge-cache {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .classified-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .classified-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 600;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 14px;
+    }
+
+    .classified-meta span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Public Band Page & Agenda Showcase */
+    .band-public-showcase {
+      background: var(--bg-card);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .band-cover-banner {
+      height: 220px;
+      position: relative;
+      background: #000 url('/assets/bandlink_logo_stage_hero.jpg') center/cover no-repeat;
+    }
+
+    .band-cover-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(6, 8, 13, 0.95) 10%, rgba(6, 8, 13, 0.4) 60%, transparent 100%);
+    }
+
+    .band-profile-header {
+      padding: 0 32px 24px 32px;
+      position: relative;
+      margin-top: -60px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .band-profile-main {
+      display: flex;
+      align-items: flex-end;
+      gap: 20px;
+    }
+
+    .band-avatar-lg {
+      width: 110px;
+      height: 110px;
+      border-radius: 20px;
+      border: 3px solid var(--border-medium);
+      background: #000;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      object-fit: cover;
+    }
+
+    .band-details h3 {
+      font-size: 26px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .band-details p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Band Agenda Mockup */
+    .band-agenda-body {
+      padding: 32px;
+    }
+
+    .agenda-month-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--cyan);
+    }
+
+    .agenda-month-header::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    .agenda-cards-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .agenda-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      transition: var(--transition-smooth);
+    }
+
+    .agenda-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(14, 165, 233, 0.3);
+      transform: translateY(-3px);
+    }
+
+    .agenda-date-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--cyan-light);
+      background: rgba(14, 165, 233, 0.1);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .agenda-event-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .agenda-venue {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .agenda-time {
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================
+       SECTION: RECURSOS (FEATURES GRID)
+       ========================================================== */
+    .features-section {
+      padding: 120px 0;
+      position: relative;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      backdrop-filter: blur(16px);
+      transition: var(--transition-smooth);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(14, 165, 233, 0.35);
+      background: var(--bg-card-hover);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(14, 165, 233, 0.12);
+    }
+
+    .feature-icon-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(139, 92, 246, 0.15));
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      transition: var(--transition-smooth);
+    }
+
+    .feature-card:hover .feature-icon-wrap {
+      transform: scale(1.1) rotate(5deg);
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(14, 165, 233, 0.4);
+    }
+
+    .feature-icon-wrap ion-icon {
+      font-size: 26px;
+      color: var(--cyan-light);
+    }
+
+    .feature-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* ==========================================================
+       SECTION: MODO PALCO (INTERACTIVE SIMULATOR)
+       ========================================================== */
+    .stage-section {
+      padding: 120px 0;
+      position: relative;
+    }
+
+    .stage-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 50px;
+      align-items: center;
+    }
+
+    .stage-info-content h3 {
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+
+    .stage-info-content p {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+
+    .stage-features-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 36px;
+    }
+
+    .stage-feat-item {
+      display: flex;
+      gap: 16px;
+    }
+
+    .stage-feat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(14, 165, 233, 0.15);
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .stage-feat-text h5 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .stage-feat-text p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* Live Interactive Simulator */
+    .simulator-device {
+      background: #020305;
+      border: 2px solid #1e293b;
+      border-radius: 36px;
+      padding: 16px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 50px rgba(14, 165, 233, 0.2);
+      position: relative;
+    }
+
+    .simulator-device-inner {
+      background: #06090e;
+      border-radius: 24px;
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 520px;
+    }
+
+    .sim-topbar {
+      background: #0c1018;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sim-song-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .sim-controls-bar {
+      background: #0a0e16;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sim-btn-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .sim-ctrl-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-medium);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition-smooth);
+    }
+
+    .sim-ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--cyan);
+    }
+
+    .sim-ctrl-btn.active {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(14, 165, 233, 0.4);
+    }
+
+    .sim-tone-pill {
+      background: rgba(14, 165, 233, 0.15);
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      color: #38bdf8;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .sim-scroll-viewport {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      line-height: 1.9;
+      color: #cbd5e1;
+      scroll-behavior: smooth;
+    }
+
+    .sim-scroll-viewport::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sim-scroll-viewport::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .sim-scroll-viewport::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 3px;
+    }
+
+    .chord-highlight {
+      color: #38bdf8;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    /* ==========================================================
+       SECTION: SINCRONIZAÇÃO (QR CODE & PIN)
+       ========================================================== */
+    .sync-section {
+      padding: 120px 0;
+      position: relative;
+    }
+
+    .sync-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin-top: 40px;
+    }
+
+    .sync-step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 36px 28px;
+      backdrop-filter: blur(16px);
+      transition: var(--transition-smooth);
+      position: relative;
+      text-align: center;
+    }
+
+    .sync-step-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(14, 165, 233, 0.4);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(14, 165, 233, 0.15);
+    }
+
+    .step-number {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px auto;
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.4);
+    }
+
+    .step-card-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .step-card-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .step-graphic-wrap {
+      margin-top: 24px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================================
+       SECTION: DOWNLOAD & PLAY STORE
+       ========================================================== */
+    .download-section {
+      padding: 120px 0;
+      position: relative;
+    }
+
+    .download-card-banner {
+      background: linear-gradient(135deg, rgba(14, 20, 32, 0.95), rgba(8, 12, 20, 0.95));
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-xl);
+      padding: 60px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 50px;
+      align-items: center;
+      box-shadow: var(--shadow-lg), 0 0 50px rgba(14, 165, 233, 0.15);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .download-card-banner::before {
+      content: '';
+      position: absolute;
+      top: -100px;
+      right: -100px;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.2), transparent 70%);
+      pointer-events: none;
+    }
+
+    .download-info h3 {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 18px;
+    }
+
+    .download-info p {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-bottom: 32px;
+    }
+
+    .download-qr-box {
+      background: #020305;
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-image-frame {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      display: inline-block;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .qr-image-frame img {
+      width: 140px;
+      height: 140px;
+      display: block;
+    }
+
+    .qr-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================
+       SECTION: FAQ (ACCORDION)
+       ========================================================== */
+    .faq-section {
+      padding: 120px 0;
+      position: relative;
+    }
+
+    .faq-list {
+      max-width: 840px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+      transition: var(--transition-smooth);
+    }
+
+    .faq-item.active {
+      border-color: rgba(14, 165, 233, 0.4);
+      background: var(--bg-card-hover);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .faq-question-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 22px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .faq-icon-arrow {
+      font-size: 20px;
+      color: var(--cyan);
+      transition: var(--transition-smooth);
+      flex-shrink: 0;
+    }
+
+    .faq-item.active .faq-icon-arrow {
+      transform: rotate(180deg);
+    }
+
+    .faq-answer-pane {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s var(--ease-spring);
+    }
+
+    .faq-item.active .faq-answer-pane {
+      max-height: 250px;
+    }
+
+    .faq-answer-content {
+      padding: 0 26px 22px 26px;
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ==========================================================
+       FOOTER
+       ========================================================== */
+    footer.site-footer {
+      background: #030407;
+      border-top: 1px solid var(--border-subtle);
+      padding: 80px 0 30px 0;
+      position: relative;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 60px;
+    }
+
+    .footer-brand-info p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-top: 16px;
+      max-width: 320px;
+    }
+
+    .footer-col-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .footer-links-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .footer-links-list a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: var(--transition-smooth);
+    }
+
+    .footer-links-list a:hover {
+      color: var(--cyan);
+      transform: translateX(3px);
+    }
+
+    .footer-bottom-bar {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .visitor-badge-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .visitor-badge-wrap ion-icon {
+      color: var(--cyan);
+    }
+
+    
+    
+    /* ==========================================================
+       REAL SMARTPHONE CAROUSEL WITH LATERAL TEXT TRANSITIONS
+       ========================================================== */
+    /* ==========================================================
+       FULLWIDTH EXPANDED SHOWCASE (EDGES OF THE PAGE)
+       ========================================================== */
+    /* ==========================================================
+       FULLWIDTH EXPANDED SHOWCASE (EDGES OF THE PAGE)
+       ========================================================== */
+    .showcase-fullwidth-wrapper {
+      width: 100%;
+      max-width: 1560px;
+      margin: 40px auto 0 auto;
+      padding: 0 32px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .hero-phone-showcase {
+      margin-top: 0;
+      position: relative;
+      z-index: 3;
+      width: 100%;
+    }
+
+    .phone-showcase-container {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 65px;
+      align-items: center;
+      background: rgba(10, 14, 22, 0.92);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-xl);
+      padding: 50px 60px;
+      backdrop-filter: blur(32px);
+      box-shadow: 0 35px 100px rgba(0, 0, 0, 0.85), 0 0 70px rgba(14, 165, 233, 0.16);
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    /* Fixed Musical Backdrop Behind Container */
+    .musical-fixed-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .musical-ambient-mesh {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 15% 40%, rgba(14, 165, 233, 0.12), transparent 55%),
+                  radial-gradient(circle at 85% 65%, rgba(139, 92, 246, 0.14), transparent 55%);
+    }
+
+    .music-wave-line {
+      position: absolute;
+      width: 140%;
+      height: 1px;
+      left: -20%;
+      background: linear-gradient(90deg, transparent, rgba(14, 165, 233, 0.25), rgba(139, 92, 246, 0.3), transparent);
+    }
+
+    .wave-1 { top: 22%; transform: rotate(-2deg); }
+    .wave-2 { top: 50%; transform: rotate(1deg); opacity: 0.18; }
+    .wave-3 { top: 78%; transform: rotate(-1.5deg); opacity: 0.22; }
+
+    .equalizer-bars-glow {
+      position: absolute;
+      right: 32px;
+      bottom: 24px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 48px;
+      opacity: 0.22;
+    }
+
+    .eq-bar {
+      width: 3px;
+      background: linear-gradient(to top, var(--cyan), var(--violet));
+      border-radius: 2px;
+      animation: eqPulse 2s ease-in-out infinite alternate;
+    }
+
+    .bar-1 { height: 35%; animation-delay: 0.1s; }
+    .bar-2 { height: 75%; animation-delay: 0.4s; }
+    .bar-3 { height: 50%; animation-delay: 0.2s; }
+    .bar-4 { height: 95%; animation-delay: 0.6s; }
+    .bar-5 { height: 40%; animation-delay: 0.3s; }
+    .bar-6 { height: 85%; animation-delay: 0.5s; }
+    .bar-7 { height: 60%; animation-delay: 0.25s; }
+    .bar-8 { height: 90%; animation-delay: 0.7s; }
+    .bar-9 { height: 45%; animation-delay: 0.15s; }
+    .bar-10 { height: 70%; animation-delay: 0.45s; }
+
+    @keyframes eqPulse {
+      0% { transform: scaleY(0.4); }
+      100% { transform: scaleY(1.1); }
+    }
+
+    /* Left Column: Phone Mockup Frame */
+    .phone-mockup-col {
+      position: relative;
+      z-index: 2;
+    }
+
+    .phone-mockup-wrapper {
+      display: flex;
+      justify-content: center;
+      position: relative;
+    }
+
+    .phone-device-chassis {
+      width: 320px;
+      height: 650px;
+      background: #0b0f17;
+      border: 11px solid #1a2232;
+      border-radius: 48px;
+      position: relative;
+      box-shadow: 
+        0 25px 65px rgba(0, 0, 0, 0.9),
+        0 0 45px rgba(14, 165, 233, 0.25),
+        inset 0 0 10px rgba(0, 0, 0, 0.8);
+      outline: 2px solid rgba(255, 255, 255, 0.12);
+      outline-offset: -2px;
+    }
+
+    .phone-btn-power {
+      position: absolute;
+      right: -14px;
+      top: 140px;
+      width: 4px;
+      height: 55px;
+      background: #2d3748;
+      border-radius: 0 3px 3px 0;
+    }
+
+    .phone-btn-volume-up {
+      position: absolute;
+      left: -14px;
+      top: 110px;
+      width: 4px;
+      height: 48px;
+      background: #2d3748;
+      border-radius: 3px 0 0 3px;
+    }
+
+    .phone-btn-volume-down {
+      position: absolute;
+      left: -14px;
+      top: 170px;
+      width: 4px;
+      height: 48px;
+      background: #2d3748;
+      border-radius: 3px 0 0 3px;
+    }
+
+    .phone-device-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 37px;
+      overflow: hidden;
+      position: relative;
+      background: #000000;
+    }
+
+    .phone-dynamic-island {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96px;
+      height: 22px;
+      background: #000000;
+      border-radius: 20px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .island-camera {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      box-shadow: inset 0 0 4px #0284c7;
+    }
+
+    .phone-screens-slider {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phone-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transform: scale(0.96);
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+
+    .phone-slide.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+      z-index: 5;
+    }
+
+    .phone-slide img {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .phone-nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(6, 8, 13, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      z-index: 25;
+      backdrop-filter: blur(8px);
+      transition: var(--transition-smooth);
+    }
+
+    .phone-nav-arrow:hover {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(14, 165, 233, 0.6);
+    }
+
+    .arrow-prev { left: 8px; }
+    .arrow-next { right: 8px; }
+
+    .phone-screen-dots {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 7px;
+      z-index: 25;
+      background: rgba(0, 0, 0, 0.65);
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .phone-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .phone-dot.active {
+      width: 22px;
+      border-radius: 6px;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    /* Right Column: Text Stage */
+    .phone-text-stage-col {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      min-height: auto;
+      text-align: left;
+    }
+
+    .feature-scrub-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .scrub-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition-smooth);
+    }
+
+    .scrub-pill:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    .scrub-pill.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(139, 92, 246, 0.25));
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(14, 165, 233, 0.35);
+    }
+
+    .scrub-pill ion-icon {
+      font-size: 16px;
+    }
+
+    .lateral-text-viewport {
+      position: relative;
+      min-height: 485px;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .phone-text-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateX(90px);
+      pointer-events: none;
+      transition: 
+        opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), 
+        transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .phone-text-slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+      z-index: 5;
+    }
+
+    .phone-text-slide.exit-left {
+      opacity: 0;
+      transform: translateX(-70px);
+      pointer-events: none;
+    }
+
+    .text-slide-badge {
+      margin-bottom: 16px;
+      align-self: flex-start;
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      padding: 6px 14px;
+    }
+
+    .text-slide-title {
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1.25;
+      color: #ffffff;
+      margin-bottom: 14px;
+      letter-spacing: -0.5px;
+    }
+
+    .text-slide-desc {
+      font-size: 16.5px;
+      color: #cbd5e1;
+      line-height: 1.7;
+      margin-bottom: 24px;
+      max-width: 98%;
+    }
+
+    .text-slide-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .slide-highlight-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .slide-highlight-card:hover {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.035));
+      border-color: rgba(14, 165, 233, 0.45);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.18);
+    }
+
+    .slide-highlight-card .hl-icon {
+      font-size: 24px;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hl-icon.cyan { color: var(--cyan); background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(14, 165, 233, 0.25); }
+    .hl-icon.violet { color: var(--violet); background: rgba(139, 92, 246, 0.12); border: 1px solid rgba(139, 92, 246, 0.25); }
+    .hl-icon.emerald { color: #34d399; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.25); }
+
+    .slide-highlight-card > div {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slide-highlight-card strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+      letter-spacing: -0.2px;
+    }
+
+    .slide-highlight-card span {
+      display: block;
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.45;
+      font-weight: 400;
+    }
+
+    .text-slide-actions {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .text-slide-actions .btn {
+      padding: 13px 26px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 12px;
+    }
+
+    /* Carousel Footer with Progress Bar & Navigation */
+    .lateral-carousel-footer {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      margin-top: 18px;
+    }
+
+    .carousel-progress-track {
+      flex: 1;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .carousel-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      border-radius: 99px;
+      transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .carousel-nav-arrows-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-step-arrow {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-step-arrow:hover {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(14, 165, 233, 0.5);
+    }
+
+    @media (max-width: 1200px) {
+      .phone-showcase-container {
+        padding: 40px 36px;
+        gap: 40px;
+      }
+      .text-slide-highlights {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+      }
+      .lateral-text-viewport {
+        min-height: 510px;
+      }
+    }
+
+    @media (max-width: 992px) {
+      .phone-showcase-container {
+        grid-template-columns: 1fr;
+        padding: 36px 24px;
+        gap: 36px;
+      }
+      .phone-mockup-wrapper {
+        margin: 0 auto;
+      }
+      .text-slide-highlights {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .slide-highlight-card {
+        flex-direction: row;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 16px;
+      }
+      .lateral-text-viewport {
+        min-height: 540px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .showcase-fullwidth-wrapper {
+        padding: 0 12px;
+      }
+      .phone-device-chassis {
+        width: 285px;
+        height: 580px;
+      }
+      .text-slide-title {
+        font-size: 26px;
+        line-height: 1.25;
+      }
+      .text-slide-desc {
+        font-size: 15px;
+        line-height: 1.6;
+      }
+      .slide-highlight-card strong {
+        font-size: 14px;
+      }
+      .slide-highlight-card span {
+        font-size: 12px;
+      }
+      .lateral-text-viewport {
+        min-height: 580px;
+      }
+      .feature-scrub-nav {
+        gap: 6px;
+      }
+      .scrub-pill {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+    }
+  
+    /* ==========================================================
+       SCROLL REVEAL ANIMATIONS
+       ========================================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s var(--ease-spring), transform 0.8s var(--ease-spring);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================
+       RESPONSIVENESS / MEDIA QUERIES
+       ========================================================== */
+    @media (max-width: 1140px) {
+      nav.main-nav {
+        gap: 16px;
+      }
+      .nav-link {
+        font-size: 13px;
+      }
+      .brand-logo-wide {
+        max-width: 180px;
+        height: 42px;
+      }
+      .nav-actions {
+        gap: 10px;
+      }
+      .nav-actions .btn {
+        padding: 7px 12px;
+        font-size: 12.5px;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .showcase-grid { grid-template-columns: 1fr; }
+      .showcase-pc { border-right: none; border-bottom: 1px solid var(--border-subtle); }
+      .musicians-grid { grid-template-columns: repeat(2, 1fr); }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .stage-layout { grid-template-columns: 1fr; }
+      .agenda-cards-list { grid-template-columns: repeat(2, 1fr); }
+      .download-card-banner { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 960px) {
+      nav.main-nav {
+        display: none !important;
+      }
+      .mobile-menu-btn {
+        display: inline-flex !important;
+      }
+      .nav-actions .nav-download-desktop-btn {
+        display: none !important;
+      }
+      .nav-container {
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header.site-header {
+        height: 64px;
+      }
+      header.site-header.scrolled {
+        height: 58px;
+      }
+      .nav-container {
+        padding: 0 16px;
+        gap: 8px;
+      }
+      .brand-logo-wide {
+        height: 34px;
+        max-width: 140px;
+      }
+      header.site-header.scrolled .brand-logo-wide {
+        height: 30px;
+        max-width: 125px;
+      }
+      .nav-actions .header-lang-switcher {
+        display: none !important;
+      }
+      .nav-actions {
+        gap: 8px;
+      }
+      #navWebLoginBtn {
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+      #navWebLoginBtn span.btn-label-long {
+        display: none;
+      }
+      #navWebLoginBtn span.btn-label-short {
+        display: inline;
+      }
+      .hero-section {
+        padding: 110px 0 60px 0;
+      }
+      .hero-title { font-size: 38px; }
+      .hero-desc { font-size: 16px; }
+      .section-title { font-size: 30px; }
+      .musicians-grid { grid-template-columns: 1fr; }
+      .classifieds-grid { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .sync-steps-grid { grid-template-columns: 1fr; }
+      .agenda-cards-list { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .hero-trust-bar { gap: 16px; }
+      .band-profile-header { flex-direction: column; align-items: flex-start; }
+      .band-profile-main { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 420px) {
+      .nav-container {
+        padding: 0 12px;
+      }
+      .brand-logo-wide {
+        height: 28px;
+        max-width: 115px;
+      }
+      #navWebLoginBtn {
+        padding: 6px 10px;
+        font-size: 11.5px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Ambient Dynamic Mesh Glows -->
+  <div class="ambient-canvas">
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+    <div class="ambient-glow glow-4"></div>
+  </div>
+
+  <!-- Header & Navigation -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-container">
+      <a href="#inicio" class="brand-link" title="BandLink">
+        <img src="/assets/bandlink_logo_transparent_wide.png" alt="BandLink" class="brand-logo-wide">
+      </a>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="#recursos" class="nav-link" data-i18n="navFeatures">Features</a>
+        <a href="#rede-social" class="nav-link nav-link-network">
+          <span data-i18n="navNetwork">Music Network</span>
+          <span class="badge-new" data-i18n="navBadgeNew">NEW</span>
+        </a>
+        <a href="#modo-palco" class="nav-link" data-i18n="navStageMode">Stage Mode</a>
+        <a href="#sincronizacao" class="nav-link" data-i18n="navSync">QR Sync</a>
+        <a href="#download" class="nav-link" data-i18n="navDownload">Download</a>
+        <a href="#faq" class="nav-link" data-i18n="navFaq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- Language Switcher (Desktop) -->
+        <div class="lang-switcher header-lang-switcher">
+          <button type="button" class="lang-btn" id="lang-pt" data-lang="pt" onclick="setLandingLanguage('pt', true)">PT</button>
+          <button type="button" class="lang-btn active" id="lang-en" data-lang="en" onclick="setLandingLanguage('en', true)">EN</button>
+          <button type="button" class="lang-btn" id="lang-es" data-lang="es" onclick="setLandingLanguage('es', true)">ES</button>
+        </div>
+
+        <a href="/editor" class="btn btn-primary btn-sm" style="display: none;" id="navEditorBtn">
+          <ion-icon name="laptop-outline"></ion-icon>
+          <span data-i18n="navBtnEditor">Web Editor</span>
+        </a>
+
+        <!-- Web Login CTA (Responsive label) -->
+        <a href="/app" class="btn btn-primary btn-sm" id="navWebLoginBtn">
+          <ion-icon name="log-in-outline"></ion-icon>
+          <span class="btn-label-long" data-i18n="navLoginWeb">Sign In to Web App</span>
+          <span class="btn-label-short" data-i18n="navLoginWebShort" style="display: none;">Sign In</span>
+        </a>
+
+        <!-- Download App Button (Desktop only) -->
+        <a href="#download" class="btn btn-outline btn-sm nav-download-desktop-btn">
+          <ion-icon name="logo-google-playstore"></ion-icon>
+          <span data-i18n="navBtnDownload">Get App</span>
+        </a>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Abrir menu" aria-expanded="false">
+          <ion-icon name="menu-outline" id="mobileMenuIcon"></ion-icon>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-nav-backdrop" id="mobileNavBackdrop" onclick="closeMobileMenu()"></div>
+  <aside class="mobile-nav-drawer" id="mobileNavDrawer" aria-label="Menu Mobile" aria-hidden="true">
+    <div class="mobile-drawer-header">
+      <a href="#inicio" onclick="closeMobileMenu()" class="brand-link" title="BandLink">
+        <img src="/assets/bandlink_logo_transparent_wide.png" alt="BandLink" style="height: 32px; max-width: 140px; object-fit: contain;">
+      </a>
+      <button class="mobile-drawer-close" onclick="closeMobileMenu()" aria-label="Fechar menu">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="mobile-drawer-links">
+      <a href="#recursos" class="mobile-drawer-link" onclick="closeMobileMenu()">
+        <ion-icon name="flash-outline"></ion-icon>
+        <span data-i18n="navFeatures">Features</span>
+      </a>
+      <a href="#rede-social" class="mobile-drawer-link drawer-network" onclick="closeMobileMenu()">
+        <ion-icon name="planet-outline"></ion-icon>
+        <span data-i18n="navNetwork">Music Network</span>
+        <span class="badge-new" data-i18n="navBadgeNew">NEW</span>
+      </a>
+      <a href="#modo-palco" class="mobile-drawer-link" onclick="closeMobileMenu()">
+        <ion-icon name="musical-notes-outline"></ion-icon>
+        <span data-i18n="navStageMode">Stage Mode</span>
+      </a>
+      <a href="#sincronizacao" class="mobile-drawer-link" onclick="closeMobileMenu()">
+        <ion-icon name="qr-code-outline"></ion-icon>
+        <span data-i18n="navSync">QR Sync</span>
+      </a>
+      <a href="#download" class="mobile-drawer-link" onclick="closeMobileMenu()">
+        <ion-icon name="cloud-download-outline"></ion-icon>
+        <span data-i18n="navDownload">Download</span>
+      </a>
+      <a href="#faq" class="mobile-drawer-link" onclick="closeMobileMenu()">
+        <ion-icon name="help-circle-outline"></ion-icon>
+        <span data-i18n="navFaq">FAQ</span>
+      </a>
+    </nav>
+
+    <!-- Language Selector inside Drawer -->
+    <div class="mobile-drawer-lang-section">
+      <div class="mobile-drawer-lang-title">
+        <ion-icon name="globe-outline"></ion-icon>
+        <span data-i18n="drawerLangTitle">Platform Language</span>
+      </div>
+      <div class="mobile-drawer-lang-btns">
+        <button type="button" class="lang-btn" data-lang="pt" onclick="setLandingLanguage('pt', true)">🇧🇷 PT</button>
+        <button type="button" class="lang-btn" data-lang="en" onclick="setLandingLanguage('en', true)">🇺🇸 EN</button>
+        <button type="button" class="lang-btn" data-lang="es" onclick="setLandingLanguage('es', true)">🇪🇸 ES</button>
+      </div>
+    </div>
+
+    <!-- Drawer CTAs -->
+    <div class="mobile-drawer-actions">
+      <a href="/app" class="btn btn-primary" style="width: 100%; justify-content: center; gap: 8px; padding: 12px; border-radius: 12px; font-weight: 700;">
+        <ion-icon name="log-in-outline" style="font-size: 1.25rem;"></ion-icon>
+        <span data-i18n="navLoginWeb">Sign In to Web App</span>
+      </a>
+      <a href="#download" onclick="closeMobileMenu()" class="btn btn-outline" style="width: 100%; justify-content: center; gap: 8px; padding: 12px; border-radius: 12px; font-weight: 700;">
+        <ion-icon name="logo-google-playstore" style="font-size: 1.2rem;"></ion-icon>
+        <span data-i18n="navBtnDownload">Get App</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ==========================================================
+       HERO SECTION
+       ========================================================== -->
+  <section class="hero-section" id="inicio">
+    <!-- Atmospheric Concert Silhouette Overlay -->
+    <div class="hero-stage-backdrop">
+      <svg viewBox="0 0 1440 600" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,450 C300,420 500,470 720,440 C950,410 1200,460 1440,430 L1440,600 L0,600 Z" fill="#04060a" />
+        <path d="M120,440 Q130,390 140,440 Z M380,450 Q390,370 400,450 Z M700,430 Q715,350 730,430 Z M1050,440 Q1065,360 1080,440 Z M1320,450 Q1330,380 1340,450 Z" fill="#05080f" />
+      </svg>
+      <div class="hero-stage-vignette"></div>
+    </div>
+
+    <div class="container hero-content">
+      <div class="hero-badge-wrap">
+        <div class="pill-badge">
+          <ion-icon name="sparkles"></ion-icon>
+          <span data-i18n="heroBadge">The Complete Ecosystem for Musicians, Bands & Stage</span>
+        </div>
+      </div>
+
+      <h1 class="hero-title">
+        <span data-i18n="heroTitlePart1">Repertoire, Smart Chords &</span><br>
+        <span class="gradient-text" data-i18n="heroTitlePart2">The Largest Social Network for Musicians.</span>
+      </h1>
+
+      <p class="hero-desc" data-i18n="heroDesc">Edit chords comfortably on PC, enjoy hands-free autoscroll on stage, connect with musicians and bands in your area, post classifieds, and publish your band gig agenda. 100% integrated, offline and free.</p>
+
+      <div class="hero-cta-group">
+        <a href="/editor" class="btn btn-primary btn-lg">
+          <ion-icon name="laptop-outline"></ion-icon>
+          <span data-i18n="heroCtaEditor">Open Web Editor Pro</span>
+        </a>
+
+        <a href="#rede-social" class="btn btn-violet btn-lg">
+          <ion-icon name="people-outline"></ion-icon>
+          <span data-i18n="heroCtaNetwork">Explore Music Network</span>
+        </a>
+
+        <a href="#download" class="btn btn-playstore btn-lg">
+          <ion-icon name="logo-google-playstore"></ion-icon>
+          <span data-i18n="heroCtaPlay">Get it on Google Play</span>
+        </a>
+      </div>
+
+      <div class="hero-trust-bar">
+        <div class="trust-item"><ion-icon name="checkmark-circle"></ion-icon> <span data-i18n="trustFree">100% Free</span></div>
+        <div class="trust-item"><ion-icon name="checkmark-circle"></ion-icon> <span data-i18n="trustOffline">Works 100% Offline on Stage</span></div>
+        <div class="trust-item"><ion-icon name="checkmark-circle"></ion-icon> <span data-i18n="trustNetwork">Real Musician Connections</span></div>
+        <div class="trust-item"><ion-icon name="checkmark-circle"></ion-icon> <span data-i18n="trustSync">Instant QR & PIN Sync</span></div>
+      </div>
+    </div> <!-- Close 900px hero-content -->
+
+    <!-- Expanded Full-Width Showcase Container (Edges of page) -->
+    <div class="showcase-fullwidth-wrapper">
+      <!-- Real Smartphone App Features Showcase Carousel with Lateral Text Transition -->
+      <div class="hero-phone-showcase reveal">
+        
+        <div class="phone-showcase-container">
+          
+          <!-- Fixed Musical Background Atmosphere -->
+          <div class="musical-fixed-backdrop" aria-hidden="true">
+            <div class="music-wave-line wave-1"></div>
+            <div class="music-wave-line wave-2"></div>
+            <div class="music-wave-line wave-3"></div>
+            <div class="equalizer-bars-glow">
+              <span class="eq-bar bar-1"></span>
+              <span class="eq-bar bar-2"></span>
+              <span class="eq-bar bar-3"></span>
+              <span class="eq-bar bar-4"></span>
+              <span class="eq-bar bar-5"></span>
+              <span class="eq-bar bar-6"></span>
+              <span class="eq-bar bar-7"></span>
+              <span class="eq-bar bar-8"></span>
+              <span class="eq-bar bar-9"></span>
+              <span class="eq-bar bar-10"></span>
+            </div>
+            <div class="musical-ambient-mesh"></div>
+          </div>
+
+          <!-- LEFT COLUMN: Realistic Smartphone Device Frame -->
+          <div class="phone-mockup-col">
+            <div class="phone-mockup-wrapper">
+              <div class="phone-device-chassis">
+                <!-- Hardware buttons -->
+                <div class="phone-btn-power"></div>
+                <div class="phone-btn-volume-up"></div>
+                <div class="phone-btn-volume-down"></div>
+
+                <!-- Screen Viewport -->
+                <div class="phone-device-screen">
+                  
+                  <!-- Dynamic Island -->
+                  <div class="phone-dynamic-island">
+                    <div class="island-camera"></div>
+                    <div class="island-sensor"></div>
+                  </div>
+
+                  <!-- Phone Slides (Screenshots) -->
+                  <div class="phone-screens-slider" id="phoneSlider">
+                    <div class="phone-slide active" data-slide="0">
+                      <img src="/assets/screenshots/screen_network.jpg" alt="BandLink Rede Musical" loading="eager">
+                    </div>
+                    <div class="phone-slide" data-slide="1">
+                      <img src="/assets/screenshots/screen_home.jpg" alt="BandLink Dashboard Home" loading="lazy">
+                    </div>
+                    <div class="phone-slide" data-slide="2">
+                      <img src="/assets/screenshots/screen_schedule.jpg" alt="BandLink Agenda de Shows" loading="lazy">
+                    </div>
+                    <div class="phone-slide" data-slide="3">
+                      <img src="/assets/screenshots/screen_finances.jpg" alt="BandLink Finanças e Cachê" loading="lazy">
+                    </div>
+                    <div class="phone-slide" data-slide="4">
+                      <img src="/assets/screenshots/screen_repertoire.jpg" alt="BandLink Análise de Repertório" loading="lazy">
+                    </div>
+                  </div>
+
+                  <!-- Floating Phone Navigation Arrows -->
+                  <button type="button" class="phone-nav-arrow arrow-prev" onclick="movePhoneSlide(-1)" aria-label="Tela Anterior">
+                    <ion-icon name="chevron-back-outline"></ion-icon>
+                  </button>
+                  <button type="button" class="phone-nav-arrow arrow-next" onclick="movePhoneSlide(1)" aria-label="Próxima Tela">
+                    <ion-icon name="chevron-forward-outline"></ion-icon>
+                  </button>
+
+                  <!-- Screen Indicator Dots -->
+                  <div class="phone-screen-dots" id="phoneDots">
+                    <span class="phone-dot active" onclick="goToPhoneSlide(0)"></span>
+                    <span class="phone-dot" onclick="goToPhoneSlide(1)"></span>
+                    <span class="phone-dot" onclick="goToPhoneSlide(2)"></span>
+                    <span class="phone-dot" onclick="goToPhoneSlide(3)"></span>
+                    <span class="phone-dot" onclick="goToPhoneSlide(4)"></span>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Atmospheric shadow/glow beneath phone -->
+              <div class="phone-shadow-glow"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Dynamic Lateral Text Transition Stage -->
+          <div class="phone-text-stage-col">
+            
+            <!-- Quick Feature Selector Nav Pills -->
+            <div class="feature-scrub-nav">
+              <button type="button" class="scrub-pill active" onclick="goToPhoneSlide(0)" data-pill="0">
+                <ion-icon name="globe-outline"></ion-icon>
+                <span data-i18n="pillNetwork">Music Network</span>
+              </button>
+              <button type="button" class="scrub-pill" onclick="goToPhoneSlide(1)" data-pill="1">
+                <ion-icon name="bar-chart-outline"></ion-icon>
+                <span data-i18n="pillDashboard">Dashboard</span>
+              </button>
+              <button type="button" class="scrub-pill" onclick="goToPhoneSlide(2)" data-pill="2">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <span data-i18n="pillSchedule">Schedule</span>
+              </button>
+              <button type="button" class="scrub-pill" onclick="goToPhoneSlide(3)" data-pill="3">
+                <ion-icon name="wallet-outline"></ion-icon>
+                <span data-i18n="pillFinances">Finances</span>
+              </button>
+              <button type="button" class="scrub-pill" onclick="goToPhoneSlide(4)" data-pill="4">
+                <ion-icon name="musical-notes-outline"></ion-icon>
+                <span data-i18n="pillRepertoire">Repertoire</span>
+              </button>
+            </div>
+
+            <!-- Dynamic Lateral Text Viewport -->
+            <div class="lateral-text-viewport" id="lateralTextViewport">
+              
+              <!-- Slide 0 Text: Rede Musical -->
+              <div class="phone-text-slide active" data-text-slide="0">
+                <div class="text-slide-badge pill-badge">
+                  <ion-icon name="globe"></ion-icon>
+                  <span data-i18n="slide0Badge">COMMUNITY & AUDITIONS • 100% EXCLUSIVE</span>
+                </div>
+                <h3 class="text-slide-title" data-i18n="slide0Title">Find Musicians & Form Bands in Your City</h3>
+                <p class="text-slide-desc" data-i18n="slide0Desc">Connect instantly with bassists, drummers, vocalists, and players of any genre. Filter openings by city or region, explore musical style tags, and apply with a single tap on the "I'm Interested" button.</p>
+                <div class="text-slide-highlights">
+                  <div class="slide-highlight-card">
+                    <ion-icon name="location-outline" class="hl-icon cyan"></ion-icon>
+                    <div>
+                      <strong data-i18n="slide0Hl1Title">Regional Filter</strong>
+                      <span data-i18n="slide0Hl1Desc">Musicians in your city or nationwide</span>
+                    </div>
+                  </div>
+                  <div class="slide-highlight-card">
+                    <ion-icon name="search-outline" class="hl-icon violet"></ion-icon>
+                    <div>
+                      <strong data-i18n="slide0Hl2Title">Auditions Board</strong>
+                      <span data-i18n="slide0Hl2Desc">Active search for Bass, Drums & Vocals</span>
+                    </div>
+                  </div>
+                  <div class="slide-highlight-card">
+                    <ion-icon name="flash-outline" class="hl-icon emerald"></ion-icon>
+                    <div>
+                      <strong data-i18n="slide0Hl3Title">Fast Matching</strong>
+                      <span data-i18n="slide0Hl3Desc">Real-time alerts and direct applications</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-slide-actions">
+                  <a href="#rede-social" class="btn btn-primary btn-sm">
+                    <ion-icon name="people-outline"></ion-icon> <span data-i18n="slide0Btn1">Explore Music Network</span>
+                  </a>
+                  <a href="#download" class="btn btn-outline btn-sm">
+                    <ion-icon name="logo-google-playstore"></ion-icon> <span data-i18n="slide0Btn2">Download Free App</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Slide 1 Text: Dashboard Home -->
+              <div class="phone-text-slide" data-text-slide="1">
+                <div class="text-slide-badge pill-badge pill-badge-violet">
+                  <ion-icon name="bar-chart"></ion-icon>
+                  <span data-i18n="slide1Badge">MUSICIAN DASHBOARD • 2026 ANNUAL OVERVIEW</span>
+                </div>
+                <h3 class="text-slide-title" data-i18n="slide1Title">Track Total Revenue, Gigs & Rehearsals</h3>
+                <p class="text-slide-desc" data-i18n="slide1Desc">Get a full executive overview of your artistic career. Monitor monthly revenue bar charts, see total gig and rehearsal counts for the year, and manage upcoming and past events on a clean timeline.</p>
+                <div class="text-slide-highlights">
+                  <div class="slide-highlight-card">
+                    <ion-icon name="trending-up-outline" class="hl-icon violet"></ion-icon>
+                    <div>
+                      <strong data-i18n="slide1Hl1Title">Revenue Chart</strong>
+                      <span data-i18n="slide1Hl1Desc">Consolidated revenue month by month</span>
+                    </div>
+                  </div>
+                  <div class="slide-highlight-card">
+                    <ion-icon name="musical-note-outline" class="hl-icon cyan"></ion-icon>
+                    <div>
+                      <strong data-i18n="slide1Hl2Title">Upcoming Gigs</strong>
+                      <span data-i18n="slide1Hl2Desc">Countdown and venue details</span>
+                    </div>
+                  </div>
+                  <div class="slide-highlight-card">
+                    <ion-icon name="headset-outline" class="hl-icon emerald"></ion-icon>
+                    <div>
+                      <strong data-i18n="slide1Hl3Title">Rehearsal Logs</strong>
+                      <span data-i18n="slide1Hl3Desc">Separate technical rehearsals from live gigs</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-slide-actions">
+                  <a href="#download" class="btn btn-violet btn-sm">
+                    <ion-icon name="download-outline"></ion-icon> <span data-i18n="slide1Btn1">Install on Android</span>
+                  </a>
+                  <a href="/editor" class="btn btn-outline btn-sm">
+                    <ion-icon name="laptop-outline"></ion-icon> <span data-i18n="slide1Btn2">Open Web Editor</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Slide 2 Text: Agenda de Shows -->
+              <div class="phone-text-slide" data-text-slide="2">
+                <div class="text-slide-badge pill-badge pill-badge-emerald">
+                  <ion-icon name="calendar"></ion-icon>
+                  <span data-i18n="slide2Badge">STAGE MANAGEMENT • INTEGRATED SCHEDULE</span>
+                </div>
+                <h3 class="text-slide-title" data-i18n="slide2Title">Band Gig Schedule with Instant Sharing</h3>
+                <p class="text-slide-desc" data-i18n="slide2Desc">Eliminate confusion before rehearsals and soundchecks. Register event date, venue, soundcheck time, and gig details. With one tap on "Share Schedule", send formatted call sheets straight to the band WhatsApp.</p>
+                <div class="text-slide-highlights">
+                  <div class="slide-highlight-card">
+                    <ion-icon name="share-social-outline" class="hl-icon emerald"></ion-icon>
+                    <div>
+                      <strong data-i18n="slide2Hl1Title">Share Schedule</strong>
+                      <span data-i18n="slide2Hl1Desc">1-click sharing to all members</span>
+                    </div>
+                  </div>
+                  <div class="slide-highlight-card">
+                    <ion-icon name="time-outline" class="hl-icon cyan"></ion-icon>
+                    <div>
+                      <strong data-i18n="slide2Hl2Title">Soundcheck Times</strong>
+                      <span data-i18n="slide2Hl2Desc">Soundcheck and showtime schedules</span>
+                    </div>
+                  </div>
+                  <div class="slide-highlight-card">
+                    <ion-icon name="layers-outline" class="hl-icon violet"></ion-icon>
+                    <div>
+                      <strong data-i18n="slide2Hl3Title">Monthly Folders</strong>
+                      <span data-i18n="slide2Hl3Desc">Organized by month separators</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-slide-actions">
+                  <a href="#modo-palco" class="btn btn-primary btn-sm">
+                    <ion-icon name="flashlight-outline"></ion-icon> <span data-i18n="slide2Btn1">View Stage Mode</span>
+                  </a>
+                  <a href="#download" class="btn btn-outline btn-sm">
+                    <ion-icon name="phone-portrait-outline"></ion-icon> <span data-i18n="slide2Btn2">Download App</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Slide 3 Text: Finanças & Divisão de Cachês -->
+              <div class="phone-text-slide" data-text-slide="3">
+                <div class="text-slide-badge pill-badge" style="background: rgba(245, 158, 11, 0.12); color: #fbbf24; border-color: rgba(245, 158, 11, 0.3);">
+                  <ion-icon name="wallet"></ion-icon>
+                  <span data-i18n="slide3Badge">TOTAL TRANSPARENCY • CACHET & EXPENSES</span>
+                </div>
+                <h3 class="text-slide-title" data-i18n="slide3Title">Financial Control & Fair Member Split</h3>
+                <p class="text-slide-desc" data-i18n="slide3Desc">Ensure full financial trust after every gig. Log gross earnings, deduct production expenses (van, meals, sound tech), and track automated fair net split payouts for every bandmate and substitute player.</p>
+                <div class="text-slide-highlights">
+                  <div class="slide-highlight-card">
+                    <ion-icon name="cash-outline" class="hl-icon" style="color: #fbbf24;"></ion-icon>
+                    <div>
+                      <strong data-i18n="slide3Hl1Title">Incomes & Expenses</strong>
+                      <span data-i18n="slide3Hl1Desc">Itemized revenues and expenses</span>
+                    </div>
+                  </div>
+                  <div class="slide-highlight-card">
+                    <ion-icon name="people-circle-outline" class="hl-icon cyan"></ion-icon>
+                    <div>
+                      <strong data-i18n="slide3Hl2Title">Split Per Member</strong>
+                      <span data-i18n="slide3Hl2Desc">Exact transparent payout per player</span>
+                    </div>
+                  </div>
+                  <div class="slide-highlight-card">
+                    <ion-icon name="receipt-outline" class="hl-icon emerald"></ion-icon>
+                    <div>
+                      <strong data-i18n="slide3Hl3Title">Event History</strong>
+                      <span data-i18n="slide3Hl3Desc">Defined, pending, or paid status</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-slide-actions">
+                  <a href="/editor" class="btn btn-primary btn-sm">
+                    <ion-icon name="laptop-outline"></ion-icon> <span data-i18n="slide3Btn1">Test in Web Editor</span>
+                  </a>
+                  <a href="#download" class="btn btn-outline btn-sm">
+                    <ion-icon name="logo-google-playstore"></ion-icon> <span data-i18n="slide3Btn2">Get it on Google Play</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Slide 4 Text: Inteligência de Repertório -->
+              <div class="phone-text-slide" data-text-slide="4">
+                <div class="text-slide-badge pill-badge" style="background: rgba(244, 63, 94, 0.12); color: #fb7185; border-color: rgba(244, 63, 94, 0.3);">
+                  <ion-icon name="musical-notes"></ion-icon>
+                  <span data-i18n="slide4Badge">MUSICAL INTELLIGENCE • REPERTOIRE STYLES</span>
+                </div>
+                <h3 class="text-slide-title" data-i18n="slide4Title">Repertoire Metrics: Balance Music Styles</h3>
+                <p class="text-slide-desc" data-i18n="slide4Desc">Analyze your band setlist dynamics with automated visual charts. Discover your exact mix of 90s (17%), 80s (13%), Pop Rock (13%), Hard Rock (9%), and Grunge to craft captivating, high-energy live sets.</p>
+                <div class="text-slide-highlights">
+                  <div class="slide-highlight-card">
+                    <ion-icon name="pie-chart-outline" class="hl-icon" style="color: #fb7185;"></ion-icon>
+                    <div>
+                      <strong data-i18n="slide4Hl1Title">Exact Percentages</strong>
+                      <span data-i18n="slide4Hl1Desc">Song counts and genre ratios</span>
+                    </div>
+                  </div>
+                  <div class="slide-highlight-card">
+                    <ion-icon name="disc-outline" class="hl-icon violet"></ion-icon>
+                    <div>
+                      <strong data-i18n="slide4Hl2Title">Decade Mapping</strong>
+                      <span data-i18n="slide4Hl2Desc">80s, 90s, and contemporary hits</span>
+                    </div>
+                  </div>
+                  <div class="slide-highlight-card">
+                    <ion-icon name="options-outline" class="hl-icon cyan"></ion-icon>
+                    <div>
+                      <strong data-i18n="slide4Hl3Title">Live Flow Balance</strong>
+                      <span data-i18n="slide4Hl3Desc">Keep crowds engaged without monotony</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-slide-actions">
+                  <a href="#modo-palco" class="btn btn-violet btn-sm">
+                    <ion-icon name="play-outline"></ion-icon> <span data-i18n="slide4Btn1">Simulate Stage Mode</span>
+                  </a>
+                  <a href="#download" class="btn btn-outline btn-sm">
+                    <ion-icon name="logo-google-playstore"></ion-icon> <span data-i18n="slide4Btn2">Get it Free</span>
+                  </a>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Carousel Progress Bar & Controls Footer -->
+            <div class="lateral-carousel-footer">
+              
+              <div class="carousel-progress-track">
+                <div class="carousel-progress-fill" id="carouselProgressBar" style="width: 20%;"></div>
+              </div>
+              <div class="carousel-nav-arrows-group">
+                <button type="button" class="btn-step-arrow" onclick="movePhoneSlide(-1)" title="Anterior">
+                  <ion-icon name="arrow-back-outline"></ion-icon>
+                </button>
+                <button type="button" class="btn-step-arrow" onclick="movePhoneSlide(1)" title="Próximo">
+                  <ion-icon name="arrow-forward-outline"></ion-icon>
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       SECTION: REDE MUSICAL (SOCIAL NETWORK SHOWCASE)
+       ========================================================== -->
+  <section class="network-section" id="rede-social">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-tag" data-i18n="networkTag">Community & Opportunities</span>
+        <h2 class="section-title" data-i18n="networkTitle">The Social Network Built by Musicians, for Musicians</h2>
+        <p class="section-desc" data-i18n="networkDesc">Connect with instrument players in your city, discover bands looking for members, find last-minute gig subs, and share your public band page with live agenda on the web.</p>
+      </div>
+
+      <!-- Network Tabs -->
+      <div class="network-tabs reveal">
+        <button type="button" class="tab-btn active" onclick="switchNetworkTab('musicos')">
+          <ion-icon name="people"></ion-icon>
+          <span data-i18n="tabMusicians">Musicians in My City</span>
+        </button>
+        <button type="button" class="tab-btn" onclick="switchNetworkTab('vagas')">
+          <ion-icon name="briefcase"></ion-icon>
+          <span data-i18n="tabClassifieds">Auditions & Classifieds</span>
+        </button>
+        <button type="button" class="tab-btn" onclick="switchNetworkTab('bandas')">
+          <ion-icon name="calendar"></ion-icon>
+          <span data-i18n="tabBands">Band Pages & Gig Agenda</span>
+        </button>
+      </div>
+
+      <!-- Tab Pane 1: Músicos -->
+      <div class="network-pane active" id="pane-musicos">
+        <div class="musicians-grid">
+
+          <!-- Musician Card 1 -->
+          <div class="musician-card reveal">
+            <div>
+              <div class="musician-top">
+                <div class="musician-avatar-fallback" style="background: linear-gradient(135deg, #0ea5e9, #2563eb);">GR</div>
+                <div class="musician-info">
+                  <h4>Gabriel Ramos</h4>
+                  <span class="musician-role">Guitarra Solo &amp; Violão</span>
+                  <div class="musician-location"><ion-icon name="location-outline"></ion-icon> São Paulo, SP</div>
+                </div>
+              </div>
+              <p class="musician-bio">
+                12 anos de estrada, especializado em timbres valvulados e improvisação. Experiência com repertório pop rock, classic rock e tributos.
+              </p>
+              <div class="musician-skills">
+                <span class="skill-pill">Hard Rock</span>
+                <span class="skill-pill">Blues</span>
+                <span class="skill-pill">Backing Vocal</span>
+                <span class="skill-pill">Gravação</span>
+              </div>
+            </div>
+            <div class="musician-footer">
+              <span class="mini-tag tag-emerald">Disponível p/ Shows</span>
+              <div class="musician-socials">
+                <a href="#" class="social-ico-link" title="Instagram"><ion-icon name="logo-instagram"></ion-icon></a>
+                <a href="#" class="social-ico-link" title="Spotify"><ion-icon name="logo-spotify"></ion-icon></a>
+                <a href="#" class="social-ico-link" title="YouTube"><ion-icon name="logo-youtube"></ion-icon></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Musician Card 2 -->
+          <div class="musician-card reveal">
+            <div>
+              <div class="musician-top">
+                <div class="musician-avatar-fallback" style="background: linear-gradient(135deg, #8b5cf6, #ec4899);">LM</div>
+                <div class="musician-info">
+                  <h4>Larissa Mendes</h4>
+                  <span class="musician-role">Vocal Principal &amp; Teclado</span>
+                  <div class="musician-location"><ion-icon name="location-outline"></ion-icon> Campinas, SP</div>
+                </div>
+              </div>
+              <p class="musician-bio">
+                Cantora mezzo-soprano com alcance dinâmico para pop, soul e MPB. Montando projeto autoral e disponível para eventos corporativos.
+              </p>
+              <div class="musician-skills">
+                <span class="skill-pill">Vocal</span>
+                <span class="skill-pill">Teclado</span>
+                <span class="skill-pill">Pop / Soul</span>
+                <span class="skill-pill">Composição</span>
+              </div>
+            </div>
+            <div class="musician-footer">
+              <span class="mini-tag tag-cyan">Buscando Banda</span>
+              <div class="musician-socials">
+                <a href="#" class="social-ico-link" title="Instagram"><ion-icon name="logo-instagram"></ion-icon></a>
+                <a href="#" class="social-ico-link" title="Spotify"><ion-icon name="logo-spotify"></ion-icon></a>
+                <a href="#" class="social-ico-link" title="YouTube"><ion-icon name="logo-youtube"></ion-icon></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Musician Card 3 -->
+          <div class="musician-card reveal">
+            <div>
+              <div class="musician-top">
+                <div class="musician-avatar-fallback" style="background: linear-gradient(135deg, #10b981, #0ea5e9);">TC</div>
+                <div class="musician-info">
+                  <h4>Thiago Carvalho</h4>
+                  <span class="musician-role">Contrabaixo &amp; Synth Bass</span>
+                  <div class="musician-location"><ion-icon name="location-outline"></ion-icon> São Paulo, SP</div>
+                </div>
+              </div>
+              <p class="musician-bio">
+                Groove sólido no metrônomo, baixolão acústico e 5 cordas. Leitura ágil de cifras e setlists sincronizados pelo BandLink.
+              </p>
+              <div class="musician-skills">
+                <span class="skill-pill">Baixo 5c</span>
+                <span class="skill-pill">Groove / Funk</span>
+                <span class="skill-pill">Click &amp; VS</span>
+                <span class="skill-pill">Substituto</span>
+              </div>
+            </div>
+            <div class="musician-footer">
+              <span class="mini-tag tag-violet">Substituto Rápido</span>
+              <div class="musician-socials">
+                <a href="#" class="social-ico-link" title="Instagram"><ion-icon name="logo-instagram"></ion-icon></a>
+                <a href="#" class="social-ico-link" title="Spotify"><ion-icon name="logo-spotify"></ion-icon></a>
+                <a href="#" class="social-ico-link" title="YouTube"><ion-icon name="logo-youtube"></ion-icon></a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Tab Pane 2: Mural de Vagas -->
+      <div class="network-pane" id="pane-vagas">
+        <div class="classifieds-grid">
+
+          <!-- Classified 1 -->
+          <div class="classified-card">
+            <div class="classified-header">
+              <div>
+                <h4 class="classified-title">Baterista com Click para Banda de Baile &amp; Casamentos</h4>
+                <div class="classified-band">Banda Mirage • São Paulo, SP</div>
+              </div>
+              <span class="classified-badge badge-cache">Cachê Garantido</span>
+            </div>
+            <p class="classified-desc">
+              Procuramos baterista versátil (disco, pop atual, sertanejo e rock clássico) para agenda fechada de fins de semana. Necessário tocar com in-ear e metrônomo.
+            </p>
+            <div class="classified-meta">
+              <span><ion-icon name="cash-outline"></ion-icon> R$ 500 - R$ 700 / show</span>
+              <span><ion-icon name="time-outline"></ion-icon> Publicado há 2 dias</span>
+              <span><ion-icon name="people-outline"></ion-icon> 4 candidaturas</span>
+            </div>
+          </div>
+
+          <!-- Classified 2 -->
+          <div class="classified-card">
+            <div class="classified-header">
+              <div>
+                <h4 class="classified-title">Substituto Urgente de Guitarra para Este Sábado</h4>
+                <div class="classified-band">Projeto Sunset Rock • Santos, SP</div>
+              </div>
+              <span class="classified-badge badge-urgent">Urgente</span>
+            </div>
+            <p class="classified-desc">
+              Nosso guitarrista positivou com gripe. Show fechado em pub tradicional. Repertório de 35 clássicos já prontos e formatados no BandLink para puxar na hora!
+            </p>
+            <div class="classified-meta">
+              <span><ion-icon name="cash-outline"></ion-icon> R$ 450 + Consumo</span>
+              <span><ion-icon name="calendar-outline"></ion-icon> Sábado, 21:30</span>
+              <span><ion-icon name="people-outline"></ion-icon> 2 candidaturas</span>
+            </div>
+          </div>
+
+          <!-- Classified 3 -->
+          <div class="classified-card">
+            <div class="classified-header">
+              <div>
+                <h4 class="classified-title">Tecladista / Pianista para Tributo Coldplay &amp; U2</h4>
+                <div class="classified-band">Aura Tribute Band • Campinas, SP</div>
+              </div>
+              <span class="classified-badge" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.3);">Audição Aberta</span>
+            </div>
+            <p class="classified-desc">
+              Banda com agenda de teatros e festivais. Procuramos tecladista com foco em sintetizadores, timbres fiéis e pontualidade nos ensaios.
+            </p>
+            <div class="classified-meta">
+              <span><ion-icon name="musical-notes-outline"></ion-icon> Rock / Sintetizadores</span>
+              <span><ion-icon name="time-outline"></ion-icon> Publicado hoje</span>
+              <span><ion-icon name="people-outline"></ion-icon> 6 candidaturas</span>
+            </div>
+          </div>
+
+          <!-- Classified 4 -->
+          <div class="classified-card">
+            <div class="classified-header">
+              <div>
+                <h4 class="classified-title">Baixista com Vocal de Apoio para Trio Acústico</h4>
+                <div class="classified-band">Trio Acústica Viva • São Paulo, SP</div>
+              </div>
+              <span class="classified-badge badge-cache">Cachê Fixo</span>
+            </div>
+            <p class="classified-desc">
+              Trio com agenda quinzenal em bares premium. Procuramos baixista que faça segundas vozes afinadas no repertório de MPB e Folk Pop.
+            </p>
+            <div class="classified-meta">
+              <span><ion-icon name="cash-outline"></ion-icon> R$ 380 / noite</span>
+              <span><ion-icon name="location-outline"></ion-icon> Zona Sul - SP</span>
+              <span><ion-icon name="people-outline"></ion-icon> 3 candidaturas</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Tab Pane 3: Páginas de Bandas & Agenda -->
+      <div class="network-pane" id="pane-bandas">
+        <div class="band-public-showcase">
+          <!-- Cover Banner -->
+          <div class="band-cover-banner">
+            <div class="band-cover-overlay"></div>
+          </div>
+
+          <!-- Band Profile Info Header -->
+          <div class="band-profile-header">
+            <div class="band-profile-main">
+              <img src="/assets/bandlink_logo_black_symbol.jpg" alt="Logo da Banda" class="band-avatar-lg">
+              <div class="band-details">
+                <h3>Velvet Horizon • Banda Oficial</h3>
+                <p>Classic Rock &amp; Indie Moderno • São Paulo, SP • 5 Integrantes</p>
+              </div>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+              <span class="mini-tag tag-cyan">Página Pública Ativa</span>
+              <div class="musician-socials">
+                <a href="#" class="social-ico-link" title="Spotify"><ion-icon name="logo-spotify"></ion-icon></a>
+                <a href="#" class="social-ico-link" title="Instagram"><ion-icon name="logo-instagram"></ion-icon></a>
+                <a href="#" class="social-ico-link" title="YouTube"><ion-icon name="logo-youtube"></ion-icon></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Band Agenda Body with Chronological Month Separators -->
+          <div class="band-agenda-body">
+            <div class="agenda-month-header">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <span>Outubro 2026 • Próximos Shows</span>
+            </div>
+
+            <div class="agenda-cards-list">
+              <!-- Show 1 -->
+              <div class="agenda-card">
+                <span class="agenda-date-badge">12 OUT • SÁB</span>
+                <h4 class="agenda-event-title">Festival Rock na Praça</h4>
+                <div class="agenda-venue"><ion-icon name="location-outline"></ion-icon> Parque Ibirapuera, SP</div>
+                <div class="agenda-time"><ion-icon name="time-outline"></ion-icon> 18:30 • Palco Principal</div>
+              </div>
+
+              <!-- Show 2 -->
+              <div class="agenda-card">
+                <span class="agenda-date-badge">18 OUT • SEX</span>
+                <h4 class="agenda-event-title">Noite dos Clássicos</h4>
+                <div class="agenda-venue"><ion-icon name="location-outline"></ion-icon> Blue Velvet Pub, Moema</div>
+                <div class="agenda-time"><ion-icon name="time-outline"></ion-icon> 22:00 • 2 Sets de 1h30</div>
+              </div>
+
+              <!-- Show 3 -->
+              <div class="agenda-card">
+                <span class="agenda-date-badge">25 OUT • DOM</span>
+                <h4 class="agenda-event-title">Sunset Acústico no Deck</h4>
+                <div class="agenda-venue"><ion-icon name="location-outline"></ion-icon> Marina Club, Guarujá</div>
+                <div class="agenda-time"><ion-icon name="time-outline"></ion-icon> 16:00 • Entrada Franca</div>
+              </div>
+            </div>
+
+            <div class="agenda-month-header" style="margin-top: 36px; color: var(--violet-light);">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <span>Novembro 2026 • Turnê Estadual</span>
+            </div>
+
+            <div class="agenda-cards-list">
+              <!-- Show 4 -->
+              <div class="agenda-card">
+                <span class="agenda-date-badge" style="color: var(--violet-light); background: rgba(139, 92, 246, 0.1);">07 NOV • SÁB</span>
+                <h4 class="agenda-event-title">Teatro Municipal de Campinas</h4>
+                <div class="agenda-venue"><ion-icon name="location-outline"></ion-icon> Centro Histórico, Campinas</div>
+                <div class="agenda-time"><ion-icon name="time-outline"></ion-icon> 20:00 • Ingressos no Sympla</div>
+              </div>
+
+              <!-- Show 5 -->
+              <div class="agenda-card">
+                <span class="agenda-date-badge" style="color: var(--violet-light); background: rgba(139, 92, 246, 0.1);">21 NOV • SÁB</span>
+                <h4 class="agenda-event-title">Encontro de Motociclistas</h4>
+                <div class="agenda-venue"><ion-icon name="location-outline"></ion-icon> Pavilhão de Eventos, Sorocaba</div>
+                <div class="agenda-time"><ion-icon name="time-outline"></ion-icon> 21:30 • Show de Fechamento</div>
+              </div>
+
+              <!-- Show 6 -->
+              <div class="agenda-card">
+                <span class="agenda-date-badge" style="color: var(--violet-light); background: rgba(139, 92, 246, 0.1);">28 NOV • SÁB</span>
+                <h4 class="agenda-event-title">Rock Bar &amp; Tap House</h4>
+                <div class="agenda-venue"><ion-icon name="location-outline"></ion-icon> Vila Madalena, SP</div>
+                <div class="agenda-time"><ion-icon name="time-outline"></ion-icon> 23:00 • Couvert Artístico</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       SECTION: RECURSOS (CORE FEATURES GRID)
+       ========================================================== */
+  -->
+  <section class="features-section" id="recursos">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-tag" data-i18n="featTag">Technology for Performers</span>
+        <h2 class="section-title" data-i18n="featTitle">Everything You Need Before, During, and After the Gig</h2>
+        <p class="section-desc" data-i18n="featDesc">Engineered by live performers to permanently eliminate messy binder folders and stage surprises.</p>
+      </div>
+
+      <div class="features-grid">
+
+        <!-- Feat 1: Modo Palco -->
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap">
+            <ion-icon name="flashlight-outline"></ion-icon>
+          </div>
+          <h3 class="feature-title" data-i18n="feat1Title">Full-Screen Stage Mode</h3>
+          <p class="feature-desc" data-i18n="feat1Desc">High-contrast display optimized for dark venues, hands-free autoscroll, and 1-click chromatic key transposition to adapt to any singer.</p>
+        </div>
+
+        <!-- Feat 2: PC Web Editor -->
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap">
+            <ion-icon name="desktop-outline"></ion-icon>
+          </div>
+          <h3 class="feature-title" data-i18n="feat2Title">PC Web Editor Pro</h3>
+          <p class="feature-desc" data-i18n="feat2Desc">Type and format chords quickly using your PC keyboard. Paste full song lyrics, assign style tags, and structure setlists in minutes.</p>
+        </div>
+
+        <!-- Feat 3: QR & PIN Sync -->
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap">
+            <ion-icon name="sync-outline"></ion-icon>
+          </div>
+          <h3 class="feature-title" data-i18n="feat3Title">Instant QR & PIN Sync</h3>
+          <p class="feature-desc" data-i18n="feat3Desc">WhatsApp Web style: no passwords or tedious forms. Point your camera or enter the 6-digit PIN to transfer your entire repertoire in 2 seconds.</p>
+        </div>
+
+        <!-- Feat 4: Setlists Drag & Drop -->
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap">
+            <ion-icon name="reorder-four-outline"></ion-icon>
+          </div>
+          <h3 class="feature-title" data-i18n="feat4Title">Drag & Drop Setlists</h3>
+          <p class="feature-desc" data-i18n="feat4Desc">Reorder songs effortlessly with drag and drop. Add breaks, tempo notes, stage reminders for the band, and calculate total show duration.</p>
+        </div>
+
+        <!-- Feat 5: Exportação Word (.doc) -->
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap">
+            <ion-icon name="document-text-outline"></ion-icon>
+          </div>
+          <h3 class="feature-title" data-i18n="feat5Title">Word (.doc) & JSON Export</h3>
+          <p class="feature-desc" data-i18n="feat5Desc">Generate clean 2-column Word prints ready for the stage floor and create encrypted JSON backups to share via WhatsApp or Drive.</p>
+        </div>
+
+        <!-- Feat 6: 100% Offline SQLite -->
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap">
+            <ion-icon name="cloud-offline-outline"></ion-icon>
+          </div>
+          <h3 class="feature-title" data-i18n="feat6Title">100% Offline & Reliable</h3>
+          <p class="feature-desc" data-i18n="feat6Desc">Native SQLite engine. No dependency on weak cellular signal in pub basements: all your songs and chords remain safe on your device.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       SECTION: MODO PALCO (INTERACTIVE SIMULATOR)
+       ========================================================== -->
+  <section class="stage-section" id="modo-palco">
+    <div class="container stage-layout">
+      <!-- Info Left -->
+      <div class="stage-info-content reveal">
+        <span class="section-tag" data-i18n="stageTag">Live Performance</span>
+        <h3 data-i18n="stageTitle">Stage Mode: Total Focus on the Music, Zero Distractions</h3>
+        <p data-i18n="stageDesc">On stage you cannot afford to waste time searching chords or swiping screens with instrument in hand. Designed for high-contrast clarity from any distance.</p>
+
+        <div class="stage-features-list">
+          <div class="stage-feat-item">
+            <div class="stage-feat-icon"><ion-icon name="arrow-down-circle-outline"></ion-icon></div>
+            <div class="stage-feat-text">
+              <h5 data-i18n="stageFeat1Title">Smooth Continuous Autoscroll</h5>
+              <p data-i18n="stageFeat1Desc">Micro-adjustable speeds from 0.5x to 2.0x that match the exact tempo of your performance.</p>
+            </div>
+          </div>
+
+          <div class="stage-feat-item">
+            <div class="stage-feat-icon"><ion-icon name="swap-vertical-outline"></ion-icon></div>
+            <div class="stage-feat-text">
+              <h5 data-i18n="stageFeat2Title">Instant Key Transposition</h5>
+              <p data-i18n="stageFeat2Desc">Shift pitch in semitone increments (+1 / -1) on the fly without rewriting chords.</p>
+            </div>
+          </div>
+
+          <div class="stage-feat-item">
+            <div class="stage-feat-icon"><ion-icon name="contrast-outline"></ion-icon></div>
+            <div class="stage-feat-text">
+              <h5 data-i18n="stageFeat3Title">High Contrast Neon Chords</h5>
+              <p data-i18n="stageFeat3Desc">Monospaced typography ensuring chords stand out clearly against lyrics under blinding stage lights.</p>
+            </div>
+          </div>
+        </div>
+
+        <a href="/editor" class="btn btn-primary btn-lg">
+          <ion-icon name="play-outline"></ion-icon>
+          <span data-i18n="stageBtnTest">Test in Web Editor</span>
+        </a>
+      </div>
+
+      <!-- Live Interactive Simulator Right -->
+      <div class="simulator-device reveal">
+        <div class="simulator-device-inner">
+          
+          <div class="sim-topbar">
+            <div>
+              <span class="sim-song-name">Metamorfose Ambulante • Raul Seixas</span>
+              <div style="font-size: 11px; color: var(--text-muted);">Setlist: Clássicos • Música 4/15</div>
+            </div>
+            <span class="sim-tone-pill" id="demoToneBadge">TOM: G</span>
+          </div>
+
+          <div class="sim-controls-bar">
+            <div class="sim-btn-group">
+              <button type="button" class="sim-ctrl-btn" onclick="transposeSimulator(-1)" title="Diminuir Semitom">
+                <ion-icon name="remove-outline"></ion-icon> -1 Tom
+              </button>
+              <button type="button" class="sim-ctrl-btn" onclick="transposeSimulator(1)" title="Aumentar Semitom">
+                <ion-icon name="add-outline"></ion-icon> +1 Tom
+              </button>
+            </div>
+
+            <div class="sim-btn-group">
+              <button type="button" class="sim-ctrl-btn active" id="demoScrollToggleBtn" onclick="toggleSimulatorScroll()">
+                <ion-icon name="play-outline" id="demoScrollIcon"></ion-icon>
+                <span id="demoScrollLabel">Autoscroll</span>
+              </button>
+              <button type="button" class="sim-ctrl-btn" onclick="resetSimulatorScroll()">
+                <ion-icon name="refresh-outline"></ion-icon> Topo
+              </button>
+            </div>
+          </div>
+
+          <div class="sim-scroll-viewport" id="simScrollViewport">
+[Intro] <span class="chord-highlight" data-base="G">G</span>  <span class="chord-highlight" data-base="D">D</span>  <span class="chord-highlight" data-base="Em">Em</span>  <span class="chord-highlight" data-base="C">C</span>
+
+       <span class="chord-highlight" data-base="G">G</span>
+Prefiro ser
+           <span class="chord-highlight" data-base="D">D</span>
+Essa metamorfose ambulante
+            <span class="chord-highlight" data-base="Em">Em</span>
+Do que ter aquela velha opinião
+            <span class="chord-highlight" data-base="C">C</span>
+Formada sobre tudo
+
+       <span class="chord-highlight" data-base="G">G</span>
+Prefiro ser
+           <span class="chord-highlight" data-base="D">D</span>
+Essa metamorfose ambulante
+            <span class="chord-highlight" data-base="Em">Em</span>
+Do que ter aquela velha opinião
+            <span class="chord-highlight" data-base="C">C</span>
+Formada sobre tudo
+
+[Refrão]
+<span class="chord-highlight" data-base="G">G</span>                 <span class="chord-highlight" data-base="B7">B7</span>
+Sobre o que é o amor
+               <span class="chord-highlight" data-base="Em">Em</span>
+Sobre o que eu nem sei quem sou
+<span class="chord-highlight" data-base="C">C</span>
+Quero dizer agora
+  <span class="chord-highlight" data-base="D">D</span>             <span class="chord-highlight" data-base="G">G</span>
+O oposto do que disse antes!
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       SECTION: SINCRONIZAÇÃO (QR CODE & PIN)
+       ========================================================== -->
+  <section class="sync-section" id="sincronizacao">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-tag" data-i18n="syncTag">Real-Time Sync</span>
+        <h2 class="section-title" data-i18n="syncTitle">Instant Passwordless Pairing</h2>
+        <p class="section-desc" data-i18n="syncDesc">Point your mobile camera at the QR code generated in the PC Web Editor or enter the 6-digit numeric PIN.</p>
+      </div>
+
+      <div class="sync-steps-grid">
+
+        <!-- Step 1 -->
+        <div class="sync-step-card reveal">
+          <div class="step-number">1</div>
+          <h3 class="step-card-title" data-i18n="step1Title">Open Web Editor on PC</h3>
+          <p class="step-card-desc" data-i18n="step1Desc">Open the web editor in your browser and click <strong>Sync Mobile</strong> in the top menu to create your secure session.</p>
+          <div class="step-graphic-wrap">
+            <ion-icon name="laptop-outline" style="font-size: 70px; color: var(--cyan);"></ion-icon>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="sync-step-card reveal">
+          <div class="step-number">2</div>
+          <h3 class="step-card-title" data-i18n="step2Title">Scan QR or Enter PIN</h3>
+          <p class="step-card-desc" data-i18n="step2Desc">In the mobile app, tap <strong>Sync</strong> and scan the QR code or enter the 6-digit PIN displayed on your PC screen.</p>
+          <div class="step-graphic-wrap">
+            <ion-icon name="qr-code-outline" style="font-size: 70px; color: var(--violet);"></ion-icon>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="sync-step-card reveal">
+          <div class="step-number">3</div>
+          <h3 class="step-card-title" data-i18n="step3Title">Transfer in 2 Seconds</h3>
+          <p class="step-card-desc" data-i18n="step3Desc">Pull songs to PC for comfortable editing. When done, send everything back to your smartphone in one click.</p>
+          <div class="step-graphic-wrap">
+            <ion-icon name="checkmark-done-circle-outline" style="font-size: 70px; color: var(--emerald);"></ion-icon>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  
+
+
+  <!-- ==========================================================
+       SECTION: DOWNLOAD & GOOGLE PLAY
+       ========================================================== -->
+  <section class="download-section" id="download">
+    <div class="container">
+      <div class="download-card-banner reveal">
+        <div class="download-info">
+          <span class="section-tag" data-i18n="downloadTag">Available on Google Play</span>
+          <h3 data-i18n="downloadTitle">Bring Your Repertoire & Network to the Stage</h3>
+          <p data-i18n="downloadDesc">Leave heavy binders behind, never miss a song key live, and discover talent in your local music scene. Free forever on Android.</p>
+
+          <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+            <a href="https://play.google.com/store/apps/details?id=com.setlistbandmanager.com" target="_blank" rel="noopener" class="btn btn-playstore btn-lg">
+              <ion-icon name="logo-google-playstore"></ion-icon>
+              <span>Baixar no Google Play</span>
+            </a>
+            <a href="/editor" class="btn btn-outline btn-lg">
+              <ion-icon name="laptop-outline"></ion-icon>
+              <span>Abrir Web Editor no PC</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="download-qr-box">
+          <div class="qr-image-frame">
+            <!-- Dynamic QR Code pointing to Play Store -->
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.setlistbandmanager.com&color=06080d" alt="QR Code Google Play">
+          </div>
+          <span class="qr-label" data-i18n="qrScanLabel">Scan with camera to download on your phone</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       SECTION: FAQ (ACCORDION)
+       ========================================================== -->
+  <section class="faq-section" id="faq">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-tag" data-i18n="faqTag">Got Questions?</span>
+        <h2 class="section-title" data-i18n="faqTitle">Frequently Asked Questions</h2>
+        <p class="section-desc" data-i18n="faqDesc">Everything you need to know about BandLink, PC synchronization, and our Musician Network.</p>
+      </div>
+
+      <div class="faq-list">
+
+        <!-- Q1 -->
+        <div class="faq-item active reveal">
+          <button type="button" class="faq-question-btn" onclick="toggleFaqAccordion(this)">
+            <span data-i18n="faqQ1">Does the app require internet during live gigs?</span>
+            <ion-icon name="chevron-down-outline" class="faq-icon-arrow"></ion-icon>
+          </button>
+          <div class="faq-answer-pane">
+            <div class="faq-answer-content" data-i18n="faqA1">No! BandLink uses a local SQLite database directly on your phone. All your songs, setlists, and chords are stored offline on the device.</div>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="faq-item reveal">
+          <button type="button" class="faq-question-btn" onclick="toggleFaqAccordion(this)">
+            <span data-i18n="faqQ2">Is the PC Web Editor free?</span>
+            <ion-icon name="chevron-down-outline" class="faq-icon-arrow"></ion-icon>
+          </button>
+          <div class="faq-answer-pane">
+            <div class="faq-answer-content" data-i18n="faqA2">Yes! The Pro Web Editor is 100% free and runs directly in your desktop browser without installing third-party software.</div>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="faq-item reveal">
+          <button type="button" class="faq-question-btn" onclick="toggleFaqAccordion(this)">
+            <span data-i18n="faqQ3">How does the Musician Social Network work?</span>
+            <ion-icon name="chevron-down-outline" class="faq-icon-arrow"></ion-icon>
+          </button>
+          <div class="faq-answer-pane">
+            <div class="faq-answer-content" data-i18n="faqA3">You can create your musician profile with your instruments, genres, city, and social links (Instagram, Spotify, YouTube). Post audition vacancies and publish your band public agenda online.</div>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="faq-item reveal">
+          <button type="button" class="faq-question-btn" onclick="toggleFaqAccordion(this)">
+            <span data-i18n="faqQ4">How does pairing between phone and PC work?</span>
+            <ion-icon name="chevron-down-outline" class="faq-icon-arrow"></ion-icon>
+          </button>
+          <div class="faq-answer-pane">
+            <div class="faq-answer-content" data-i18n="faqA4">Simply open the Web Editor on PC, click "Sync Mobile", open the app on your smartphone, and scan the QR code or enter the 6-digit PIN. Pairing is instant over secure relay.</div>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="faq-item reveal">
+          <button type="button" class="faq-question-btn" onclick="toggleFaqAccordion(this)">
+            <span data-i18n="faqQ5">Can I print or export setlists for bandmates?</span>
+            <ion-icon name="chevron-down-outline" class="faq-icon-arrow"></ion-icon>
+          </button>
+          <div class="faq-answer-pane">
+            <div class="faq-answer-content" data-i18n="faqA5">Yes! Both the Web Editor and Mobile App support direct export to 2-column Word (.doc) formatted documents and full JSON backups.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       FOOTER
+       ========================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        
+        <!-- Col 1: Brand Info -->
+        <div class="footer-brand-info">
+          <div class="brand-link">
+            <img src="/assets/bandlink_logo_black_symbol.jpg" alt="BandLink Logo" class="brand-logo-img">
+            <span class="brand-name">BandLink</span>
+          </div>
+          <p data-i18n="footerBrandDesc">The definitive ecosystem for live musicians and bands: smart repertoire, stage autoscroll, and the premier music social network.</p>
+        </div>
+
+        <!-- Col 2: Ferramentas -->
+        <div>
+          <h4 class="footer-col-title" data-i18n="footerColTools">Tools</h4>
+          <ul class="footer-links-list">
+            <li><a href="/editor" data-i18n="footerToolEditor">Web Editor Pro (PC)</a></li>
+            <li><a href="#modo-palco" data-i18n="footerToolStage">Stage Mode Autoscroll</a></li>
+            <li><a href="#sincronizacao" data-i18n="footerToolSync">QR & PIN Synchronization</a></li>
+            <li><a href="#download" data-i18n="footerToolAndroid">Android App (Play Store)</a></li>
+            <li><a href="/admin" data-i18n="footerToolAdmin">Admin & Moderation Studio</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 3: Rede Musical -->
+        <div>
+          <h4 class="footer-col-title" data-i18n="footerColNetwork">Music Network</h4>
+          <ul class="footer-links-list">
+            <li><a href="#rede-social" data-i18n="footerNetMusicians">Musicians in Your City</a></li>
+            <li><a href="#rede-social" data-i18n="footerNetClassifieds">Auditions & Gigs</a></li>
+            <li><a href="#rede-social" data-i18n="footerNetAgenda">Band Public Agenda</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 4: Sobre & Status -->
+        <div>
+          <h4 class="footer-col-title" data-i18n="footerColAbout">About App</h4>
+          <ul class="footer-links-list">
+            <li style="color: var(--emerald); font-weight: 700;">● Versão 1.3.5 Ativa</li>
+            <li><a href="/privacy" style="color: var(--cyan-light);" data-i18n="footerPrivacy">Privacy Policy</a></li>
+            <li><a href="/terms" style="color: var(--cyan-light);" data-i18n="footerTerms">Terms of Service</a></li>
+            <li>100% Offline (SQLite Nativo)</li>
+            <li>Multiplataforma Web &amp; Mobile</li>
+            <li>Desenvolvido por Músicos 🎸</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom-bar">
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center;">
+          <span>© 2026 BandLink. Todos os direitos reservados. Feito com paixão para os palcos.</span>
+          <a href="/privacy" style="color: var(--text-muted); text-decoration: underline;" data-i18n="footerPrivacy">Privacy Policy</a>
+          <span style="color: var(--border-medium);">•</span>
+          <a href="/terms" style="color: var(--text-muted); text-decoration: underline;" data-i18n="footerTerms">Terms of Service</a>
+        </div>
+        
+        <!-- Discreet Visitor Counter -->
+        <div class="visitor-badge-wrap" title="Visitas registradas na plataforma">
+          <ion-icon name="eye-outline"></ion-icon>
+          <span>Visitas:</span>
+          <span id="site-visit-counter" style="color: #fff; font-weight: 800;">1.280</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================================
+       JAVASCRIPT: I18N, ACCORDIONS, TABS & INTERACTIVE SIMULATOR
+       ========================================================== -->
+  <script>
+    // Dicionário de Traduções
+    const translations = {
+      pt: {
+        pillNetwork: "Rede Musical",
+        pillDashboard: "Dashboard",
+        pillSchedule: "Agenda",
+        pillFinances: "Finanças",
+        pillRepertoire: "Repertório",
+        slide0Badge: "COMUNIDADE & OPORTUNIDADES • 100% EXCLUSIVO",
+        slide0Title: "Encontre Músicos e Forme Bandas na Sua Cidade",
+        slide0Desc: "Conecte-se instantaneamente com baixistas, bateristas, vocalistas e instrumentistas de qualquer estilo. Filtre vagas por cidade ou região, visualize estilos musicais e candidate-se com apenas um toque no botão \"Tenho Interesse\".",
+        slide0Hl1Title: "Filtro Regional",
+        slide0Hl1Desc: "Músicos na sua cidade ou em todo o país",
+        slide0Hl2Title: "Mural de Vagas",
+        slide0Hl2Desc: "Busca ativa de Baixista, Bateria e Vocal",
+        slide0Hl3Title: "Conexão Ágil",
+        slide0Hl3Desc: "Avisos em tempo real e candidaturas diretas",
+        slide0Btn1: "Explorar Rede Musical",
+        slide0Btn2: "Baixar App Grátis",
+        slide1Badge: "PAINEL DO MÚSICO • VISÃO ANUAL 2026",
+        slide1Title: "Controle de Faturamento, Shows e Ensaios",
+        slide1Desc: "Tenha a visão executiva completa da sua rotina artística. Acompanhe gráficos dinâmicos de faturamento mês a mês, saiba quantos shows e ensaios foram realizados no ano e gerencie todos os eventos futuros e passados em uma linha do tempo clara.",
+        slide1Hl1Title: "Gráfico de Receita",
+        slide1Hl1Desc: "Faturamento acumulado por mês",
+        slide1Hl2Title: "Próximos Shows",
+        slide1Hl2Desc: "Contagem regressiva e locais de show",
+        slide1Hl3Title: "Separação de Ensaios",
+        slide1Hl3Desc: "Diferencie ensaios técnicos de shows ao vivo",
+        slide1Btn1: "Instalar no Android",
+        slide1Btn2: "Acessar Web Editor",
+        slide2Badge: "GESTÃO DE PALCO • CRONOGRAMA INTEGRADO",
+        slide2Title: "Cronograma de Shows com Compartilhamento Rápido",
+        slide2Desc: "Elimine a desorganização nos ensaios e passagens de som! Cadastre o ano, local, data e horário do evento. Com um clique em \"Share Schedule\", você envia o cronograma completo formatado diretamente para todos os integrantes no WhatsApp.",
+        slide2Hl1Title: "Share Schedule",
+        slide2Hl1Desc: "Envio com 1 clique para toda a equipe",
+        slide2Hl2Title: "Horários de Som",
+        slide2Hl2Desc: "Passagem e início da apresentação",
+        slide2Hl3Title: "Pastas por Mês",
+        slide2Hl3Desc: "Separadores de Outubro, Setembro e próximos",
+        slide2Btn1: "Ver Modo Palco",
+        slide2Btn2: "Baixar Aplicativo",
+        slide3Badge: "TRANSPARÊNCIA TOTAL • CACHÊ & DESPESAS",
+        slide3Title: "Controle Financeiro e Divisão Justa por Integrante",
+        slide3Desc: "Acabe com as dúvidas na hora de acertar o cachê do show. Cadastre o valor bruto recebido, abata despesas operacionais (transporte, alimentação, sonoplasta) e acompanhe a divisão transparente do valor individual para cada integrante e substituto.",
+        slide3Hl1Title: "Incomes & Expenses",
+        slide3Hl1Desc: "Entradas e despesas discriminadas",
+        slide3Hl2Title: "Cachê por Membro",
+        slide3Hl2Desc: "Divisão exata por músico",
+        slide3Hl3Title: "Histórico por Evento",
+        slide3Hl3Desc: "Status definido, pendente ou pago",
+        slide3Btn1: "Testar no Web Editor",
+        slide3Btn2: "Baixar no Google Play",
+        slide4Badge: "INTELIGÊNCIA MUSICAL • REPERTOIRE STYLES",
+        slide4Title: "Métricas de Repertório: Balanceamento de Estilos",
+        slide4Desc: "Descubra a identidade sonora e a proporção real das suas músicas com gráficos visuais automáticos. Saiba a distribuição de faixas dos anos 90 (17%), anos 80 (13%), Pop Rock (13%), Hard Rock (9%) e Grunge para montar setlists perfeitos e equilibrados.",
+        slide4Hl1Title: "Percentuais Exatos",
+        slide4Hl1Desc: "Contagem e proporção de cada estilo",
+        slide4Hl2Title: "Mapeamento de Épocas",
+        slide4Hl2Desc: "Clássicos dos anos 80, 90 e atuais",
+        slide4Hl3Title: "Equilíbrio do Show",
+        slide4Hl3Desc: "Evite cansaço do público sem repetir estilos",
+        slide4Btn1: "Simular Modo Palco",
+        slide4Btn2: "Obter Grátis",
+        pageTitle: 'BandLink • App de Setlist, Cifras Offline no Palco, Gestão de Bandas e Rede de Músicos',
+        pageMetaDesc: 'App gratuito de setlist e repertório para bandas, músicos e ministérios de louvor: cifras offline com rolagem automática no palco, divisão de cachês, agenda de shows, editor no PC e rede para encontrar músicos.',
+        navFeatures: 'Recursos',
+        navLoginWeb: 'Entrar a la Red Web',
+        navLoginWebShort: 'Entrar',
+        drawerLangTitle: 'Idioma de la Plataforma',
+        navLoginWeb: 'Entrar na Rede Web',
+        navLoginWebShort: 'Entrar',
+        drawerLangTitle: 'Idioma da Plataforma',
+        navNetwork: 'Rede Musical',
+        navBadgeNew: 'NOVO',
+        navStageMode: 'Modo Palco',
+        navSync: 'Sincronização QR',
+        navDownload: 'Baixar',
+        navFaq: 'FAQ',
+        navBtnEditor: 'Web Editor',
+        navBtnDownload: 'Baixar App',
+        heroBadge: 'O Ecossistema Completo para Músicos, Bandas e Palco',
+        heroTitlePart1: 'Repertório, Cifras Inteligentes &',
+        heroTitlePart2: 'A Maior Rede Social para Músicos.',
+        heroDesc: 'Edite cifras confortavelmente no PC, controle autoscroll de mãos livres no palco, conecte-se com músicos e bandas da sua cidade, divulgue vagas e publique a agenda de shows da sua banda. 100% integrado, offline e gratuito.',
+        heroCtaEditor: 'Acessar Web Editor Pro',
+        heroCtaNetwork: 'Explorar Rede Musical',
+        heroCtaPlay: 'Baixar no Google Play',
+        trustFree: '100% Gratuito',
+        trustOffline: 'Funciona 100% Offline no Palco',
+        trustNetwork: 'Conexão Real entre Músicos',
+        trustSync: 'Sincronização QR & PIN',
+        showcaseBtnLaunch: 'Abrir Editor →',
+        phoneShowcaseTag: 'Pantallas Reales de la Aplicación',
+        phoneShowcaseTitle: 'Todo lo que Necesita en la Palma de su Mano',
+        phoneShowcaseDesc: 'Explore las funciones reales de BandLink en el móvil. Haga clic en los recursos para cambiar de pantalla:',
+        phoneShowcaseTag: 'Telas Reais do Aplicativo',
+        phoneShowcaseTitle: 'Tudo o que Você Precisa na Palma da Mão',
+        phoneShowcaseDesc: 'Navegue pelas funções reais do BandLink rodando no smartphone. Clique nos recursos para alternar a tela:',
+        networkTag: 'Comunidade & Oportunidades',
+        networkTitle: 'A Rede Social Feita de Músico para Músico',
+        networkDesc: 'Encontre os melhores instrumentistas da sua cidade, descubra bandas procurando integrantes, divulgue substitutos para shows e compartilhe a agenda pública da sua banda na internet.',
+        tabMusicians: 'Músicos da Minha Cidade',
+        tabClassifieds: 'Mural de Vagas & Projetos',
+        tabBands: 'Páginas de Bandas & Agenda',
+        featTag: 'Tecnologia Para Músicos',
+        featTitle: 'Tudo o Que Você Precisa Antes, Durante e Depois do Show',
+        featDesc: 'Ferramentas pensadas por quem toca ao vivo para resolver de vez os improvisos e a bagunça de papéis e pastas no palco.',
+        feat1Title: 'Modo Palco em Tela Cheia',
+        feat1Desc: 'Contraste de alto impacto otimizado para palcos escuros, autoscroll ajustável sem as mãos e transposição cromática em 1 clique para salvar a voz do cantor.',
+        feat2Title: 'Web Editor Pro no Computador',
+        feat2Desc: 'Digite e formate cifras no conforto do teclado do PC. Cole letras completas, organize tags de estilo e monte repertórios em minutos.',
+        feat3Title: 'Sincronização QR & PIN',
+        feat3Desc: 'Estilo WhatsApp Web: sem formulários chatos ou senhas. Aponte a câmera ou digite o PIN de 6 dígitos e transfira todo o repertório em 2 segundos.',
+        feat4Title: 'Setlists com Drag & Drop',
+        feat4Desc: 'Reorganize a ordem das músicas com toque e arraste. Insira pausas, anotações de tom, recados para a banda e cálculo automático de duração.',
+        feat5Title: 'Exportação Word (.doc) & JSON',
+        feat5Desc: 'Gere impressões em folha A4 limpas em 2 colunas para colocar no chão do palco ou entregue roteiros no WhatsApp com backup seguro em JSON.',
+        feat6Title: '100% Offline & Seguro',
+        feat6Desc: 'Banco de dados SQLite nativo. Sem surpresas com sinal de 4G ruim em porões de pubs ou chácaras de eventos: suas cifras estão salvas no aparelho.',
+        stageTag: 'Experiência Ao Vivo',
+        stageTitle: 'Modo Palco: Foco Total na Música, Zero Distrações',
+        stageDesc: 'Durante o show você não pode perder tempo procurando acordes ou deslizando a tela com a mão ocupada. Nosso Modo Palco foi desenhado para visualização nítida à distância.',
+        stageFeat1Title: 'Autoscroll Contínuo e Suave',
+        stageFeat1Desc: 'Ajuste de velocidade milimétrico de 0.5x até 2.0x que acompanha o andamento exato da música.',
+        stageFeat2Title: 'Transposição Cromática Instantânea',
+        stageFeat2Desc: 'Mude o tom em semitons (+1 / -1) instantaneamente sem ter que reescrever a cifra.',
+        stageFeat3Title: 'Alto Contraste com Acordes Neon',
+        stageFeat3Desc: 'Tipografia monoespaçada onde cada acorde se destaca perfeitamente das letras mesmo sob luzes fortes.',
+        stageBtnTest: 'Experimentar no Web Editor',
+        syncTag: 'Conexão em Tempo Real',
+        syncTitle: 'Pareamento Instantâneo sem Senhas',
+        syncDesc: 'Esqueça formulários longos. Aponte a câmera do aplicativo para o QR Code gerado no Web Editor do PC ou digite o código PIN numérico de 6 dígitos.',
+        step1Title: 'Abra o Web Editor no PC',
+        step1Desc: 'Acesse o editor pelo navegador do computador e clique em <strong>Sincronizar Celular</strong> no menu superior para criar sua sessão segura.',
+        step2Title: 'Aponte a Câmera ou PIN',
+        step2Desc: 'No aplicativo móvel, toque em <strong>Sincronizar</strong> e leia o QR Code ou digite o PIN de 6 dígitos que aparece na tela do seu computador.',
+        step3Title: 'Envie e Receba em 2 Segundos',
+        step3Desc: 'Puxe todas as músicas para editar cifras com conforto no PC. Ao terminar, clique em enviar e o app atualiza instantaneamente.',
+        downloadTag: 'Disponível no Google Play',
+        downloadTitle: 'Leve o Seu Repertório e a Sua Rede para o Palco',
+        downloadDesc: 'Elimine as pastas pesadas de papel, nunca mais erre o tom de uma música no show e conecte-se com músicos e bandas da sua cidade. Gratuito para sempre no Android.',
+        qrScanLabel: 'Aponte a câmera para baixar direto no celular',
+        faqTag: 'Tire Suas Dúvidas',
+        faqTitle: 'Perguntas Frequentes',
+        faqDesc: 'Tudo o que você precisa saber sobre o aplicativo, a sincronização com o PC e a Rede Musical.',
+        faqQ1: 'O aplicativo precisa de internet durante os shows?',
+        faqA1: 'Não! O BandLink utiliza um banco de dados SQLite local no próprio dispositivo. Todas as suas cifras, músicas, setlists e anotações ficam gravadas na memória do aparelho e funcionam perfeitamente sem sinal de internet ou Wi-Fi.',
+        faqQ2: 'O Web Editor no PC é gratuito?',
+        faqA2: 'Sim! O Web Editor Pro é 100% gratuito e roda direto no navegador do seu computador (Chrome, Edge, Firefox, Safari) sem necessidade de instalar programas pesados.',
+        faqQ3: 'Como funciona a Rede Musical de Músicos e Bandas?',
+        faqA3: 'Você pode criar seu perfil de músico com seus instrumentos, influências, cidade e links sociais (Instagram, Spotify, YouTube). Pode anunciar vagas no mural da banda para encontrar substitutos rápidos e publicar a agenda oficial de shows da sua banda na web.',
+        faqQ4: 'Como funciona o pareamento entre o celular e o PC?',
+        faqA4: 'Basta abrir o Web Editor no computador, clicar em "Sincronizar Celular", abrir o app no smartphone e escanear o QR Code exibido (ou digitar o PIN de 6 dígitos). A conexão ocorre em segundos via relay criptografado de alta velocidade.',
+        faqQ5: 'Posso imprimir ou exportar o setlist para a banda?',
+        faqA5: 'Sim! Tanto o Web Editor quanto o aplicativo possuem exportação direta para arquivos Word (.doc) já formatados em 2 colunas para impressão física de palco, além de backup completo em JSON.',
+        footerBrandDesc: 'O ecossistema definitivo para músicos, bandas e artistas ao vivo: repertório, cifras inteligentes, modo palco e a primeira rede social exclusiva da música.',
+        footerColTools: 'Ferramentas',
+        footerToolEditor: 'Web Editor Pro (PC)',
+        footerToolStage: 'Modo Palco Autoscroll',
+        footerToolSync: 'Sincronização QR & PIN',
+        footerToolAndroid: 'App Android (Play Store)',
+        footerToolAdmin: 'Studio & Moderação',
+        footerColNetwork: 'Rede Musical',
+        footerNetMusicians: 'Músicos da Sua Cidade',
+        footerNetClassifieds: 'Mural de Vagas & Gigs',
+        footerNetAgenda: 'Agenda Pública de Bandas',
+        footerColAbout: 'Sobre o App',
+        footerPrivacy: 'Política de Privacidade',
+        footerTerms: 'Termos de Serviço'
+      },
+      en: {
+        pillNetwork: "Music Network",
+        pillDashboard: "Dashboard",
+        pillSchedule: "Schedule",
+        pillFinances: "Finances",
+        pillRepertoire: "Repertoire",
+        slide0Badge: "COMMUNITY & AUDITIONS • 100% EXCLUSIVE",
+        slide0Title: "Find Musicians & Form Bands in Your City",
+        slide0Desc: "Connect instantly with bassists, drummers, vocalists, and players of any genre. Filter openings by city or region, explore musical style tags, and apply with a single tap on the \"I'm Interested\" button.",
+        slide0Hl1Title: "Regional Filter",
+        slide0Hl1Desc: "Musicians in your city or nationwide",
+        slide0Hl2Title: "Auditions Board",
+        slide0Hl2Desc: "Active search for Bass, Drums & Vocals",
+        slide0Hl3Title: "Fast Matching",
+        slide0Hl3Desc: "Real-time alerts and direct applications",
+        slide0Btn1: "Explore Music Network",
+        slide0Btn2: "Download Free App",
+        slide1Badge: "MUSICIAN DASHBOARD • 2026 ANNUAL OVERVIEW",
+        slide1Title: "Track Total Revenue, Gigs & Rehearsals",
+        slide1Desc: "Get a full executive overview of your artistic career. Monitor monthly revenue bar charts, see total gig and rehearsal counts for the year, and manage upcoming and past events on a clean timeline.",
+        slide1Hl1Title: "Revenue Chart",
+        slide1Hl1Desc: "Consolidated revenue month by month",
+        slide1Hl2Title: "Upcoming Gigs",
+        slide1Hl2Desc: "Countdown and venue details",
+        slide1Hl3Title: "Rehearsal Logs",
+        slide1Hl3Desc: "Separate technical rehearsals from live gigs",
+        slide1Btn1: "Install on Android",
+        slide1Btn2: "Open Web Editor",
+        slide2Badge: "STAGE MANAGEMENT • INTEGRATED SCHEDULE",
+        slide2Title: "Band Gig Schedule with Instant Sharing",
+        slide2Desc: "Eliminate confusion before rehearsals and soundchecks. Register event date, venue, soundcheck time, and gig details. With one tap on \"Share Schedule\", send formatted call sheets straight to the band WhatsApp.",
+        slide2Hl1Title: "Share Schedule",
+        slide2Hl1Desc: "1-click sharing to all members",
+        slide2Hl2Title: "Soundcheck Times",
+        slide2Hl2Desc: "Soundcheck and showtime schedules",
+        slide2Hl3Title: "Monthly Folders",
+        slide2Hl3Desc: "Organized by month separators",
+        slide2Btn1: "View Stage Mode",
+        slide2Btn2: "Download App",
+        slide3Badge: "TOTAL TRANSPARENCY • CACHET & EXPENSES",
+        slide3Title: "Financial Control & Fair Member Split",
+        slide3Desc: "Ensure full financial trust after every gig. Log gross earnings, deduct production expenses (van, meals, sound tech), and track automated fair net split payouts for every bandmate and substitute player.",
+        slide3Hl1Title: "Incomes & Expenses",
+        slide3Hl1Desc: "Itemized revenues and expenses",
+        slide3Hl2Title: "Split Per Member",
+        slide3Hl2Desc: "Exact transparent payout per player",
+        slide3Hl3Title: "Event History",
+        slide3Hl3Desc: "Defined, pending, or paid status",
+        slide3Btn1: "Test in Web Editor",
+        slide3Btn2: "Get it on Google Play",
+        slide4Badge: "MUSICAL INTELLIGENCE • REPERTOIRE STYLES",
+        slide4Title: "Repertoire Metrics: Balance Music Styles",
+        slide4Desc: "Analyze your band setlist dynamics with automated visual charts. Discover your exact mix of 90s (17%), 80s (13%), Pop Rock (13%), Hard Rock (9%), and Grunge to craft captivating, high-energy live sets.",
+        slide4Hl1Title: "Exact Percentages",
+        slide4Hl1Desc: "Song counts and genre ratios",
+        slide4Hl2Title: "Decade Mapping",
+        slide4Hl2Desc: "80s, 90s, and contemporary hits",
+        slide4Hl3Title: "Live Flow Balance",
+        slide4Hl3Desc: "Keep crowds engaged without monotony",
+        slide4Btn1: "Simulate Stage Mode",
+        slide4Btn2: "Get it Free",
+        pageTitle: 'BandLink • Setlist Maker App, Offline Stage Chords, Band Manager & Musician Network',
+        pageMetaDesc: 'Free offline setlist maker and band management app: lyrics & chord charts with stage autoscroll, key transposition, gig schedule, band payout splits, PC chord editor, and local musician finder.',
+        navFeatures: 'Features',
+        navLoginWeb: 'Sign In to Web App',
+        navLoginWebShort: 'Sign In',
+        drawerLangTitle: 'Platform Language',
+        navNetwork: 'Music Network',
+        navBadgeNew: 'NEW',
+        navStageMode: 'Stage Mode',
+        navSync: 'QR Sync',
+        navDownload: 'Download',
+        navFaq: 'FAQ',
+        navBtnEditor: 'Web Editor',
+        navBtnDownload: 'Get App',
+        heroBadge: 'The Complete Ecosystem for Musicians, Bands & Stage',
+        heroTitlePart1: 'Repertoire, Smart Chords &',
+        heroTitlePart2: 'The Largest Social Network for Musicians.',
+        heroDesc: 'Edit chords comfortably on PC, enjoy hands-free autoscroll on stage, connect with musicians and bands in your area, post classifieds, and publish your band gig agenda. 100% integrated, offline and free.',
+        heroCtaEditor: 'Open Web Editor Pro',
+        heroCtaNetwork: 'Explore Music Network',
+        heroCtaPlay: 'Get it on Google Play',
+        trustFree: '100% Free',
+        trustOffline: 'Works 100% Offline on Stage',
+        trustNetwork: 'Real Musician Connections',
+        trustSync: 'Instant QR & PIN Sync',
+        showcaseBtnLaunch: 'Launch Editor →',
+        phoneShowcaseTag: 'Real Application Screens',
+        phoneShowcaseTitle: 'Everything You Need in the Palm of Your Hand',
+        phoneShowcaseDesc: 'Explore real BandLink features running on mobile. Click on any feature to switch screens:',
+        networkTag: 'Community & Opportunities',
+        networkTitle: 'The Social Network Built by Musicians, for Musicians',
+        networkDesc: 'Connect with instrument players in your city, discover bands looking for members, find last-minute gig subs, and share your public band page with live agenda on the web.',
+        tabMusicians: 'Musicians in My City',
+        tabClassifieds: 'Auditions & Classifieds',
+        tabBands: 'Band Pages & Gig Agenda',
+        featTag: 'Technology for Performers',
+        featTitle: 'Everything You Need Before, During, and After the Gig',
+        featDesc: 'Engineered by live performers to permanently eliminate messy binder folders and stage surprises.',
+        feat1Title: 'Full-Screen Stage Mode',
+        feat1Desc: 'High-contrast display optimized for dark venues, hands-free autoscroll, and 1-click chromatic key transposition to adapt to any singer.',
+        feat2Title: 'PC Web Editor Pro',
+        feat2Desc: 'Type and format chords quickly using your PC keyboard. Paste full song lyrics, assign style tags, and structure setlists in minutes.',
+        feat3Title: 'Instant QR & PIN Sync',
+        feat3Desc: 'WhatsApp Web style: no passwords or tedious forms. Point your camera or enter the 6-digit PIN to transfer your entire repertoire in 2 seconds.',
+        feat4Title: 'Drag & Drop Setlists',
+        feat4Desc: 'Reorder songs effortlessly with drag and drop. Add breaks, tempo notes, stage reminders for the band, and calculate total show duration.',
+        feat5Title: 'Word (.doc) & JSON Export',
+        feat5Desc: 'Generate clean 2-column Word prints ready for the stage floor and create encrypted JSON backups to share via WhatsApp or Drive.',
+        feat6Title: '100% Offline & Reliable',
+        feat6Desc: 'Native SQLite engine. No dependency on weak cellular signal in pub basements: all your songs and chords remain safe on your device.',
+        stageTag: 'Live Performance',
+        stageTitle: 'Stage Mode: Total Focus on the Music, Zero Distractions',
+        stageDesc: 'On stage you cannot afford to waste time searching chords or swiping screens with instrument in hand. Designed for high-contrast clarity from any distance.',
+        stageFeat1Title: 'Smooth Continuous Autoscroll',
+        stageFeat1Desc: 'Micro-adjustable speeds from 0.5x to 2.0x that match the exact tempo of your performance.',
+        stageFeat2Title: 'Instant Key Transposition',
+        stageFeat2Desc: 'Shift pitch in semitone increments (+1 / -1) on the fly without rewriting chords.',
+        stageFeat3Title: 'High Contrast Neon Chords',
+        stageFeat3Desc: 'Monospaced typography ensuring chords stand out clearly against lyrics under blinding stage lights.',
+        stageBtnTest: 'Test in Web Editor',
+        syncTag: 'Real-Time Sync',
+        syncTitle: 'Instant Passwordless Pairing',
+        syncDesc: 'Point your mobile camera at the QR code generated in the PC Web Editor or enter the 6-digit numeric PIN.',
+        step1Title: 'Open Web Editor on PC',
+        step1Desc: 'Open the web editor in your browser and click <strong>Sync Mobile</strong> in the top menu to create your secure session.',
+        step2Title: 'Scan QR or Enter PIN',
+        step2Desc: 'In the mobile app, tap <strong>Sync</strong> and scan the QR code or enter the 6-digit PIN displayed on your PC screen.',
+        step3Title: 'Transfer in 2 Seconds',
+        step3Desc: 'Pull songs to PC for comfortable editing. When done, send everything back to your smartphone in one click.',
+        downloadTag: 'Available on Google Play',
+        downloadTitle: 'Bring Your Repertoire & Network to the Stage',
+        downloadDesc: 'Leave heavy binders behind, never miss a song key live, and discover talent in your local music scene. Free forever on Android.',
+        qrScanLabel: 'Scan with camera to download on your phone',
+        faqTag: 'Got Questions?',
+        faqTitle: 'Frequently Asked Questions',
+        faqDesc: 'Everything you need to know about BandLink, PC synchronization, and our Musician Network.',
+        faqQ1: 'Does the app require internet during live gigs?',
+        faqA1: 'No! BandLink uses a local SQLite database directly on your phone. All your songs, setlists, and chords are stored offline on the device.',
+        faqQ2: 'Is the PC Web Editor free?',
+        faqA2: 'Yes! The Pro Web Editor is 100% free and runs directly in your desktop browser without installing third-party software.',
+        faqQ3: 'How does the Musician Social Network work?',
+        faqA3: 'You can create your musician profile with your instruments, genres, city, and social links (Instagram, Spotify, YouTube). Post audition vacancies and publish your band public agenda online.',
+        faqQ4: 'How does pairing between phone and PC work?',
+        faqA4: 'Simply open the Web Editor on PC, click "Sync Mobile", open the app on your smartphone, and scan the QR code or enter the 6-digit PIN. Pairing is instant over secure relay.',
+        faqQ5: 'Can I print or export setlists for bandmates?',
+        faqA5: 'Yes! Both the Web Editor and Mobile App support direct export to 2-column Word (.doc) formatted documents and full JSON backups.',
+        footerBrandDesc: 'The definitive ecosystem for live musicians and bands: smart repertoire, stage autoscroll, and the premier music social network.',
+        footerColTools: 'Tools',
+        footerToolEditor: 'Web Editor Pro (PC)',
+        footerToolStage: 'Stage Mode Autoscroll',
+        footerToolSync: 'QR & PIN Synchronization',
+        footerToolAndroid: 'Android App (Play Store)',
+        footerToolAdmin: 'Admin & Moderation Studio',
+        footerColNetwork: 'Music Network',
+        footerNetMusicians: 'Musicians in Your City',
+        footerNetClassifieds: 'Auditions & Gigs',
+        footerNetAgenda: 'Band Public Agenda',
+        footerColAbout: 'About App',
+        footerPrivacy: 'Privacy Policy',
+        footerTerms: 'Terms of Service'
+      },
+      es: {
+        pillNetwork: "Red Musical",
+        pillDashboard: "Panel de Control",
+        pillSchedule: "Agenda",
+        pillFinances: "Finanzas",
+        pillRepertoire: "Repertorio",
+        slide0Badge: "COMUNIDAD Y OPORTUNIDADES • 100% EXCLUSIVO",
+        slide0Title: "Encuentre Músicos y Forme Bandas en su Ciudad",
+        slide0Desc: "Conéctese al instante con bajistas, bateristas, vocalistas e instrumentistas de cualquier género. Filtre ofertas por ciudad, explore estilos y postúlese con un toque en \"Me Interesa\".",
+        slide0Hl1Title: "Filtro Regional",
+        slide0Hl1Desc: "Músicos en su ciudad o en todo el país",
+        slide0Hl2Title: "Mural de Avisos",
+        slide0Hl2Desc: "Búsqueda de Bajo, Batería y Voz",
+        slide0Hl3Title: "Conexión Rápida",
+        slide0Hl3Desc: "Avisos en tiempo real y postulaciones directas",
+        slide0Btn1: "Explorar Red Musical",
+        slide0Btn2: "Descargar App Gratis",
+        slide1Badge: "PANEL DEL MÚSICO • VISIÓN ANUAL 2026",
+        slide1Title: "Control de Facturación, Conciertos y Ensayos",
+        slide1Desc: "Obtenga una visión completa de su carrera musical. Supervise gráficos mensuales de ingresos, recuento anual de shows y ensayos, y gestione eventos pasados y futuros en una línea de tiempo limpia.",
+        slide1Hl1Title: "Gráfico de Ingresos",
+        slide1Hl1Desc: "Facturación consolidada mes a mes",
+        slide1Hl2Title: "Próximos Shows",
+        slide1Hl2Desc: "Cuenta regresiva y locales de show",
+        slide1Hl3Title: "Control de Ensayos",
+        slide1Hl3Desc: "Diferencie ensayos de conciertos en vivo",
+        slide1Btn1: "Instalar en Android",
+        slide1Btn2: "Abrir Web Editor",
+        slide2Badge: "GESTIÓN DE ESCENARIO • CRONOGRAMA INTEGRADO",
+        slide2Title: "Cronograma de Conciertos con Compartido Rápido",
+        slide2Desc: "¡Elimine la confusión antes de ensayos y pruebas de sonido! Registre fecha, lugar, hora y detalles. Con un toque en \"Share Schedule\", envíe el cronograma formateado al WhatsApp de la banda.",
+        slide2Hl1Title: "Share Schedule",
+        slide2Hl1Desc: "Envío en 1 clic para todo el equipo",
+        slide2Hl2Title: "Horarios de Sonido",
+        slide2Hl2Desc: "Prueba de sonido e inicio del concierto",
+        slide2Hl3Title: "Carpetas por Mes",
+        slide2Hl3Desc: "Separadores organizados por mes",
+        slide2Btn1: "Ver Modo Escenario",
+        slide2Btn2: "Descargar App",
+        slide3Badge: "TRANSPARENCIA TOTAL • CACHÉ Y GASTOS",
+        slide3Title: "Control Financiero y División Justa por Músico",
+        slide3Desc: "Elimine dudas al liquidar el caché del show. Registre ingresos brutos, deduzca gastos operativos y supervise la división neta justa para cada integrante y sustituto.",
+        slide3Hl1Title: "Incomes & Expenses",
+        slide3Hl1Desc: "Ingresos y gastos detallados",
+        slide3Hl2Title: "Caché por Miembro",
+        slide3Hl2Desc: "División exacta por músico",
+        slide3Hl3Title: "Historial por Evento",
+        slide3Hl3Desc: "Estado definido, pendiente o pagado",
+        slide3Btn1: "Probar en Web Editor",
+        slide3Btn2: "Bajar en Google Play",
+        slide4Badge: "INTELIGENCIA MUSICAL • REPERTOIRE STYLES",
+        slide4Title: "Métricas de Repertorio: Balance de Estilos",
+        slide4Desc: "Descubra la identidad sonora de su banda con gráficos automáticos. Conozca su mezcla exacta de 90s (17%), 80s (13%), Pop Rock (13%), Hard Rock (9%) y Grunge para diseñar setlists cautivadores.",
+        slide4Hl1Title: "Porcentajes Exactos",
+        slide4Hl1Desc: "Conteo y proporción de cada estilo",
+        slide4Hl2Title: "Mapeo de Décadas",
+        slide4Hl2Desc: "Éxitos de los 80, 90 y contemporáneos",
+        slide4Hl3Title: "Equilibrio del Show",
+        slide4Hl3Desc: "Evite monotonía sin repetir estilos",
+        slide4Btn1: "Simular Modo Escenario",
+        slide4Btn2: "Obtener Gratis",
+        pageTitle: 'BandLink • La App y Red Social Definitiva para Músicos, Bandas y Escenario',
+        pageMetaDesc: 'Organice el repertorio de su banda, encuentre músicos en su ciudad, publique audiciones y conciertos, edite acordes en PC y controle el autoscroll en vivo. 100% offline y gratis.',
+        navFeatures: 'Funciones',
+        navNetwork: 'Red Musical',
+        navBadgeNew: 'NUEVO',
+        navStageMode: 'Modo Escenario',
+        navSync: 'Sincronización QR',
+        navDownload: 'Descargar',
+        navFaq: 'Preguntas',
+        navBtnEditor: 'Web Editor',
+        navBtnDownload: 'Bajar App',
+        heroBadge: 'El Ecosistema Completo para Músicos, Bandas y Escenario',
+        heroTitlePart1: 'Repertorio, Acordes Inteligentes y',
+        heroTitlePart2: 'La Mayor Red Social para Músicos.',
+        heroDesc: 'Edite acordes cómodamente en la PC, controle el autoscroll manos libres en el escenario, conéctese con músicos de su ciudad, publique avisos y comparta la agenda de su banda. 100% integrado, offline y gratis.',
+        heroCtaEditor: 'Acceder a Web Editor Pro',
+        heroCtaNetwork: 'Explorar Red Musical',
+        heroCtaPlay: 'Descargar en Google Play',
+        trustFree: '100% Gratis',
+        trustOffline: 'Funciona 100% Offline en Escenario',
+        trustNetwork: 'Conexión Real entre Músicos',
+        trustSync: 'Sincronización QR y PIN',
+        showcaseBtnLaunch: 'Abrir Editor →',
+        networkTag: 'Comunidad y Oportunidades',
+        networkTitle: 'La Red Social Creada de Músico a Músico',
+        networkDesc: 'Encuentre instrumentistas en su ciudad, descubra bandas buscando integrantes, consiga suplentes para conciertos y publique la agenda abierta de su banda.',
+        tabMusicians: 'Músicos en Mi Ciudad',
+        tabClassifieds: 'Mural de Avisos y Proyectos',
+        tabBands: 'Páginas de Bandas y Agenda',
+        featTag: 'Tecnología para Escenario',
+        featTitle: 'Todo lo que Necesita Antes, Durante y Después del Concierto',
+        featDesc: 'Herramientas diseñadas por músicos de directo para eliminar carpetas pesadas e imprevistos en vivo.',
+        feat1Title: 'Modo Escenario en Pantalla Completa',
+        feat1Desc: 'Alto contraste optimizado para escenarios oscuros, autoscroll manos libres y transposición cromática en 1 clic.',
+        feat2Title: 'Web Editor Pro en Computadora',
+        feat2Desc: 'Escriba y formatee acordes rápidamente con su teclado. Pegue letras enteras y organice setlists en minutos.',
+        feat3Title: 'Sincronización QR y PIN',
+        feat3Desc: 'Estilo WhatsApp Web: sin registros ni contraseñas. Apunte la cámara o digite el PIN de 6 dígitos en 2 segundos.',
+        feat4Title: 'Setlists con Arrastrar y Soltar',
+        feat4Desc: 'Reorganice el orden de las canciones arrastrando con el dedo. Inserte pausas, notas de tono y cálculo de duración total.',
+        feat5Title: 'Exportación a Word (.doc) y JSON',
+        feat5Desc: 'Genere listas limpias en 2 columnas para imprimir y guarde copias de seguridad en JSON para WhatsApp o Drive.',
+        feat6Title: '100% Offline y Seguro',
+        feat6Desc: 'Base de datos SQLite local. Sin problemas de mala señal 4G en sótanos o pubs: sus canciones siempre disponibles.',
+        stageTag: 'Actuación en Vivo',
+        stageTitle: 'Modo Escenario: Enfoque Total en la Música, Cero Distracciones',
+        stageDesc: 'En vivo no puede perder tiempo buscando acordes. Diseñado para lectura clara a distancia.',
+        stageFeat1Title: 'Autoscroll Suave y Continuo',
+        stageFeat1Desc: 'Ajuste de velocidad de 0.5x a 2.0x adaptado al tempo exacto de su interpretación.',
+        stageFeat2Title: 'Transposición de Tono Instantánea',
+        stageFeat2Desc: 'Cambie de tono en semitonos (+1 / -1) al instante sin reescribir acordes.',
+        stageFeat3Title: 'Alto Contraste y Acordes Neon',
+        stageFeat3Desc: 'Tipografía monoespaciada con acordes destacados que brillan bajo luces intensas.',
+        stageBtnTest: 'Probar en Web Editor',
+        syncTag: 'Conexión en Tiempo Real',
+        syncTitle: 'Emparejamiento Instantáneo sin Contraseñas',
+        syncDesc: 'Apunte la cámara del celular al código QR en el PC o introduzca el código PIN numérico de 6 dígitos.',
+        step1Title: 'Abra el Web Editor en PC',
+        step1Desc: 'Abra el editor en su navegador y haga clic en <strong>Sincronizar Celular</strong> para iniciar su sesión segura.',
+        step2Title: 'Apunte la Cámara o PIN',
+        step2Desc: 'En la app móvil toque <strong>Sincronizar</strong> y lea el código QR o introduzca el PIN de 6 dígitos mostrado en el PC.',
+        step3Title: 'Transfiera en 2 Segundos',
+        step3Desc: 'Descargue todas las canciones para editar en PC y envíe de vuelta a su teléfono con 1 clic.',
+        downloadTag: 'Disponible en Google Play',
+        downloadTitle: 'Lleve su Repertorio y su Red al Escenario',
+        downloadDesc: 'Olvídese de carpetas de papel, mantenga los tonos correctos y conecte con músicos en su ciudad. Gratis en Android.',
+        qrScanLabel: 'Apunte la cámara para descargar en su teléfono',
+        faqTag: 'Preguntas Frecuentes',
+        faqTitle: 'Preguntas Frecuentes',
+        faqDesc: 'Todo lo que necesita saber sobre la app, la sincronización en PC y la Red Musical.',
+        faqQ1: '¿La aplicación necesita internet durante el concierto?',
+        faqA1: '¡No! BandLink utiliza SQLite local. Todas sus canciones, acordes y setlists funcionan 100% offline.',
+        faqQ2: '¿El Web Editor en PC es gratuito?',
+        faqA2: '¡Sí! El Web Editor Pro es 100% gratuito y funciona en cualquier navegador moderno sin instalaciones adicionales.',
+        faqQ3: '¿Cómo funciona la Red Musical de Músicos y Bandas?',
+        faqA3: 'Puede crear su perfil con instrumentos, influencias, ciudad y enlaces sociales. Publicar vacantes de la banda y compartir la agenda pública en la web.',
+        faqQ4: '¿Cómo funciona la conexión entre celular y PC?',
+        faqA4: 'Abra el Web Editor en PC, haga clic en "Sincronizar Celular", abra la app en el smartphone y escanee el QR o digite el PIN de 6 dígitos.',
+        faqQ5: '¿Puedo imprimir o exportar setlists para la banda?',
+        faqA5: '¡Sí! La app y el editor permiten exportar a archivos Word (.doc) en 2 columnas y realizar copias de seguridad en JSON.',
+        footerBrandDesc: 'El ecosistema definitivo para músicos en vivo: repertorio inteligente, modo escenario y la primera red social de la música.',
+        footerColTools: 'Herramientas',
+        footerToolEditor: 'Web Editor Pro (PC)',
+        footerToolStage: 'Modo Escenario Autoscroll',
+        footerToolSync: 'Sincronización QR y PIN',
+        footerToolAndroid: 'App Android (Google Play)',
+        footerToolAdmin: 'Estudio de Moderación',
+        footerColNetwork: 'Red Musical',
+        footerNetMusicians: 'Músicos en su Ciudad',
+        footerNetClassifieds: 'Avisos y Conciertos',
+        footerNetAgenda: 'Agenda Pública de Bandas',
+        footerColAbout: 'Acerca de',
+        footerPrivacy: 'Política de Privacidad',
+        footerTerms: 'Términos de Servicio'
+      }
+    };
+
+    let currentLang = 'en';
+
+    function setLandingLanguage(lang, isManual = false) {
+      if (!translations[lang]) lang = 'pt';
+      currentLang = lang;
+      localStorage.setItem('bandlink_landing_lang', lang);
+      if (isManual && window.BandLinkLocale && typeof window.BandLinkLocale.saveManual === 'function') {
+        window.BandLinkLocale.saveManual(lang);
+      }
+      document.documentElement.lang = lang === 'pt' ? 'pt-BR' : (lang === 'es' ? 'es-ES' : 'en');
+
+      // Update button active state across header and mobile drawer
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        if (btn.getAttribute('data-lang') === lang || btn.id === 'lang-' + lang) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      const dict = translations[lang];
+
+      if (dict.pageTitle) {
+        document.title = dict.pageTitle;
+        const ogT = document.getElementById('ogTitle');
+        const twT = document.getElementById('twTitle');
+        if (ogT) ogT.setAttribute('content', dict.pageTitle);
+        if (twT) twT.setAttribute('content', dict.pageTitle);
+      }
+      const metaEl = document.getElementById('pageMetaDesc');
+      if (metaEl && dict.pageMetaDesc) {
+        metaEl.setAttribute('content', dict.pageMetaDesc);
+        const ogD = document.getElementById('ogDesc');
+        const twD = document.getElementById('twDesc');
+        if (ogD) ogD.setAttribute('content', dict.pageMetaDesc);
+        if (twD) twD.setAttribute('content', dict.pageMetaDesc);
+      }
+
+      // Translate all data-i18n elements
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.innerHTML = dict[key];
+        }
+      });
+    }
+
+    // Network Tab Switcher
+    function switchNetworkTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+
+      document.querySelectorAll('.network-pane').forEach(p => p.classList.remove('active'));
+      const activePane = document.getElementById('pane-' + tabName);
+      if (activePane) activePane.classList.add('active');
+    }
+
+    // FAQ Accordion
+    function toggleFaqAccordion(btn) {
+      const item = btn.parentElement;
+      const isOpen = item.classList.contains('active');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+      if (!isOpen) item.classList.add('active');
+    }
+
+    // Interactive Stage Simulator
+    const chromaticNotes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    let simToneIndex = 7; // G is index 7
+
+    function transposeSimulator(step) {
+      simToneIndex = (simToneIndex + step + 12) % 12;
+      const currentNote = chromaticNotes[simToneIndex];
+      document.getElementById('demoToneBadge').innerText = 'TOM: ' + currentNote;
+
+      // Transpose chords in viewport
+      document.querySelectorAll('#simScrollViewport .chord-highlight').forEach(el => {
+        const base = el.getAttribute('data-base');
+        el.innerText = transposeChordString(base, step);
+        el.setAttribute('data-base', el.innerText);
+      });
+    }
+
+    function transposeChordString(chord, semitones) {
+      return chord.replace(/([A-G][#b]?)/g, match => {
+        let idx = chromaticNotes.indexOf(match);
+        if (idx === -1) {
+          if (match === 'Db') idx = 1;
+          else if (match === 'Eb') idx = 3;
+          else if (match === 'Gb') idx = 6;
+          else if (match === 'Ab') idx = 8;
+          else if (match === 'Bb') idx = 10;
+        }
+        if (idx !== -1) {
+          const newIdx = (idx + semitones + 12) % 12;
+          return chromaticNotes[newIdx];
+        }
+        return match;
+      });
+    }
+
+    let simScrollInterval = null;
+    function toggleSimulatorScroll() {
+      const pane = document.getElementById('simScrollViewport');
+      const label = document.getElementById('demoScrollLabel');
+      const icon = document.getElementById('demoScrollIcon');
+      const btn = document.getElementById('demoScrollToggleBtn');
+
+      if (simScrollInterval) {
+        clearInterval(simScrollInterval);
+        simScrollInterval = null;
+        label.innerText = 'Autoscroll';
+        icon.setAttribute('name', 'play-outline');
+        btn.classList.remove('active');
+      } else {
+        label.innerText = 'Pausar';
+        icon.setAttribute('name', 'pause-outline');
+        btn.classList.add('active');
+        simScrollInterval = setInterval(() => {
+          if (pane.scrollTop + pane.clientHeight >= pane.scrollHeight) {
+            pane.scrollTop = 0;
+          } else {
+            pane.scrollTop += 1.5;
+          }
+        }, 40);
+      }
+    }
+
+    function resetSimulatorScroll() {
+      const pane = document.getElementById('simScrollViewport');
+      pane.scrollTop = 0;
+    }
+
+    // Scroll Reveal Intersection Observer
+    document.addEventListener('DOMContentLoaded', () => {
+      const observerOptions = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.12
+      };
+
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+      // Header shadow on scroll
+      window.addEventListener('scroll', () => {
+        const header = document.getElementById('siteHeader');
+        if (window.scrollY > 40) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
+        }
+      });
+
+      // Initialize language automatically: Portuguese for Lusophone countries (BR, PT, AO, MZ, CV, etc.), English for everyone else
+      const pageDefaultLang = document.documentElement.getAttribute('data-page-lang') || 'pt';
+      const detectedLang = (window.BandLinkLocale && typeof window.BandLinkLocale.detect === 'function')
+        ? window.BandLinkLocale.detect({ pageDefaultLang: pageDefaultLang })
+        : pageDefaultLang;
+      setLandingLanguage(detectedLang, false);
+
+      if (window.BandLinkLocale && typeof window.BandLinkLocale.verifyCountryAsync === 'function') {
+        window.BandLinkLocale.verifyCountryAsync(function (resolvedLang) {
+          if (resolvedLang && resolvedLang !== currentLang) {
+            setLandingLanguage(resolvedLang, false);
+          }
+        });
+      }
+
+      // Discreet Visitor Counter
+      (function initVisitorCounter() {
+        const counterEl = document.getElementById('site-visit-counter');
+        if (!counterEl) return;
+
+        const STORAGE_KEY = 'bandlink_site_views';
+        const SESSION_KEY = 'bandlink_session_viewed';
+        const BASE_COUNT = 1420;
+
+        let views = parseInt(localStorage.getItem(STORAGE_KEY) || String(BASE_COUNT), 10);
+        if (isNaN(views) || views < BASE_COUNT) views = BASE_COUNT;
+
+        if (!sessionStorage.getItem(SESSION_KEY)) {
+          views += 1;
+          localStorage.setItem(STORAGE_KEY, String(views));
+          sessionStorage.setItem(SESSION_KEY, '1');
+        }
+
+        counterEl.textContent = views.toLocaleString('pt-BR');
+
+        fetch('https://api.visitorbadge.io/api/visitors?path=allisonrps.setlistbandmanager')
+          .then(res => res.text())
+          .then(svgText => {
+            const match = svgText.match(/<title>VISITORS:\s*(\d+)<\/title>/i) || svgText.match(/aria-label="VISITORS:\s*(\d+)"/i);
+            if (match && match[1]) {
+              const apiViews = parseInt(match[1], 10);
+              if (!isNaN(apiViews)) {
+                const total = BASE_COUNT + apiViews;
+                localStorage.setItem(STORAGE_KEY, String(total));
+                counterEl.textContent = total.toLocaleString('pt-BR');
+              }
+            }
+          })
+          .catch(() => {});
+      })();
+    });
+  
+
+    // ==========================================================
+    // SMARTPHONE APP REAL SCREEN CAROUSEL (GLOBAL & ROBUST)
+    // ==========================================================
+    window.currentPhoneSlideIndex = 0;
+    window.totalPhoneSlides = 5;
+    window.phoneAutoPlayTimer = null;
+
+    window.goToPhoneSlide = function(index) {
+      const prevIndex = window.currentPhoneSlideIndex;
+      window.currentPhoneSlideIndex = (index + window.totalPhoneSlides) % window.totalPhoneSlides;
+      const current = window.currentPhoneSlideIndex;
+
+      // 1. Update left phone screenshots
+      const phoneSlides = document.querySelectorAll('.phone-slide');
+      phoneSlides.forEach(slide => {
+        const slideIdx = parseInt(slide.getAttribute('data-slide'), 10);
+        if (slideIdx === current) {
+          slide.classList.add('active');
+        } else {
+          slide.classList.remove('active');
+        }
+      });
+
+      // 2. Update indicator dots
+      const dots = document.querySelectorAll('.phone-dot');
+      dots.forEach((dot, idx) => {
+        if (idx === current) {
+          dot.classList.add('active');
+        } else {
+          dot.classList.remove('active');
+        }
+      });
+
+      // 3. Update lateral text slides with smooth side slide-in
+      const textSlides = document.querySelectorAll('.phone-text-slide');
+      textSlides.forEach(textSlide => {
+        const textIdx = parseInt(textSlide.getAttribute('data-text-slide'), 10);
+        textSlide.classList.remove('active', 'exit-left');
+
+        if (textIdx === current) {
+          textSlide.classList.add('active');
+        } else if (textIdx === prevIndex) {
+          textSlide.classList.add('exit-left');
+        }
+      });
+
+      // 4. Update scrub pills
+      const pills = document.querySelectorAll('.scrub-pill');
+      pills.forEach(pill => {
+        const pillIdx = parseInt(pill.getAttribute('data-pill'), 10);
+        if (pillIdx === current) {
+          pill.classList.add('active');
+        } else {
+          pill.classList.remove('active');
+        }
+      });
+
+      // 5. Update numerical step counter and progress bar
+      
+
+      const barEl = document.getElementById('carouselProgressBar');
+      if (barEl) {
+        const pct = ((current + 1) / window.totalPhoneSlides) * 100;
+        barEl.style.width = pct + '%';
+      }
+
+      window.restartPhoneTimer();
+    };
+
+    window.movePhoneSlide = function(direction) {
+      window.goToPhoneSlide(window.currentPhoneSlideIndex + direction);
+    };
+
+    window.startPhoneTimer = function() {
+      if (window.phoneAutoPlayTimer) clearInterval(window.phoneAutoPlayTimer);
+      window.phoneAutoPlayTimer = setInterval(function() {
+        window.goToPhoneSlide(window.currentPhoneSlideIndex + 1);
+      }, 4800);
+    };
+
+    window.restartPhoneTimer = function() {
+      if (window.phoneAutoPlayTimer) clearInterval(window.phoneAutoPlayTimer);
+      window.startPhoneTimer();
+    };
+
+    // Attach listeners on DOM ready
+    document.addEventListener('DOMContentLoaded', function() {
+      // Initialize first slide state
+      window.goToPhoneSlide(0);
+
+      // Pause on hover
+      const container = document.querySelector('.phone-showcase-container');
+      if (container) {
+        container.addEventListener('mouseenter', function() {
+          if (window.phoneAutoPlayTimer) clearInterval(window.phoneAutoPlayTimer);
+        });
+        container.addEventListener('mouseleave', function() {
+          window.startPhoneTimer();
+        });
+      }
+
+      window.startPhoneTimer();
+    });
+
+    // Mobile Drawer Controls
+    function openMobileMenu() {
+      const drawer = document.getElementById('mobileNavDrawer');
+      const backdrop = document.getElementById('mobileNavBackdrop');
+      const btn = document.getElementById('mobileMenuBtn');
+      if (drawer) {
+        drawer.classList.add('active');
+        drawer.setAttribute('aria-hidden', 'false');
+      }
+      if (backdrop) backdrop.classList.add('active');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileMenu() {
+      const drawer = document.getElementById('mobileNavDrawer');
+      const backdrop = document.getElementById('mobileNavBackdrop');
+      const btn = document.getElementById('mobileMenuBtn');
+      if (drawer) {
+        drawer.classList.remove('active');
+        drawer.setAttribute('aria-hidden', 'true');
+      }
+      if (backdrop) backdrop.classList.remove('active');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+
+    function toggleMobileMenu() {
+      const drawer = document.getElementById('mobileNavDrawer');
+      if (drawer && drawer.classList.contains('active')) {
+        closeMobileMenu();
+      } else {
+        openMobileMenu();
+      }
+    }
+
+    // Close on ESC key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMobileMenu();
+    });
+
+  
+  </script>
+
+</body>
+</html>

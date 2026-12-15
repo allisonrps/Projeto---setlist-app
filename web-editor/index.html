@@ -1,20 +1,131 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-page-lang="pt">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title id="pageTitle">BandLink • O App e Rede Social Definitiva para Músicos, Bandas e Palco</title>
+  <title id="pageTitle">BandLink • App de Setlist, Cifras Offline no Palco, Gestão de Bandas e Rede de Músicos</title>
   
-  <meta id="pageMetaDesc" name="description" content="Organize o repertório da sua banda, encontre músicos na sua cidade, divulgue vagas e shows, edite cifras no PC e controle o autoscroll no palco. 100% offline e gratuito.">
+  <meta id="pageMetaDesc" name="description" content="App gratuito de setlist e repertório para bandas, músicos e ministérios de louvor: cifras offline com rolagem automática no palco, divisão de cachês, agenda de shows, editor no PC e rede para encontrar músicos.">
+  <meta id="pageMetaKeywords" name="keywords" content="app de setlist, repertório para bandas, cifras offline no palco, rolagem automática de cifras, transpor cifra, gestão de banda, divisão de cachê, agenda de shows para bandas, encontrar músicos, mural de vagas para músicos, app para ministério de louvor, editor de cifras no PC, setlist band manager, bandlink">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="author" content="BandLink">
   <meta name="theme-color" content="#06080d">
-  <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="apple-touch-icon" href="assets/favicon.png">
 
-  <!-- Open Graph / Meta -->
+  <!-- Canonical & International Hreflang SEO -->
+  <link id="canonicalLink" rel="canonical" href="https://www.bandlink.pro/">
+  <link rel="alternate" hreflang="pt" href="https://www.bandlink.pro/">
+  <link rel="alternate" hreflang="pt-BR" href="https://www.bandlink.pro/">
+  <link rel="alternate" hreflang="pt-PT" href="https://www.bandlink.pro/">
+  <link rel="alternate" hreflang="pt-AO" href="https://www.bandlink.pro/">
+  <link rel="alternate" hreflang="pt-MZ" href="https://www.bandlink.pro/">
+  <link rel="alternate" hreflang="en" href="https://www.bandlink.pro/en/">
+  <link rel="alternate" hreflang="x-default" href="https://www.bandlink.pro/en/">
+
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/favicon.png">
+
+  <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="BandLink • O Ecossistema e Rede Social para Músicos e Bandas">
-  <meta property="og:description" content="Repertório, cifras inteligentes, modo palco com autoscroll, editor no PC via QR Code e a nova Rede Social para conectar músicos da sua cidade.">
-  <meta property="og:image" content="assets/bandlink_logo_black_full.jpg">
+  <meta property="og:site_name" content="BandLink">
+  <meta id="ogUrl" property="og:url" content="https://www.bandlink.pro/">
+  <meta id="ogLocale" property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="pt_PT">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta id="ogTitle" property="og:title" content="BandLink • App de Setlist, Cifras no Palco e Rede Social para Músicos e Bandas">
+  <meta id="ogDesc" property="og:description" content="Monte setlists, leia cifras offline com autoscroll no palco, divida cachês, organize a agenda de shows, edite no PC e conecte-se com músicos da sua cidade.">
+  <meta property="og:image" content="https://www.bandlink.pro/assets/bandlink_logo_black_full.jpg">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta id="twTitle" name="twitter:title" content="BandLink • App de Setlist, Cifras Offline no Palco e Rede de Músicos">
+  <meta id="twDesc" name="twitter:description" content="Setlists dinâmicos, cifras offline com rolagem automática, gestão financeira de shows e rede social para músicos e bandas.">
+  <meta name="twitter:image" content="https://www.bandlink.pro/assets/bandlink_logo_black_full.jpg">
+
+  <!-- Structured Data (Schema.org JSON-LD for Google Rich Results) -->
+  <script id="seoJsonLd" type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://www.bandlink.pro/#organization",
+        "name": "BandLink",
+        "url": "https://www.bandlink.pro/",
+        "logo": "https://www.bandlink.pro/assets/favicon.png",
+        "sameAs": [
+          "https://play.google.com/store/apps/details?id=com.allison.setlist"
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://www.bandlink.pro/#mobileapp",
+        "name": "BandLink - Setlists, Cifras e Rede de Músicos",
+        "alternateName": "Setlist Band Manager",
+        "operatingSystem": "Android, Web",
+        "applicationCategory": "MusicApplication",
+        "inLanguage": ["pt-BR", "pt-PT", "en", "es"],
+        "downloadUrl": "https://play.google.com/store/apps/details?id=com.allison.setlist",
+        "installUrl": "https://play.google.com/store/apps/details?id=com.allison.setlist",
+        "url": "https://www.bandlink.pro/",
+        "description": "Aplicativo offline-first de setlists, repertório, cifras com rolagem automática no palco, agenda de shows, divisão de cachês e rede social para músicos, bandas e ministérios de louvor.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "BRL"
+        },
+        "featureList": [
+          "Organização de repertório e cifras offline",
+          "Modo Palco com autoscroll e transposição de tom",
+          "Montagem de setlists com drag-and-drop e exportação Word (.doc)",
+          "Agenda de shows, flyers para redes sociais e divisão de cachê",
+          "Web Editor no PC com sincronização via QR Code e nuvem",
+          "Rede social de músicos, mural de vagas e classificados de equipamentos"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://www.bandlink.pro/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "O aplicativo precisa de internet durante os shows?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Não! O BandLink utiliza banco de dados local no dispositivo. Todas as suas cifras, músicas, setlists e anotações ficam salvas no aparelho e funcionam 100% offline no palco."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "O Web Editor de cifras e setlists no PC é gratuito?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sim! O Web Editor Pro e a plataforma web BandLink são gratuitos e rodam direto no navegador do computador, sem instalar programas."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Como encontrar músicos e divulgar vagas para bandas?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Na Rede BandLink você cria seu perfil de músico com instrumentos e cidade, encontra instrumentistas na sua região, anuncia vagas de banda ou freelas e publica equipamentos nos classificados."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Posso imprimir ou exportar o setlist para o palco?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sim! O aplicativo e o Web Editor exportam roteiros formatados em Word (.doc) para impressão de palco e fazem backup completo em JSON."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Smart Locale & Lusophone Country Auto-Detector -->
+  <script src="/assets/locale-detect.js"></script>
 
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2817,9 +2928,9 @@
       <div class="nav-actions">
         <!-- Language Switcher (Desktop) -->
         <div class="lang-switcher header-lang-switcher">
-          <button type="button" class="lang-btn active" id="lang-pt" data-lang="pt" onclick="setLandingLanguage('pt')">PT</button>
-          <button type="button" class="lang-btn" id="lang-en" data-lang="en" onclick="setLandingLanguage('en')">EN</button>
-          <button type="button" class="lang-btn" id="lang-es" data-lang="es" onclick="setLandingLanguage('es')">ES</button>
+          <button type="button" class="lang-btn active" id="lang-pt" data-lang="pt" onclick="setLandingLanguage('pt', true)">PT</button>
+          <button type="button" class="lang-btn" id="lang-en" data-lang="en" onclick="setLandingLanguage('en', true)">EN</button>
+          <button type="button" class="lang-btn" id="lang-es" data-lang="es" onclick="setLandingLanguage('es', true)">ES</button>
         </div>
 
         <a href="editor.html" class="btn btn-primary btn-sm" style="display: none;" id="navEditorBtn">
@@ -2896,9 +3007,9 @@
         <span data-i18n="drawerLangTitle">Idioma / Language</span>
       </div>
       <div class="mobile-drawer-lang-btns">
-        <button type="button" class="lang-btn" data-lang="pt" onclick="setLandingLanguage('pt')">🇧🇷 PT</button>
-        <button type="button" class="lang-btn" data-lang="en" onclick="setLandingLanguage('en')">🇺🇸 EN</button>
-        <button type="button" class="lang-btn" data-lang="es" onclick="setLandingLanguage('es')">🇪🇸 ES</button>
+        <button type="button" class="lang-btn" data-lang="pt" onclick="setLandingLanguage('pt', true)">🇧🇷 PT</button>
+        <button type="button" class="lang-btn" data-lang="en" onclick="setLandingLanguage('en', true)">🇺🇸 EN</button>
+        <button type="button" class="lang-btn" data-lang="es" onclick="setLandingLanguage('es', true)">🇪🇸 ES</button>
       </div>
     </div>
 
@@ -4147,8 +4258,8 @@ O oposto do que disse antes!
         slide4Hl3Desc: "Evite cansaço do público sem repetir estilos",
         slide4Btn1: "Simular Modo Palco",
         slide4Btn2: "Obter Grátis",
-        pageTitle: 'BandLink • O App e Rede Social Definitiva para Músicos, Bandas e Palco',
-        pageMetaDesc: 'Organize o repertório da sua banda, encontre músicos na sua cidade, divulgue vagas e shows, edite cifras no PC e controle o autoscroll no palco. 100% offline e gratuito.',
+        pageTitle: 'BandLink • App de Setlist, Cifras Offline no Palco, Gestão de Bandas e Rede de Músicos',
+        pageMetaDesc: 'App gratuito de setlist e repertório para bandas, músicos e ministérios de louvor: cifras offline com rolagem automática no palco, divisão de cachês, agenda de shows, editor no PC e rede para encontrar músicos.',
         navFeatures: 'Recursos',
         navLoginWeb: 'Entrar a la Red Web',
         navLoginWebShort: 'Entrar',
@@ -4315,8 +4426,8 @@ O oposto do que disse antes!
         slide4Hl3Desc: "Keep crowds engaged without monotony",
         slide4Btn1: "Simulate Stage Mode",
         slide4Btn2: "Get it Free",
-        pageTitle: 'BandLink • The Ultimate App & Music Social Network for Musicians, Bands & Stage',
-        pageMetaDesc: 'Organize your band repertoire, discover musicians in your city, post auditions and gigs, edit chords on PC, and control stage autoscroll. 100% offline and free.',
+        pageTitle: 'BandLink • Setlist Maker App, Offline Stage Chords, Band Manager & Musician Network',
+        pageMetaDesc: 'Free offline setlist maker and band management app: lyrics & chord charts with stage autoscroll, key transposition, gig schedule, band payout splits, PC chord editor, and local musician finder.',
         navFeatures: 'Features',
         navLoginWeb: 'Sign In to Web App',
         navLoginWebShort: 'Sign In',
@@ -4576,10 +4687,13 @@ O oposto do que disse antes!
 
     let currentLang = 'pt';
 
-    function setLandingLanguage(lang) {
+    function setLandingLanguage(lang, isManual = false) {
       if (!translations[lang]) lang = 'pt';
       currentLang = lang;
       localStorage.setItem('bandlink_landing_lang', lang);
+      if (isManual && window.BandLinkLocale && typeof window.BandLinkLocale.saveManual === 'function') {
+        window.BandLinkLocale.saveManual(lang);
+      }
       document.documentElement.lang = lang === 'pt' ? 'pt-BR' : (lang === 'es' ? 'es-ES' : 'en');
 
       // Update button active state across header and mobile drawer
@@ -4593,9 +4707,21 @@ O oposto do que disse antes!
 
       const dict = translations[lang];
 
-      if (dict.pageTitle) document.title = dict.pageTitle;
+      if (dict.pageTitle) {
+        document.title = dict.pageTitle;
+        const ogT = document.getElementById('ogTitle');
+        const twT = document.getElementById('twTitle');
+        if (ogT) ogT.setAttribute('content', dict.pageTitle);
+        if (twT) twT.setAttribute('content', dict.pageTitle);
+      }
       const metaEl = document.getElementById('pageMetaDesc');
-      if (metaEl && dict.pageMetaDesc) metaEl.setAttribute('content', dict.pageMetaDesc);
+      if (metaEl && dict.pageMetaDesc) {
+        metaEl.setAttribute('content', dict.pageMetaDesc);
+        const ogD = document.getElementById('ogDesc');
+        const twD = document.getElementById('twDesc');
+        if (ogD) ogD.setAttribute('content', dict.pageMetaDesc);
+        if (twD) twD.setAttribute('content', dict.pageMetaDesc);
+      }
 
       // Translate all data-i18n elements
       document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -4720,9 +4846,20 @@ O oposto do que disse antes!
         }
       });
 
-      // Initialize language
-      const savedLang = localStorage.getItem('bandlink_landing_lang') || 'pt';
-      setLandingLanguage(savedLang);
+      // Initialize language automatically: Portuguese for Lusophone countries (BR, PT, AO, MZ, CV, etc.), English for everyone else
+      const pageDefaultLang = document.documentElement.getAttribute('data-page-lang') || 'pt';
+      const detectedLang = (window.BandLinkLocale && typeof window.BandLinkLocale.detect === 'function')
+        ? window.BandLinkLocale.detect({ pageDefaultLang: pageDefaultLang })
+        : pageDefaultLang;
+      setLandingLanguage(detectedLang, false);
+
+      if (window.BandLinkLocale && typeof window.BandLinkLocale.verifyCountryAsync === 'function') {
+        window.BandLinkLocale.verifyCountryAsync(function (resolvedLang) {
+          if (resolvedLang && resolvedLang !== currentLang) {
+            setLandingLanguage(resolvedLang, false);
+          }
+        });
+      }
 
       // Discreet Visitor Counter
       (function initVisitorCounter() {
