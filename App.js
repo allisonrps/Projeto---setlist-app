@@ -34,6 +34,7 @@ import { bandService } from './services/bandService';
 import { songService } from './services/songService';
 import { setlistService } from './services/setlistService';
 import { musiciansService } from './services/musiciansService';
+import { settingsService } from './services/settingsService';
 
 // Componentes
 import SongListItem from './components/SongListItem';
@@ -58,6 +59,8 @@ import SetlistDetailModal from './components/SetlistDetailModal';
 import PerformanceMode from './components/PerformanceMode';
 import ImportModal from './components/ImportModal';
 import FeatureTutorialModal from './components/FeatureTutorialModal';
+import OnboardingGuideOverlay from './components/OnboardingGuideOverlay';
+import ContextualHelpModal, { HelpIconButton, TourSpot } from './components/ContextualHelpModal';
 import SplashScreen from './components/SplashScreen';
 import MusicianProfileModal from './components/MusicianProfileModal';
 import BandProfileModal from './components/BandProfileModal';
@@ -768,7 +771,7 @@ const getFeaturesList = (lang) => {
 
 function MainApp() {
   const { colors, themeMode, primaryColor, secondaryColor, setThemePreferences } = useTheme();
-  const { t, language, setLanguage } = useLanguage();
+  const { t, language, setLanguage, reloadStoredLanguage } = useLanguage();
   const isDark = colors.isDark;
 
   // Estados de navegação e abas
@@ -919,6 +922,9 @@ function MainApp() {
   const [shareOptionsItem, setShareOptionsItem] = useState(null);
   const [shareQrItem, setShareQrItem] = useState(null);
   const [selectedTutorialFeature, setSelectedTutorialFeature] = useState(null);
+  const [showOnboardingGuide, setShowOnboardingGuide] = useState(false);
+  const [onboardingInitialStage, setOnboardingInitialStage] = useState('language');
+  const [helpTopic, setHelpTopic] = useState(null);
   const [hideFinancialValues, setHideFinancialValues] = useState(true);
   const [showHomeFinances, setShowHomeFinances] = useState(false);
   const [selectedMusicianProfile, setSelectedMusicianProfile] = useState(null);
@@ -1001,6 +1007,20 @@ function MainApp() {
       console.log('Inicializando banco de dados...');
       await createTables();
       console.log('Banco de dados inicializado com sucesso.');
+
+      if (typeof reloadStoredLanguage === 'function') {
+        await reloadStoredLanguage();
+      }
+
+      // Verifica se é o primeiro acesso do usuário para abrir a escolha de idioma + tour guiado
+      try {
+        const doneSql = await settingsService.getSetting('onboardingCompletedV1', null);
+        const doneAsync = await AsyncStorage.getItem('bandlink_onboarding_v1');
+        if (doneSql !== 'true' && doneAsync !== 'true') {
+          setOnboardingInitialStage('language');
+          setShowOnboardingGuide(true);
+        }
+      } catch (onbErr) {}
 
       let userIsAuthenticated = false;
       try {
@@ -3988,6 +4008,7 @@ function MainApp() {
         }}>
           <ProfileScreen 
             bands={bands}
+            onOpenHelp={() => setHelpTopic('profile')}
             onLogout={async () => {
               await api.logout();
               try {
@@ -4344,15 +4365,20 @@ function MainApp() {
             {renderOnlineStatusIndicator()}
           </View>
 
-          <Pressable 
-            style={({ pressed }) => [
-              styles.quickAddButton,
-              { backgroundColor: colors.primary, transform: [{ scale: pressed ? 0.95 : 1 }] }
-            ]}
-            onPress={() => { setActiveSetlistDetail({}); }}
-          >
-            <Text style={styles.quickAddText}>{t('createEventBtn')}</Text>
-          </Pressable>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <HelpIconButton onPress={() => setHelpTopic('home')} />
+            <TourSpot id="home_add">
+              <Pressable 
+                style={({ pressed }) => [
+                  styles.quickAddButton,
+                  { backgroundColor: colors.primary, transform: [{ scale: pressed ? 0.95 : 1 }] }
+                ]}
+                onPress={() => { setActiveSetlistDetail({}); }}
+              >
+                <Text style={styles.quickAddText}>{t('createEventBtn')}</Text>
+              </Pressable>
+            </TourSpot>
+          </View>
         </View>
 
         <ScrollView 
@@ -4361,11 +4387,11 @@ function MainApp() {
           showsVerticalScrollIndicator={false}
         >
           {/* CONTADOR TOTAL NO TOPO DA PÁGINA (CIRCULARES IGUAL DA AGENDA DA BANDA) */}
-          <View style={[styles.agendaSummaryCard, { backgroundColor: colors.cardBackground, borderColor: colors.border, marginBottom: 16 }]}>
+          <TourSpot id="home_summary" style={[styles.agendaSummaryCard, { backgroundColor: colors.cardBackground, borderColor: colors.border, marginBottom: 16 }]}>
             <View style={styles.agendaSummaryRow}>
               
               {/* CÍRCULO 1: ANO (CLICÁVEL PARA ESCOLHER ANO) */}
-              <View style={styles.summaryCircleCol}>
+              <TourSpot id="home_year" style={styles.summaryCircleCol}>
                 <Pressable
                   onPress={() => setShowHomeYearPicker(true)}
                   hitSlop={6}
@@ -4386,7 +4412,7 @@ function MainApp() {
                 <Text style={[styles.summaryCircleLabel, { color: colors.textMuted }]}>
                   {t('year') || 'Ano'}
                 </Text>
-              </View>
+              </TourSpot>
 
               {/* CÍRCULO 2: SHOWS (COM ÍCONE EM CÍRCULO MENOR SOBREPONDO) */}
               <View style={styles.summaryCircleCol}>
@@ -4541,10 +4567,10 @@ function MainApp() {
               onSelectYear={(year) => setSelectedHomeEventYear(year)}
               onClose={() => setShowHomeYearPicker(false)}
             />
-          </View>
+          </TourSpot>
           
           {/* LISTA DE EVENTOS PRÓXIMOS COM SEPARADORES POR MÊS */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+          <TourSpot id="home_list" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View style={[styles.headerCountBadge, { backgroundColor: colors.primary + '15', borderColor: colors.primary + '35' }]}>
                 <Text style={[styles.headerCountText, { color: colors.primary }]}>{upcomingSetlists.length}</Text>
@@ -4585,7 +4611,7 @@ function MainApp() {
             >
               <Ionicons name="share-social" size={17} color={colors.primary} />
             </Pressable>
-          </View>
+          </TourSpot>
 
           {upcomingSetlists.length === 0 ? (
             <View style={{ padding: 24, alignItems: 'center', backgroundColor: colors.cardBackground, borderRadius: 16, borderWidth: 1, borderColor: colors.border }}>
@@ -4775,14 +4801,14 @@ function MainApp() {
           {/* SEÇÃO DE EVENTOS ANTERIORES COM SEPARADORES POR MÊS (RECOLHIDOS POR PADRÃO) */}
           {pastSetlists.length > 0 && (
             <View style={{ marginTop: 24 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+              <TourSpot id="home_history" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                 <View style={[styles.headerCountBadge, { backgroundColor: colors.primary + '15', borderColor: colors.primary + '35' }]}>
                   <Text style={[styles.headerCountText, { color: colors.primary }]}>{pastSetlists.length}</Text>
                 </View>
                 <Text style={[styles.sectionTitle, { color: colors.text }]}>
                   {t('pastEvents') || 'Eventos Anteriores'}
                 </Text>
-              </View>
+              </TourSpot>
 
               <View style={{ marginTop: 4 }}>
                 {(() => {
@@ -5038,30 +5064,34 @@ function MainApp() {
     return (
       <View style={{ flex: 1 }}>
         <View style={styles.tabHeaderRow}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <TourSpot id="proj_status" style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={[styles.headerCountBadge, { backgroundColor: colors.primary + '15', borderColor: colors.primary + '35' }]}>
               <Text style={[styles.headerCountText, { color: colors.primary }]}>{bands.length}</Text>
             </View>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('projectsTab') || t('bands') || 'Projetos'}</Text>
             {renderOnlineStatusIndicator()}
-          </View>
+          </TourSpot>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Pressable 
-              style={({ pressed }) => [
-                styles.quickAddButton,
-                { backgroundColor: colors.primary, transform: [{ scale: pressed ? 0.95 : 1 }] }
-              ]}
-              onPress={() => {
-                setEditingBand(null);
-                setShowBandModal(true);
-              }}
-            >
-              <Text style={styles.quickAddText}>{t('createBandBtn')}</Text>
-            </Pressable>
+            <HelpIconButton onPress={() => setHelpTopic('projects')} />
+            <TourSpot id="proj_create">
+              <Pressable 
+                style={({ pressed }) => [
+                  styles.quickAddButton,
+                  { backgroundColor: colors.primary, transform: [{ scale: pressed ? 0.95 : 1 }] }
+                ]}
+                onPress={() => {
+                  setEditingBand(null);
+                  setShowBandModal(true);
+                }}
+              >
+                <Text style={styles.quickAddText}>{t('createBandBtn')}</Text>
+              </Pressable>
+            </TourSpot>
           </View>
         </View>
 
+        <TourSpot id="proj_list" style={{ flex: 1 }}>
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{ paddingTop: 10, paddingBottom: 40 }}
@@ -5690,11 +5720,74 @@ function MainApp() {
         );
       })()}
         </ScrollView>
+        </TourSpot>
       </View>
     );
   };
 
   const renderSongsTab = () => {
+    const favoritesHeaderLabel =
+      language === 'en' ? 'FAVORITES' : 'FAVORITOS';
+
+    // Pure alphabetical ordering for A-Z letter sections (matching Web Songbook)
+    const dir = songSortOrder === 'desc' ? -1 : 1;
+    const alphaSongs = [...songs].sort((a, b) => {
+      const valA = ((songSortBy === 'band' ? (a.originalBand || a.name) : (a.name || a.originalBand)) || '').trim();
+      const valB = ((songSortBy === 'band' ? (b.originalBand || b.name) : (b.name || b.originalBand)) || '').trim();
+      const cmp = valA.localeCompare(valB, undefined, { sensitivity: 'base' });
+      if (cmp !== 0) return cmp * dir;
+      return ((a.name || '').trim()).localeCompare((b.name || '').trim(), undefined, { sensitivity: 'base' });
+    });
+
+    const favSongs = alphaSongs.filter((s) => Boolean(s.isFavorite));
+    const letterGroups = {};
+    const letterOrder = [];
+
+    alphaSongs.forEach((song) => {
+      const raw = ((songSortBy === 'band' ? (song.originalBand || song.name) : (song.name || song.originalBand)) || '').trim();
+      let letter = '#';
+      if (raw) {
+        const firstChar = raw
+          .charAt(0)
+          .toUpperCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+        letter = /[A-Z]/.test(firstChar) ? firstChar : '#';
+      }
+      if (!letterGroups[letter]) {
+        letterGroups[letter] = [];
+        letterOrder.push(letter);
+      }
+      letterGroups[letter].push(song);
+    });
+
+    let firstSongCardSpotTaken = false;
+    const renderSongCardWithSpot = (song, reactKey) => {
+      const card = (
+        <SongListItem
+          key={reactKey}
+          song={song}
+          onSelect={(selectedSong) => setActiveSongDetail(selectedSong)}
+          onToggleFavorite={handleToggleFavoriteSong}
+          sortBy={songSortBy}
+        />
+      );
+      if (!firstSongCardSpotTaken) {
+        firstSongCardSpotTaken = true;
+        return (
+          <TourSpot key={reactKey} id="sb_cards_area">
+            <SongListItem
+              song={song}
+              onSelect={(selectedSong) => setActiveSongDetail(selectedSong)}
+              onToggleFavorite={handleToggleFavoriteSong}
+              sortBy={songSortBy}
+            />
+          </TourSpot>
+        );
+      }
+      return card;
+    };
+
     return (
       <View style={{ flex: 1 }}>
         <View style={styles.tabHeaderRow}>
@@ -5703,71 +5796,50 @@ function MainApp() {
               <Text style={[styles.headerCountText, { color: colors.primary }]}>{songs.length}</Text>
             </View>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('songbookTab') || t('songs') || 'Songbook'}</Text>
-            {renderOnlineStatusIndicator()}
+            <TourSpot id="sb_cloud">
+              {renderOnlineStatusIndicator()}
+            </TourSpot>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Pressable 
-              style={({ pressed }) => [
-                styles.quickAddButton,
-                { backgroundColor: colors.secondary + '20', borderColor: colors.secondary + '60', borderWidth: 1, transform: [{ scale: pressed ? 0.95 : 1 }] }
-              ]}
-              onPress={() => handleOpenImportOptions('song')}
-            >
-              <Text style={[styles.quickAddText, { color: colors.secondary }]}>{t('importBtnText')}</Text>
-            </Pressable>
-            <Pressable 
-              style={({ pressed }) => [
-                styles.circleAddButton,
-                { backgroundColor: colors.primary, transform: [{ scale: pressed ? 0.92 : 1 }] }
-              ]}
-              onPress={() => setActiveSongDetail({})}
-              accessibilityLabel={t('addSong') || "Adicionar Música"}
-            >
-              <Ionicons name="add" size={24} color="#ffffff" />
-            </Pressable>
+            <HelpIconButton
+              onPress={() => setHelpTopic('songbook')}
+              style={{ width: 36, height: 36, borderRadius: 18 }}
+            />
+            <TourSpot id="sb_import">
+              <Pressable
+                style={({ pressed }) => [
+                  styles.circleAddButton,
+                  {
+                    backgroundColor: colors.secondary + '1A',
+                    borderColor: colors.secondary + '65',
+                    borderWidth: 1.3,
+                    shadowOpacity: 0,
+                    elevation: 0,
+                    transform: [{ scale: pressed ? 0.92 : 1 }],
+                  },
+                ]}
+                onPress={() => handleOpenImportOptions('song')}
+                accessibilityLabel={t('importBtnText') || 'Importar Música'}
+              >
+                <Ionicons name="download-outline" size={19} color={colors.secondary} />
+              </Pressable>
+            </TourSpot>
+            <TourSpot id="sb_add">
+              <Pressable 
+                style={({ pressed }) => [
+                  styles.circleAddButton,
+                  { backgroundColor: colors.primary, transform: [{ scale: pressed ? 0.92 : 1 }] }
+                ]}
+                onPress={() => setActiveSongDetail({})}
+                accessibilityLabel={t('addSong') || "Adicionar Música"}
+              >
+                <Ionicons name="add" size={24} color="#ffffff" />
+              </Pressable>
+            </TourSpot>
           </View>
         </View>
 
-        {!isLoggedIn && songs.length > 0 && (
-          <Pressable
-            onPress={handleOpenMigrationPrompt}
-            style={({ pressed }) => [{
-              flexDirection: 'row',
-              alignItems: 'center',
-              backgroundColor: colors.primary + '18',
-              borderColor: colors.primary + '55',
-              borderWidth: 1,
-              borderRadius: 12,
-              paddingVertical: 10,
-              paddingHorizontal: 14,
-              marginBottom: 14,
-              gap: 12,
-              opacity: pressed ? 0.85 : 1
-            }]}
-          >
-            <View style={{
-              width: 36,
-              height: 36,
-              borderRadius: 18,
-              backgroundColor: colors.primary,
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <Ionicons name="cloud-upload" size={20} color="#fff" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 13, fontWeight: '700', color: colors.text }}>
-                {t('offlineSongbookTitle') || 'Levar Songbook para a Nuvem'}
-              </Text>
-              <Text style={{ fontSize: 11, color: colors.textSecondary }} numberOfLines={1}>
-                {t('connectAndSync') || 'Entrar e sincronizar suas músicas na sua conta'}
-              </Text>
-            </View>
-            <Ionicons name="arrow-forward-circle" size={20} color={colors.primary} />
-          </Pressable>
-        )}
-
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16, gap: 8 }}>
+        <TourSpot id="sb_search" style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16, gap: 8 }}>
           <TextInput
             style={[styles.searchInput, { 
               flex: 1,
@@ -5800,7 +5872,7 @@ function MainApp() {
               color={showStyleFilters ? colors.primary : colors.textMuted} 
             />
           </Pressable>
-        </View>
+        </TourSpot>
 
         {showStyleFilters && songStyles.length > 0 && (
           <View style={styles.tagFilterContainer}>
@@ -5865,7 +5937,7 @@ function MainApp() {
         )}
 
         {/* Linha de Ordenação */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, marginTop: 4, paddingHorizontal: 2 }}>
+        <TourSpot id="sb_sort" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, marginTop: 2, paddingHorizontal: 2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Ionicons name="funnel-outline" size={14} color={colors.textMuted} />
             <Text style={{ fontSize: 11, fontWeight: '800', color: colors.textMuted, letterSpacing: 0.5 }}>
@@ -5929,11 +6001,11 @@ function MainApp() {
               </Text>
             </Pressable>
           </View>
-        </View>
+        </TourSpot>
 
         <ScrollView 
           style={{ flex: 1, marginTop: 0 }} 
-          contentContainerStyle={{ paddingBottom: 20 }}
+          contentContainerStyle={{ paddingBottom: 24 }}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
@@ -5945,19 +6017,141 @@ function MainApp() {
           }
         >
           {songs.length === 0 ? (
-            <Text style={[styles.emptyText, { color: colors.textMuted }]}>
-              {t('noSongs')}
-            </Text>
+            <TourSpot id="sb_cards_area">
+              <Text style={[styles.emptyText, { color: colors.textMuted }]}>
+                {t('noSongs')}
+              </Text>
+            </TourSpot>
           ) : (
-            songs.map((song) => (
-              <SongListItem
-                key={song.id}
-                song={song}
-                onSelect={(selectedSong) => setActiveSongDetail(selectedSong)}
-                onToggleFavorite={handleToggleFavoriteSong}
-                sortBy={songSortBy}
-              />
-            ))
+            <>
+              {/* CATEGORIA FAVORITOS FIXADA NO TOPO (IGUAL AO WEB) */}
+              {favSongs.length > 0 && (
+                <View style={{ marginBottom: 4 }}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 10,
+                      paddingTop: 8,
+                      paddingBottom: 8,
+                      paddingHorizontal: 2,
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 16,
+                        backgroundColor: 'rgba(251, 191, 36, 0.2)',
+                        borderColor: 'rgba(251, 191, 36, 0.48)',
+                        borderWidth: 1.6,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Ionicons name="star" size={15} color="#fbbf24" />
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 11,
+                        fontWeight: '900',
+                        color: '#fbbf24',
+                        letterSpacing: 0.7,
+                      }}
+                    >
+                      {favoritesHeaderLabel}
+                    </Text>
+                    <View
+                      style={{
+                        flex: 1,
+                        height: 1,
+                        backgroundColor: 'rgba(251, 191, 36, 0.32)',
+                      }}
+                    />
+                    <View
+                      style={{
+                        paddingHorizontal: 8,
+                        paddingVertical: 2,
+                        borderRadius: 10,
+                        backgroundColor: 'rgba(251, 191, 36, 0.14)',
+                        borderWidth: 1,
+                        borderColor: 'rgba(251, 191, 36, 0.3)',
+                      }}
+                    >
+                      <Text style={{ fontSize: 11, fontWeight: '800', color: '#fbbf24' }}>
+                        {favSongs.length}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {favSongs.map((song) => renderSongCardWithSpot(song, `fav_${song.id}`))}
+                </View>
+              )}
+
+              {/* SEPARADORES POR LETRA (A, B, C... #) IGUAL AO WEB */}
+              {letterOrder.map((letter) => (
+                <View key={`letter_group_${letter}`} style={{ marginBottom: 4 }}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 10,
+                      paddingTop: 10,
+                      paddingBottom: 8,
+                      paddingHorizontal: 2,
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 16,
+                        backgroundColor: colors.primary + '22',
+                        borderColor: colors.primary,
+                        borderWidth: 1.8,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 14,
+                          fontWeight: '900',
+                          color: isDark ? '#ffffff' : colors.primary,
+                        }}
+                      >
+                        {letter}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flex: 1,
+                        height: 1,
+                        backgroundColor: colors.primary + '38',
+                      }}
+                    />
+                    <View
+                      style={{
+                        paddingHorizontal: 8,
+                        paddingVertical: 2,
+                        borderRadius: 10,
+                        backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
+                        borderWidth: 1,
+                        borderColor: isDark ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.08)',
+                      }}
+                    >
+                      <Text style={{ fontSize: 11, fontWeight: '800', color: colors.textMuted }}>
+                        {letterGroups[letter].length}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {letterGroups[letter].map((song) =>
+                    renderSongCardWithSpot(song, `alpha_${letter}_${song.id}`)
+                  )}
+                </View>
+              ))}
+            </>
           )}
         </ScrollView>
       </View>
@@ -6382,6 +6576,7 @@ function MainApp() {
               {t('options') || 'Opções'}
             </Text>
           </View>
+          <HelpIconButton onPress={() => setHelpTopic('options')} />
         </View>
 
         <ScrollView 
@@ -6390,7 +6585,7 @@ function MainApp() {
           showsVerticalScrollIndicator={false}
         >
           {/* CARD 1: TEMA E APARÊNCIA */}
-          <View style={[styles.aboutCard, { backgroundColor: isDark ? 'rgba(23, 30, 46, 0.75)' : 'rgba(255, 255, 255, 0.9)' }]}>
+          <TourSpot id="opt_theme" style={[styles.aboutCard, { backgroundColor: isDark ? 'rgba(23, 30, 46, 0.75)' : 'rgba(255, 255, 255, 0.9)' }]}>
             <Pressable
               style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
               onPress={() => {
@@ -6553,10 +6748,10 @@ function MainApp() {
                 </Pressable>
               </View>
             )}
-          </View>
+          </TourSpot>
 
           {/* CARD 2: IDIOMA DO APLICATIVO */}
-          <View style={[styles.aboutCard, { backgroundColor: isDark ? 'rgba(23, 30, 46, 0.75)' : 'rgba(255, 255, 255, 0.9)' }]}>
+          <TourSpot id="opt_lang" style={[styles.aboutCard, { backgroundColor: isDark ? 'rgba(23, 30, 46, 0.75)' : 'rgba(255, 255, 255, 0.9)' }]}>
             <Pressable
               style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
               onPress={() => {
@@ -6643,10 +6838,10 @@ function MainApp() {
                 </View>
               </View>
             )}
-          </View>
+          </TourSpot>
 
           {/* CARD 3: QR-PIN SHARE */}
-          <View style={[styles.aboutCard, { backgroundColor: isDark ? 'rgba(23, 30, 46, 0.75)' : 'rgba(255, 255, 255, 0.9)' }]}>
+          <TourSpot id="opt_pc_backup" style={[styles.aboutCard, { backgroundColor: isDark ? 'rgba(23, 30, 46, 0.75)' : 'rgba(255, 255, 255, 0.9)' }]}>
             <Pressable
               style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
               onPress={() => {
@@ -6659,7 +6854,7 @@ function MainApp() {
                   <Ionicons name="qr-code-outline" size={18} color={colors.primary} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 14, fontWeight: '900', color: colors.text, letterSpacing: 0.3 }}>
+                  <Text style={{ fontSize: 14, fontWeight: '900', color: colors.text, letterSpacing: 0.3, textTransform: 'uppercase' }}>
                     {t('webEditorTitle')}
                   </Text>
                   <Text style={{ fontSize: 11, color: colors.textMuted, marginTop: 1 }} numberOfLines={1}>
@@ -6702,7 +6897,7 @@ function MainApp() {
                 </Pressable>
               </View>
             )}
-          </View>
+          </TourSpot>
 
           {/* CARD 4: BACKUP E RESTAURAÇÃO DE DADOS */}
           <View style={[styles.aboutCard, { backgroundColor: isDark ? 'rgba(23, 30, 46, 0.75)' : 'rgba(255, 255, 255, 0.9)' }]}>
@@ -6718,7 +6913,7 @@ function MainApp() {
                   <Ionicons name="shield-checkmark-outline" size={18} color={colors.secondary} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 14, fontWeight: '900', color: colors.text, letterSpacing: 0.3 }}>
+                  <Text style={{ fontSize: 14, fontWeight: '900', color: colors.text, letterSpacing: 0.3, textTransform: 'uppercase' }}>
                     {t('backupTipsTitle')}
                   </Text>
                   <Text style={{ fontSize: 11, color: colors.textMuted, marginTop: 1 }} numberOfLines={1}>
@@ -6795,7 +6990,45 @@ function MainApp() {
             )}
           </View>
 
-          {/* CARD 5: SOBRE O APLICATIVO */}
+          {/* CARD 5: GUIA INTERATIVO (CAIXA ALTA & INTERCALANDO COR PRIMÁRIA) */}
+          <View style={[styles.aboutCard, { backgroundColor: isDark ? 'rgba(23, 30, 46, 0.75)' : 'rgba(255, 255, 255, 0.9)' }]}>
+            <Pressable
+              style={({ pressed }) => [
+                {
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  opacity: pressed ? 0.8 : 1,
+                }
+              ]}
+              onPress={() => {
+                setOnboardingInitialStage('tour');
+                setShowOnboardingGuide(true);
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: colors.primary + '18', justifyContent: 'center', alignItems: 'center' }}>
+                  <Ionicons name="school-outline" size={18} color={colors.primary} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 14, fontWeight: '900', color: colors.text, letterSpacing: 0.3, textTransform: 'uppercase' }}>
+                    {language === 'en' ? 'INTERACTIVE GUIDE' : language === 'es' ? 'GUÍA INTERACTIVA' : 'GUIA INTERATIVO'}
+                  </Text>
+                  <Text style={{ fontSize: 11, color: colors.textMuted, marginTop: 1 }} numberOfLines={1}>
+                    {language === 'en' ? 'Step-by-step tour pointing to every screen & icon' : language === 'es' ? 'Tour paso a paso señalando cada pantalla e ícono' : 'Tour passo a passo apontando cada tela e ícone'}
+                  </Text>
+                </View>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary + '18', paddingHorizontal: 9, paddingVertical: 5, borderRadius: 8 }}>
+                <Ionicons name="play" size={11} color={colors.primary} />
+                <Text style={{ fontSize: 10.5, fontWeight: '900', color: colors.primary }}>
+                  {language === 'en' ? 'START' : language === 'es' ? 'VER' : 'INICIAR'}
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+
+          {/* CARD 6: SOBRE O APLICATIVO (INTERCALANDO COR SECUNDÁRIA) */}
           <View style={[styles.aboutCard, { backgroundColor: isDark ? 'rgba(23, 30, 46, 0.75)' : 'rgba(255, 255, 255, 0.9)' }]}>
             <Pressable
               style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
@@ -6805,22 +7038,22 @@ function MainApp() {
               }}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: colors.primary + '18', justifyContent: 'center', alignItems: 'center' }}>
-                  <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
+                <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: colors.secondary + '18', justifyContent: 'center', alignItems: 'center' }}>
+                  <Ionicons name="information-circle-outline" size={18} color={colors.secondary} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 14, fontWeight: '900', color: colors.text, letterSpacing: 0.3 }}>
+                  <Text style={{ fontSize: 14, fontWeight: '900', color: colors.text, letterSpacing: 0.3, textTransform: 'uppercase' }}>
                     {t('aboutHeader')}
                   </Text>
                   <Text style={{ fontSize: 11, color: colors.textMuted, marginTop: 1 }}>
-                    BandLink • v1.4.3
+                    BandLink • v1.4.5
                   </Text>
                 </View>
               </View>
               <Ionicons
                 name={showAboutCard ? "chevron-up" : "chevron-down"}
                 size={18}
-                color={colors.primary}
+                color={colors.secondary}
               />
             </Pressable>
 
@@ -6833,7 +7066,7 @@ function MainApp() {
                   </Pressable>
                   <Text style={[styles.aboutAppTitle, { color: colors.primary, marginTop: 8 }]}>BANDLINK</Text>
                   <View style={{ backgroundColor: colors.primary + '18', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 8, marginTop: 4, marginBottom: 8 }}>
-                    <Text style={{ fontSize: 11, fontWeight: '800', color: colors.primary }}>{t('versionText')} 1.4.3 (Build 22)</Text>
+                    <Text style={{ fontSize: 11, fontWeight: '800', color: colors.primary }}>{t('versionText')} 1.4.5 (Build 24)</Text>
                   </View>
                   
                   <Pressable 
@@ -6956,6 +7189,7 @@ function MainApp() {
           }}>
             <NetworkScreen 
               isLoggedIn={isLoggedIn}
+              onOpenHelp={() => setHelpTopic('network')}
               onNavigateToProfile={() => setCurrentTab('home')}
               onLogout={async () => {
                 await api.logout();
@@ -7080,6 +7314,26 @@ function MainApp() {
               <Text style={[styles.tabText, { color: currentTab === 'options' ? colors.primary : colors.textMuted }]}>{t('options') || 'Opções'}</Text>
             </Pressable>
           </View>
+
+          {/* Guia de Primeiro Acesso (Escolha de Idioma + Tour Interativo Página por Página) */}
+          {splashFinished && showOnboardingGuide && (
+            <OnboardingGuideOverlay
+              visible={showOnboardingGuide}
+              initialStage={onboardingInitialStage}
+              onNavigateTab={(tabName) => {
+                if (tabName) setCurrentTab(tabName);
+              }}
+              onComplete={async () => {
+                setShowOnboardingGuide(false);
+                try {
+                  await settingsService.setSetting('onboardingCompletedV1', 'true');
+                } catch (e) {}
+                try {
+                  await AsyncStorage.setItem('bandlink_onboarding_v1', 'true');
+                } catch (e) {}
+              }}
+            />
+          )}
         </View>
       )}
 
@@ -7629,13 +7883,37 @@ function MainApp() {
         setlist={(() => {
           if (!activeSetlist) return null;
           const localMatch = setlists.find(s => String(s.id) === String(activeSetlist.id));
-          if (!localMatch) return activeSetlist;
           const activeHasSongs = Array.isArray(activeSetlist.songs) && activeSetlist.songs.length > 0;
-          const localHasSongs = Array.isArray(localMatch.songs) && localMatch.songs.length > 0;
+          const localHasSongs = localMatch && Array.isArray(localMatch.songs) && localMatch.songs.length > 0;
+          const rawSongs = activeHasSongs
+            ? activeSetlist.songs
+            : localHasSongs
+            ? localMatch.songs
+            : [];
+
+          // Enriquecer cada música com dados completos do catálogo local (letra, cifra, tablatura) caso o item salvo no setlist esteja parcial
+          const hydratedSongs = rawSongs.map((item) => {
+            if (!item || item.id === -1 || item.id === -2) return item;
+            const catalogMatch = (allSongsUnfiltered || []).find(
+              (cs) =>
+                (item.id != null && String(cs.id) === String(item.id)) ||
+                (item.cloudSongId != null && cs.cloudSongId != null && String(cs.cloudSongId) === String(item.cloudSongId))
+            );
+            if (!catalogMatch) return item;
+            return {
+              ...catalogMatch,
+              ...item,
+              lyrics: item.lyrics && item.lyrics.trim() ? item.lyrics : (catalogMatch.lyrics || ''),
+              chords: item.chords && item.chords.trim() ? item.chords : (catalogMatch.chords || ''),
+              tabs: item.tabs && item.tabs.trim() ? item.tabs : (catalogMatch.tabs || ''),
+              links: Array.isArray(item.links) && item.links.length > 0 ? item.links : (catalogMatch.links || []),
+            };
+          });
+
           return {
-            ...localMatch,
+            ...(localMatch || {}),
             ...activeSetlist,
-            songs: activeHasSongs ? activeSetlist.songs : (localHasSongs ? localMatch.songs : [])
+            songs: hydratedSongs,
           };
         })()}
         onEditSong={(song) => {
@@ -7839,6 +8117,12 @@ function MainApp() {
           setShareQrItem(null);
         }}
         item={shareQrItem}
+      />
+
+      <ContextualHelpModal
+        visible={!!helpTopic}
+        topic={helpTopic}
+        onClose={() => setHelpTopic(null)}
       />
     </KeyboardAvoidingView>
   );

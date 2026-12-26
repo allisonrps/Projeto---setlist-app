@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   StyleSheet,
   Text,
@@ -10,22 +10,20 @@ import {
   Keyboard,
   Platform,
   Alert,
-  LayoutAnimation,
-  UIManager,
-  Linking,
   Modal,
   StatusBar,
   Animated,
   ActivityIndicator,
+  PanResponder,
+  Dimensions,
 } from 'react-native';
 import { useTheme } from '../hooks/useTheme';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../hooks/useLanguage';
 import PulsingStageButton from './PulsingStageButton';
+import ContextualHelpModal, { HelpIconButton, TourSpot } from './ContextualHelpModal';
 
-if (Platform.OS === 'android' && !global.nativeFabricUIManager && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-}
+const SONG_MAIN_TABS = ['details', 'editor'];
 
 export default function SongDetailScreen({
   visible = true,
@@ -40,6 +38,7 @@ export default function SongDetailScreen({
   const { colors } = useTheme();
   const { t, language } = useLanguage();
   const isDark = colors.isDark;
+  const [showSongHelp, setShowSongHelp] = useState(false);
 
   // Form states
   const [name, setName] = useState('');
@@ -57,9 +56,182 @@ export default function SongDetailScreen({
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [links, setLinks] = useState([]);
-  const [showLinksSection, setShowLinksSection] = useState(false);
-  const [showDetailsLayer, setShowDetailsLayer] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
+
+  // 2-Tab Navigation: 'details' (Detalhes da Música) | 'editor' (Editor de Cifra/Letra/Tab)
+  const [activeMainTab, setActiveMainTab] = useState(() => (song && song.id ? 'editor' : 'details'));
+  const activeMainTabRef = useRef(activeMainTab);
+  useEffect(() => {
+    activeMainTabRef.current = activeMainTab;
+  }, [activeMainTab]);
+
+  const tabTranslateX = useRef(new Animated.Value(0)).current;
+  const tabOpacity = useRef(new Animated.Value(1)).current;
+  const isTouchingSpeedScrollRef = useRef(false);
+  const screenWidth = Dimensions.get('window').width || 360;
+
+  const handleMainTabChange = useCallback((nextTabId) => {
+    if (nextTabId === activeMainTabRef.current) return;
+    Keyboard.dismiss();
+    const oldIdx = SONG_MAIN_TABS.indexOf(activeMainTabRef.current);
+    const newIdx = SONG_MAIN_TABS.indexOf(nextTabId);
+    const direction = newIdx > oldIdx ? -1 : 1;
+
+    Animated.parallel([
+      Animated.timing(tabTranslateX, {
+        toValue: direction * 32,
+        duration: 85,
+        useNativeDriver: true,
+      }),
+      Animated.timing(tabOpacity, {
+        toValue: 0.18,
+        duration: 85,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      setActiveMainTab(nextTabId);
+      tabTranslateX.setValue(-direction * 32);
+      Animated.parallel([
+        Animated.spring(tabTranslateX, {
+          toValue: 0,
+          tension: 80,
+          friction: 11,
+          useNativeDriver: true,
+        }),
+        Animated.timing(tabOpacity, {
+          toValue: 1,
+          duration: 140,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    });
+  }, [tabTranslateX, tabOpacity]);
+
+  const tabSwipePanResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gestureState) => {
+        if (isTouchingSpeedScrollRef.current) return false;
+        return Math.abs(gestureState.dx) > 16 && Math.abs(gestureState.dx) > Math.abs(gestureState.dy) * 1.35;
+      },
+      onMoveShouldSetPanResponderCapture: (_, gestureState) => {
+        if (isTouchingSpeedScrollRef.current) return false;
+        return Math.abs(gestureState.dx) > 20 && Math.abs(gestureState.dx) > Math.abs(gestureState.dy) * 1.4;
+      },
+      onPanResponderTerminationRequest: () => false,
+      onShouldBlockNativeResponder: () => true,
+      onPanResponderGrant: () => {
+        tabTranslateX.stopAnimation();
+        tabOpacity.stopAnimation();
+      },
+      onPanResponderMove: (_, gestureState) => {
+        const curIdx = SONG_MAIN_TABS.indexOf(activeMainTabRef.current);
+        const isFirst = curIdx === 0 && gestureState.dx > 0;
+        const isLast = curIdx === SONG_MAIN_TABS.length - 1 && gestureState.dx < 0;
+        const damped = isFirst || isLast ? gestureState.dx * 0.22 : gestureState.dx;
+        tabTranslateX.setValue(damped);
+        const dragProgress = Math.min(1, Math.abs(damped) / (screenWidth * 0.45));
+        tabOpacity.setValue(Math.max(0.25, 1 - dragProgress * 0.75));
+      },
+      onPanResponderRelease: (_, gestureState) => {
+        const curIdx = SONG_MAIN_TABS.indexOf(activeMainTabRef.current);
+        const swipeThreshold = 32;
+        const speedThreshold = 0.22;
+
+        if ((gestureState.dx < -swipeThreshold || gestureState.vx < -speedThreshold) && curIdx < SONG_MAIN_TABS.length - 1) {
+          const nextTab = SONG_MAIN_TABS[curIdx + 1];
+          Keyboard.dismiss();
+          Animated.parallel([
+            Animated.timing(tabTranslateX, {
+              toValue: -screenWidth * 0.32,
+              duration: 85,
+              useNativeDriver: true,
+            }),
+            Animated.timing(tabOpacity, {
+              toValue: 0.12,
+              duration: 85,
+              useNativeDriver: true,
+            }),
+          ]).start(() => {
+            setActiveMainTab(nextTab);
+            tabTranslateX.setValue(screenWidth * 0.28);
+            Animated.parallel([
+              Animated.spring(tabTranslateX, {
+                toValue: 0,
+                tension: 80,
+                friction: 11,
+                useNativeDriver: true,
+              }),
+              Animated.timing(tabOpacity, {
+                toValue: 1,
+                duration: 140,
+                useNativeDriver: true,
+              }),
+            ]).start();
+          });
+        } else if ((gestureState.dx > swipeThreshold || gestureState.vx > speedThreshold) && curIdx > 0) {
+          const prevTab = SONG_MAIN_TABS[curIdx - 1];
+          Keyboard.dismiss();
+          Animated.parallel([
+            Animated.timing(tabTranslateX, {
+              toValue: screenWidth * 0.32,
+              duration: 85,
+              useNativeDriver: true,
+            }),
+            Animated.timing(tabOpacity, {
+              toValue: 0.12,
+              duration: 85,
+              useNativeDriver: true,
+            }),
+          ]).start(() => {
+            setActiveMainTab(prevTab);
+            tabTranslateX.setValue(-screenWidth * 0.28);
+            Animated.parallel([
+              Animated.spring(tabTranslateX, {
+                toValue: 0,
+                tension: 80,
+                friction: 11,
+                useNativeDriver: true,
+              }),
+              Animated.timing(tabOpacity, {
+                toValue: 1,
+                duration: 140,
+                useNativeDriver: true,
+              }),
+            ]).start();
+          });
+        } else {
+          Animated.parallel([
+            Animated.spring(tabTranslateX, {
+              toValue: 0,
+              tension: 90,
+              friction: 11,
+              useNativeDriver: true,
+            }),
+            Animated.timing(tabOpacity, {
+              toValue: 1,
+              duration: 120,
+              useNativeDriver: true,
+            }),
+          ]).start();
+        }
+      },
+      onPanResponderTerminate: () => {
+        Animated.parallel([
+          Animated.spring(tabTranslateX, {
+            toValue: 0,
+            tension: 90,
+            friction: 11,
+            useNativeDriver: true,
+          }),
+          Animated.timing(tabOpacity, {
+            toValue: 1,
+            duration: 120,
+            useNativeDriver: true,
+          }),
+        ]).start();
+      },
+    })
+  ).current;
 
   // Keyboard and Scroll refs and states
   const scrollViewRef = useRef(null);
@@ -102,6 +274,24 @@ export default function SongDetailScreen({
         ? song.links.map(l => ({ type: l.type, url: l.url }))
         : [];
 
+      const hasLyrics = Boolean(sLyrics && sLyrics.trim());
+      const hasChords = Boolean(sChords && sChords.trim());
+      const hasTabs = Boolean(sTabs && sTabs.trim());
+      const tabAvailability = {
+        chords: hasChords,
+        lyrics: hasLyrics,
+        tabs: hasTabs,
+      };
+
+      // Se a aba padrão estiver vazia mas outra aba tiver conteúdo (ex: só Tablatura),
+      // abre automaticamente na aba preenchida para nunca abrir em branco.
+      let resolvedInitialTab = sDefView || 'chords';
+      if (!tabAvailability[resolvedInitialTab]) {
+        if (hasChords) resolvedInitialTab = 'chords';
+        else if (hasLyrics) resolvedInitialTab = 'lyrics';
+        else if (hasTabs) resolvedInitialTab = 'tabs';
+      }
+
       setName(sName);
       setOriginalBand(sBand);
       setStyle(sStyle);
@@ -109,11 +299,14 @@ export default function SongDetailScreen({
       setLyrics(sLyrics);
       setChords(sChords);
       setTabs(sTabs);
-      setDefaultView(sDefView);
-      setActiveEditorTab(sDefView || 'chords');
+      setDefaultView(resolvedInitialTab);
+      setActiveEditorTab(resolvedInitialTab);
       setScrollSpeed(sSpeed);
       setLinks(sLinks);
       setIsFavorite(Boolean(song.isFavorite));
+      setActiveMainTab('editor');
+      tabTranslateX.setValue(0);
+      tabOpacity.setValue(1);
 
       initialDataRef.current = {
         name: sName,
@@ -141,7 +334,9 @@ export default function SongDetailScreen({
       setScrollSpeed('none');
       setLinks([]);
       setIsFavorite(false);
-      setShowDetailsLayer(false); // Closed by default
+      setActiveMainTab('details');
+      tabTranslateX.setValue(0);
+      tabOpacity.setValue(1);
 
       initialDataRef.current = {
         name: '',
@@ -204,11 +399,6 @@ export default function SongDetailScreen({
     }
   };
 
-  const toggleDetailsLayer = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setShowDetailsLayer(prev => !prev);
-  };
-
   const addLinkField = () => {
     setLinks([...links, { type: 'youtube', url: '' }]);
   };
@@ -239,6 +429,9 @@ export default function SongDetailScreen({
       return;
     }
     if (!validateDuration(duration)) {
+      if (activeMainTabRef.current !== 'details') {
+        handleMainTabChange('details');
+      }
       Alert.alert(
         t('invalidDurationTitle') || 'Duração Inválida',
         t('invalidDurationMsg') || 'Use o formato MM:SS (ex: 04:30).'
@@ -247,6 +440,20 @@ export default function SongDetailScreen({
     }
 
     const filledLinks = links.filter((l) => l.url.trim().length > 0);
+    const cleanLyrics = lyrics.trim();
+    const cleanChords = chords.trim();
+    const cleanTabs = tabs.trim();
+    const saveAvailability = {
+      chords: Boolean(cleanChords),
+      lyrics: Boolean(cleanLyrics),
+      tabs: Boolean(cleanTabs),
+    };
+    let effectiveSaveDefault = defaultView || 'chords';
+    if (!saveAvailability[effectiveSaveDefault]) {
+      if (cleanChords) effectiveSaveDefault = 'chords';
+      else if (cleanLyrics) effectiveSaveDefault = 'lyrics';
+      else if (cleanTabs) effectiveSaveDefault = 'tabs';
+    }
 
     const songData = {
       ...(song || {}),
@@ -254,10 +461,10 @@ export default function SongDetailScreen({
       originalBand: originalBand.trim(),
       style: style.trim(),
       duration: duration.trim() || null,
-      lyrics: lyrics.trim(),
-      chords: chords.trim(),
-      tabs: tabs.trim(),
-      defaultView: defaultView,
+      lyrics: cleanLyrics,
+      chords: cleanChords,
+      tabs: cleanTabs,
+      defaultView: effectiveSaveDefault,
       scrollSpeed: scrollSpeed,
       links: filledLinks,
       isFavorite: isFavorite ? 1 : 0,
@@ -303,6 +510,18 @@ export default function SongDetailScreen({
   };
 
   const handlePlayStage = () => {
+    const hasTabMap = {
+      chords: Boolean(chords && chords.trim()),
+      lyrics: Boolean(lyrics && lyrics.trim()),
+      tabs: Boolean(tabs && tabs.trim()),
+    };
+    let stageStartTab = activeEditorTab || defaultView || 'chords';
+    if (!hasTabMap[stageStartTab]) {
+      if (hasTabMap.chords) stageStartTab = 'chords';
+      else if (hasTabMap.lyrics) stageStartTab = 'lyrics';
+      else if (hasTabMap.tabs) stageStartTab = 'tabs';
+    }
+
     const songPayload = {
       ...(song || {}),
       name: name.trim() || (song && song.name) || t('song') || 'Música',
@@ -310,7 +529,8 @@ export default function SongDetailScreen({
       lyrics,
       chords,
       tabs,
-      defaultView,
+      defaultView: stageStartTab,
+      stageInitialTab: stageStartTab,
       scrollSpeed,
       style,
       duration,
@@ -368,52 +588,59 @@ export default function SongDetailScreen({
           BARRA DE CONTROLES FIXA NO TOPO: Voltar, Salvar, Compartilhar, Lixeira, Palco
          ======================================================== */}
       <View style={[styles.fixedHeaderBar, { backgroundColor: headerBg }]}>
-        {/* Top Controls Bar: Back & Action Buttons */}
-        <Pressable
-          style={({ pressed }) => [
-            styles.circleActionBtn,
-            { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' },
-            pressed && { opacity: 0.7, transform: [{ scale: 0.92 }] },
-          ]}
-          onPress={handleBackWithCheck}
-          hitSlop={8}
-        >
-          <Ionicons name="arrow-back" size={20} color={colors.text} />
-        </Pressable>
+        {/* Top Controls Bar: Back + Help (?) & Action Buttons */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.circleActionBtn,
+              { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' },
+              pressed && { opacity: 0.7, transform: [{ scale: 0.92 }] },
+            ]}
+            onPress={handleBackWithCheck}
+            hitSlop={8}
+          >
+            <Ionicons name="arrow-back" size={20} color={colors.text} />
+          </Pressable>
+          <HelpIconButton onPress={() => setShowSongHelp(true)} />
+        </View>
 
         {/* Right Action Buttons: Save, Share, Delete, PLAY (Play after Delete) */}
         <View style={styles.headerActionsRight}>
           {/* Save (Disquete) */}
-          <Pressable
-            style={({ pressed }) => [
-              styles.circleActionBtn,
-              { backgroundColor: colors.success + '25' },
-              (pressed || isSaving) && { opacity: 0.7, transform: [{ scale: 0.92 }] },
-            ]}
-            onPress={handleSaveInternal}
-            disabled={isSaving || isDeleting}
-            hitSlop={6}
-          >
-            {isSaving ? (
-              <ActivityIndicator size="small" color={colors.success} />
-            ) : (
-              <Ionicons name="save-outline" size={18} color={colors.success} />
-            )}
-          </Pressable>
+          <TourSpot id="song_save">
+            <Pressable
+              style={({ pressed }) => [
+                styles.circleActionBtn,
+                { backgroundColor: colors.success + '25' },
+                (pressed || isSaving) && { opacity: 0.7, transform: [{ scale: 0.92 }] },
+              ]}
+              onPress={handleSaveInternal}
+              disabled={isSaving || isDeleting}
+              hitSlop={6}
+            >
+              {isSaving ? (
+                <ActivityIndicator size="small" color={colors.success} />
+              ) : (
+                <Ionicons name="save-outline" size={18} color={colors.success} />
+              )}
+            </Pressable>
+          </TourSpot>
 
           {/* Share */}
-          <Pressable
-            style={({ pressed }) => [
-              styles.circleActionBtn,
-              { backgroundColor: colors.secondary + '20' },
-              pressed && { opacity: 0.7, transform: [{ scale: 0.92 }] },
-            ]}
-            onPress={handleShareClick}
-            disabled={isSaving || isDeleting}
-            hitSlop={6}
-          >
-            <Ionicons name="share-social-outline" size={18} color={colors.secondary} />
-          </Pressable>
+          <TourSpot id="song_share">
+            <Pressable
+              style={({ pressed }) => [
+                styles.circleActionBtn,
+                { backgroundColor: colors.secondary + '20' },
+                pressed && { opacity: 0.7, transform: [{ scale: 0.92 }] },
+              ]}
+              onPress={handleShareClick}
+              disabled={isSaving || isDeleting}
+              hitSlop={6}
+            >
+              <Ionicons name="share-social-outline" size={18} color={colors.secondary} />
+            </Pressable>
+          </TourSpot>
 
           {/* Delete (Lixeira) */}
           {song && song.id ? (
@@ -436,171 +663,322 @@ export default function SongDetailScreen({
           ) : null}
 
           {/* PLAY (Modo Palco com efeito pulsante) */}
-          <PulsingStageButton
-            variant="button"
-            size="small"
-            onPress={handlePlayStage}
-            color={colors.primary}
-            iconName="mic"
-            label={t('startStage') || 'Palco'}
-            style={{ marginVertical: 0 }}
-          />
+          <TourSpot id="song_stage">
+            <PulsingStageButton
+              variant="button"
+              size="small"
+              onPress={handlePlayStage}
+              color={colors.primary}
+              iconName="mic"
+              label={t('startStage') || 'Palco'}
+              style={{ marginVertical: 0 }}
+            />
+          </TourSpot>
         </View>
       </View>
 
       {/* ========================================================
-          SCROLLVIEW PRINCIPAL: Cabeçalho retrátil e Abas fixas (STICKY)
+          CABEÇALHO COMPACTO DA MÚSICA (TÍTULO, ARTISTA, TAGS & DURAÇÃO)
          ======================================================== */}
-      <ScrollView
-        ref={scrollViewRef}
-        style={{ flex: 1 }}
-        stickyHeaderIndices={[1]}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          paddingBottom: keyboardHeight > 0 ? keyboardHeight + 80 : 80,
-        }}
-      >
-        {/* INDEX 0: TÍTULO, BANDA, TAGS E DETALHES RETRÁTEIS */}
-        <View>
-          <View style={[styles.headerTitleLayer, { backgroundColor: headerBg }]}>
-            <View style={styles.headerTitleCenterContainer}>
-              {/* Campos Lado a Lado: Nome da Música & Artista/Banda (Sem Ícones) */}
-              <View style={styles.headerInputsRow}>
-                {/* Nome da Música */}
-                <View style={[
-                  styles.headerInputBox,
-                  {
-                    flex: 1.15,
-                    backgroundColor: isTitleFocused ? (colors.primary + '18') : (isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.035)'),
-                    borderColor: isTitleFocused ? colors.primary : (isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)'),
-                  }
-                ]}>
-                  <TextInput
-                    maxLength={200}
-                    style={[
-                      styles.headerTitleInlineInput,
-                      { color: colors.text }
-                    ]}
-                    value={name}
-                    onChangeText={setName}
-                    onFocus={() => setIsTitleFocused(true)}
-                    onBlur={() => setIsTitleFocused(false)}
-                    placeholder={t('songNamePlaceholder') || 'Nome da Música'}
-                    placeholderTextColor={colors.textMuted}
-                    autoComplete="off"
-                    importantForAutofill="no"
-                    textAlign="center"
-                  />
-                </View>
+      <TourSpot id="song_meta" style={[styles.headerTitleLayer, { backgroundColor: headerBg }]}>
+        <View style={styles.headerTitleCenterContainer}>
+          <View style={styles.headerInputsRow}>
+            {/* Nome da Música */}
+            <View
+              style={[
+                styles.headerInputBox,
+                {
+                  flex: 1.15,
+                  backgroundColor: isTitleFocused
+                    ? colors.primary + '18'
+                    : isDark
+                    ? 'rgba(255,255,255,0.05)'
+                    : 'rgba(0,0,0,0.035)',
+                  borderColor: isTitleFocused
+                    ? colors.primary
+                    : isDark
+                    ? 'rgba(255,255,255,0.12)'
+                    : 'rgba(0,0,0,0.08)',
+                },
+              ]}
+            >
+              <TextInput
+                maxLength={200}
+                style={[styles.headerTitleInlineInput, { color: colors.text }]}
+                value={name}
+                onChangeText={setName}
+                onFocus={() => setIsTitleFocused(true)}
+                onBlur={() => setIsTitleFocused(false)}
+                placeholder={t('songNamePlaceholder') || 'Nome da Música'}
+                placeholderTextColor={colors.textMuted}
+                autoComplete="off"
+                importantForAutofill="no"
+                textAlign="center"
+              />
+            </View>
 
-                {/* Artista / Banda */}
-                <View style={[
-                  styles.headerInputBox,
-                  {
-                    flex: 0.95,
-                    backgroundColor: isBandFocused ? (colors.primary + '18') : (isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.025)'),
-                    borderColor: isBandFocused ? colors.primary : (isDark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.07)'),
-                  }
-                ]}>
-                  <TextInput
-                    maxLength={200}
-                    style={[
-                      styles.headerBandInlineInput,
-                      { color: colors.primary }
-                    ]}
-                    value={originalBand}
-                    onChangeText={setOriginalBand}
-                    onFocus={() => setIsBandFocused(true)}
-                    onBlur={() => setIsBandFocused(false)}
-                    placeholder={t('originalBandPlaceholder') || 'Artista / Banda'}
-                    placeholderTextColor={colors.textMuted}
-                    autoComplete="off"
-                    importantForAutofill="no"
-                    textAlign="center"
-                  />
-                </View>
-              </View>
-
-              {/* Tags preview row: background color from details layer, centered */}
-              {tagsList.length > 0 && (
-                <View style={styles.headerTagsRowCentered}>
-                  {tagsList.map((tag, idx) => (
-                    <View key={idx} style={[styles.headerTagChip, { backgroundColor: detailsBg }]}>
-                      <Text style={[styles.headerTagText, { color: colors.secondary }]}>{tag}</Text>
-                    </View>
-                  ))}
-                </View>
-              )}
+            {/* Artista / Banda */}
+            <View
+              style={[
+                styles.headerInputBox,
+                {
+                  flex: 0.95,
+                  backgroundColor: isBandFocused
+                    ? colors.primary + '18'
+                    : isDark
+                    ? 'rgba(255,255,255,0.04)'
+                    : 'rgba(0,0,0,0.025)',
+                  borderColor: isBandFocused
+                    ? colors.primary
+                    : isDark
+                    ? 'rgba(255,255,255,0.10)'
+                    : 'rgba(0,0,0,0.07)',
+                },
+              ]}
+            >
+              <TextInput
+                maxLength={200}
+                style={[styles.headerBandInlineInput, { color: colors.primary }]}
+                value={originalBand}
+                onChangeText={setOriginalBand}
+                onFocus={() => setIsBandFocused(true)}
+                onBlur={() => setIsBandFocused(false)}
+                placeholder={t('originalBandPlaceholder') || 'Artista / Banda'}
+                placeholderTextColor={colors.textMuted}
+                autoComplete="off"
+                importantForAutofill="no"
+                textAlign="center"
+              />
             </View>
           </View>
 
-      {/* ========================================================
-          CAMADA 2: DETALHES (ESCURO, PORÉM MAIS CLARO QUE O HEADER)
-          Setinha para baixo (v) para expandir com transição suave
-         ======================================================== */}
-      <View style={[styles.detailsLayer, { backgroundColor: detailsBg }]}>
-        {/* Toggle Bar */}
-        <Pressable
-          style={({ pressed }) => [
-            styles.detailsToggleBar,
-            pressed && { opacity: 0.8 },
-          ]}
-          onPress={toggleDetailsLayer}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Ionicons name="options-outline" size={16} color={colors.primary} />
-            <Text style={[styles.detailsToggleText, { color: colors.text }]}>
-              {t('songDetails') || 'Detalhes da Música'}
-            </Text>
-          </View>
+          {/* Resumo de Duração e Tags no Cabeçalho */}
+          {(tagsList.length > 0 || (duration && duration.trim().length > 0)) && (
+            <View style={styles.headerTagsRowCentered}>
+              {duration && duration.trim().length > 0 ? (
+                <View style={[styles.headerTagChip, { backgroundColor: colors.primary + '18', flexDirection: 'row', alignItems: 'center', gap: 3.5 }]}>
+                  <Ionicons name="time-outline" size={11} color={colors.primary} />
+                  <Text style={[styles.headerTagText, { color: colors.primary }]}>{duration.trim()}</Text>
+                </View>
+              ) : null}
+              {tagsList.map((tag, idx) => (
+                <View key={idx} style={[styles.headerTagChip, { backgroundColor: detailsBg }]}>
+                  <Text style={[styles.headerTagText, { color: colors.secondary }]}>{tag}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+      </TourSpot>
 
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Ionicons
-              name={showDetailsLayer ? 'chevron-up' : 'chevron-down'}
-              size={18}
-              color={colors.primary}
+      {/* ========================================================
+          BARRA DE 2 ABAS LADO A LADO (IGUAL AO EDITOR DE SETLIST COM SWIPE)
+          Aba 1: Detalhes da Música | Aba 2: Editor (Cifra / Letra / Tab)
+         ======================================================== */}
+      <TourSpot
+        id="song_main_tabs"
+        style={[
+          styles.songMainTabBarContainer,
+          {
+            backgroundColor: isDark ? '#0b101d' : '#f1f5f9',
+            borderBottomColor: colors.border || (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'),
+          },
+        ]}
+      >
+        <Pressable
+          onPress={() => handleMainTabChange('details')}
+          style={[
+            styles.songMainTabItem,
+            activeMainTab === 'details' && [styles.songMainTabItemActive, { borderBottomColor: colors.primary }],
+          ]}
+        >
+          <Ionicons
+            name={activeMainTab === 'details' ? 'options' : 'options-outline'}
+            size={16}
+            color={activeMainTab === 'details' ? colors.primary : colors.textMuted}
+          />
+          <Text
+            style={[
+              styles.songMainTabLabel,
+              {
+                color: activeMainTab === 'details' ? colors.primary : colors.textMuted,
+                fontWeight: activeMainTab === 'details' ? '900' : '700',
+              },
+            ]}
+            numberOfLines={1}
+          >
+            {language === 'en' ? 'SONG DETAILS' : language === 'es' ? 'DETALLES' : 'DETALHES'}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => handleMainTabChange('editor')}
+          style={[
+            styles.songMainTabItem,
+            activeMainTab === 'editor' && [styles.songMainTabItemActive, { borderBottomColor: colors.primary }],
+          ]}
+        >
+          <Ionicons
+            name={activeMainTab === 'editor' ? 'create' : 'create-outline'}
+            size={16}
+            color={activeMainTab === 'editor' ? colors.primary : colors.textMuted}
+          />
+          <Text
+            style={[
+              styles.songMainTabLabel,
+              {
+                color: activeMainTab === 'editor' ? colors.primary : colors.textMuted,
+                fontWeight: activeMainTab === 'editor' ? '900' : '700',
+              },
+            ]}
+            numberOfLines={1}
+          >
+            {language === 'en' ? 'EDITOR' : language === 'es' ? 'EDITOR' : 'EDITOR'}
+          </Text>
+          {/* Indicador dos 3 pontinhos coloridos (Letra=Azul, Cifra=Verde, Tab=Roxo) */}
+          <View style={styles.tabContentDotsRow}>
+            <View
+              style={[
+                styles.tabContentDot,
+                {
+                  backgroundColor: lyrics && lyrics.trim() ? '#3b82f6' : isDark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.14)',
+                },
+              ]}
+            />
+            <View
+              style={[
+                styles.tabContentDot,
+                {
+                  backgroundColor: chords && chords.trim() ? '#10b981' : isDark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.14)',
+                },
+              ]}
+            />
+            <View
+              style={[
+                styles.tabContentDot,
+                {
+                  backgroundColor: tabs && tabs.trim() ? '#8b5cf6' : isDark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.14)',
+                },
+              ]}
             />
           </View>
         </Pressable>
+      </TourSpot>
 
-        {/* Collapsible Content */}
-        {showDetailsLayer && (
-          <View style={styles.detailsBody}>
-              {/* Row 1: Tags & Duration */}
-              <View style={styles.formRow}>
-                <View style={{ flex: 1.2 }}>
+      {/* ========================================================
+          CONTEÚDO DESLIZÁVEL DAS ABAS (PUXAR PRO LADO PARA ALTERNAR)
+         ======================================================== */}
+      <Animated.View
+        style={{
+          flex: 1,
+          opacity: tabOpacity,
+          transform: [{ translateX: tabTranslateX }],
+        }}
+        {...tabSwipePanResponder.panHandlers}
+      >
+        {activeMainTab === 'details' ? (
+          /* ABA 1: FORMULÁRIO COMPLETO DE DETALHES DA MÚSICA */
+          <ScrollView
+            style={{ flex: 1, backgroundColor: detailsBg }}
+            contentContainerStyle={[
+              styles.detailsTabScrollContent,
+              { paddingBottom: keyboardHeight > 0 ? keyboardHeight + 64 : 64 },
+            ]}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            <View style={[styles.detailsCardPanel, { backgroundColor: editorBg }]}>
+              {/* Nome da Música */}
+              <View style={styles.formFieldGroup}>
+                <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>
+                  {language === 'en' ? 'SONG TITLE' : language === 'es' ? 'NOMBRE DE LA CANCIÓN' : 'NOME DA MÚSICA'}
+                </Text>
+                <TextInput
+                  maxLength={200}
+                  style={[
+                    styles.spaciousInput,
+                    {
+                      backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.035)',
+                      borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                      color: colors.inputText,
+                    },
+                  ]}
+                  value={name}
+                  onChangeText={setName}
+                  placeholder={t('songNamePlaceholder') || 'Nome da Música'}
+                  placeholderTextColor={colors.textMuted}
+                  autoComplete="off"
+                  importantForAutofill="no"
+                />
+              </View>
+
+              {/* Artista / Banda Original */}
+              <View style={styles.formFieldGroup}>
+                <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>
+                  {language === 'en' ? 'ORIGINAL ARTIST / BAND' : language === 'es' ? 'ARTISTA / BANDA ORIGINAL' : 'ARTISTA / BANDA ORIGINAL'}
+                </Text>
+                <TextInput
+                  maxLength={200}
+                  style={[
+                    styles.spaciousInput,
+                    {
+                      backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.035)',
+                      borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                      color: colors.inputText,
+                    },
+                  ]}
+                  value={originalBand}
+                  onChangeText={setOriginalBand}
+                  placeholder={t('originalBandPlaceholder') || 'Artista / Banda'}
+                  placeholderTextColor={colors.textMuted}
+                  autoComplete="off"
+                  importantForAutofill="no"
+                />
+              </View>
+
+              {/* Estilo / Tags & Duração */}
+              <View style={[styles.formRow, styles.formFieldGroup]}>
+                <View style={{ flex: 1.25 }}>
                   <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>
                     {t('tagsLabel') || 'ESTILO / TAGS'}
                   </Text>
                   <TextInput
                     maxLength={300}
                     style={[
-                      styles.cleanInput,
-                      { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)', color: colors.inputText }
+                      styles.spaciousInput,
+                      {
+                        backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.035)',
+                        borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                        color: colors.inputText,
+                      },
                     ]}
                     value={style}
                     onChangeText={setStyle}
-                    placeholder={t('tagsPlaceholder') || "rock, 80s, acustico"}
+                    placeholder={t('tagsPlaceholder') || 'rock, 80s, acustico'}
                     placeholderTextColor={colors.textMuted}
                     autoComplete="off"
                     importantForAutofill="no"
                   />
                 </View>
 
-                <View style={{ flex: 0.8 }}>
+                <View style={{ flex: 0.75 }}>
                   <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>
                     {t('durationLabel') || 'DURAÇÃO'}
                   </Text>
                   <TextInput
                     maxLength={10}
                     style={[
-                      styles.cleanInput,
-                      { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)', color: colors.inputText, textAlign: 'center' }
+                      styles.spaciousInput,
+                      {
+                        backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.035)',
+                        borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                        color: colors.inputText,
+                        textAlign: 'center',
+                      },
                     ]}
                     value={duration}
                     onChangeText={setDuration}
-                    placeholder={t('durationPlaceholder') || "04:30"}
+                    placeholder={t('durationPlaceholder') || '04:30'}
                     placeholderTextColor={colors.textMuted}
                     keyboardType="numbers-and-punctuation"
                     autoComplete="off"
@@ -609,8 +987,8 @@ export default function SongDetailScreen({
                 </View>
               </View>
 
-              {/* Row 2: Default Stage View */}
-              <View style={{ marginTop: 10 }}>
+              {/* Visualização Padrão no Palco */}
+              <View style={styles.formFieldGroup}>
                 <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>
                   {t('defaultViewLabel') || 'VISUALIZAÇÃO PADRÃO NO PALCO'}
                 </Text>
@@ -618,7 +996,7 @@ export default function SongDetailScreen({
                   {[
                     { key: 'chords', label: t('chordsFormLabel') || 'Cifra', icon: 'musical-notes-outline' },
                     { key: 'lyrics', label: t('lyricsFormLabel') || 'Letra', icon: 'document-text-outline' },
-                    { key: 'tabs', label: t('tabsFormLabel') || 'Tablatura', icon: 'list-outline' }
+                    { key: 'tabs', label: t('tabsFormLabel') || 'Tablatura', icon: 'list-outline' },
                   ].map((item) => {
                     const isSelected = defaultView === item.key;
                     return (
@@ -629,7 +1007,15 @@ export default function SongDetailScreen({
                           {
                             backgroundColor: isSelected
                               ? colors.primary
-                              : (isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)'),
+                              : isDark
+                              ? 'rgba(255,255,255,0.05)'
+                              : 'rgba(0,0,0,0.04)',
+                            borderColor: isSelected
+                              ? colors.primary
+                              : isDark
+                              ? 'rgba(255,255,255,0.1)'
+                              : 'rgba(0,0,0,0.08)',
+                            borderWidth: 1,
                           },
                           pressed && { opacity: 0.8 },
                         ]}
@@ -637,13 +1023,13 @@ export default function SongDetailScreen({
                       >
                         <Ionicons
                           name={item.icon}
-                          size={13}
+                          size={14}
                           color={isSelected ? '#ffffff' : colors.textMuted}
                         />
                         <Text
                           style={[
                             styles.pillOptionText,
-                            { color: isSelected ? '#ffffff' : colors.textMuted, fontWeight: isSelected ? '800' : '600' }
+                            { color: isSelected ? '#ffffff' : colors.textMuted, fontWeight: isSelected ? '900' : '700' },
                           ]}
                         >
                           {item.label}
@@ -654,15 +1040,36 @@ export default function SongDetailScreen({
                 </View>
               </View>
 
-              {/* Row 3: Autoscroll Speed */}
-              <View style={{ marginTop: 10 }}>
+              {/* Velocidade do Autoscroll */}
+              <View
+                style={styles.formFieldGroup}
+                onTouchStart={() => {
+                  isTouchingSpeedScrollRef.current = true;
+                }}
+                onTouchEnd={() => {
+                  isTouchingSpeedScrollRef.current = false;
+                }}
+                onTouchCancel={() => {
+                  isTouchingSpeedScrollRef.current = false;
+                }}
+              >
                 <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>
                   {t('defaultScrollSpeed') || 'ROLAGEM AUTOMÁTICA (AUTOSCROLL)'}
                 </Text>
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={{ gap: 6, paddingVertical: 2 }}
+                  nestedScrollEnabled={true}
+                  contentContainerStyle={{ gap: 7, paddingVertical: 2 }}
+                  onScrollBeginDrag={() => {
+                    isTouchingSpeedScrollRef.current = true;
+                  }}
+                  onScrollEndDrag={() => {
+                    isTouchingSpeedScrollRef.current = false;
+                  }}
+                  onMomentumScrollEnd={() => {
+                    isTouchingSpeedScrollRef.current = false;
+                  }}
                 >
                   {[
                     { key: 'none', label: 'OFF' },
@@ -671,7 +1078,7 @@ export default function SongDetailScreen({
                     { key: '1.25', label: '1.25x' },
                     { key: '1.5', label: '1.5x' },
                     { key: '1.75', label: '1.75x' },
-                    { key: '2.0', label: '2.0x' }
+                    { key: '2.0', label: '2.0x' },
                   ].map((item) => {
                     const isSelected = scrollSpeed === item.key;
                     return (
@@ -682,7 +1089,15 @@ export default function SongDetailScreen({
                           {
                             backgroundColor: isSelected
                               ? colors.primary
-                              : (isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)'),
+                              : isDark
+                              ? 'rgba(255,255,255,0.05)'
+                              : 'rgba(0,0,0,0.04)',
+                            borderColor: isSelected
+                              ? colors.primary
+                              : isDark
+                              ? 'rgba(255,255,255,0.1)'
+                              : 'rgba(0,0,0,0.08)',
+                            borderWidth: 1,
                           },
                           pressed && { opacity: 0.8 },
                         ]}
@@ -691,7 +1106,7 @@ export default function SongDetailScreen({
                         <Text
                           style={[
                             styles.speedOptionText,
-                            { color: isSelected ? '#ffffff' : colors.textMuted, fontWeight: isSelected ? '900' : '700' }
+                            { color: isSelected ? '#ffffff' : colors.textMuted, fontWeight: isSelected ? '900' : '700' },
                           ]}
                         >
                           {item.label}
@@ -702,8 +1117,8 @@ export default function SongDetailScreen({
                 </ScrollView>
               </View>
 
-              {/* Row 4: Support Links Section */}
-              <View style={{ marginTop: 12 }}>
+              {/* Links de Apoio */}
+              <View style={styles.formFieldGroup}>
                 <View style={styles.linksHeaderRow}>
                   <Text style={[styles.fieldLabel, { color: colors.textMuted, marginBottom: 0 }]}>
                     {t('supportLinks') || 'LINKS DE APOIO'}
@@ -716,22 +1131,28 @@ export default function SongDetailScreen({
                     ]}
                     onPress={addLinkField}
                   >
-                    <Ionicons name="add" size={13} color={colors.primary} />
+                    <Ionicons name="add" size={14} color={colors.primary} />
                     <Text style={[styles.smallLinkAddText, { color: colors.primary }]}>
-                      {t('addLink') || 'Adicionar'}
+                      + {t('addLink') || 'Adicionar'}
                     </Text>
                   </Pressable>
                 </View>
 
                 {links.length === 0 ? (
                   <View style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
-                    <Text style={{ fontSize: 11, color: colors.textMuted, fontStyle: 'italic' }}>
+                    <Text style={{ fontSize: 11.5, color: colors.textMuted, fontStyle: 'italic' }}>
                       {t('noSupportLinksMsg') || 'Nenhum link de apoio adicionado. Toque em + Adicionar acima.'}
                     </Text>
                   </View>
                 ) : (
                   links.map((link, index) => (
-                    <View key={index} style={[styles.linkRowItem, { backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)' }]}>
+                    <View
+                      key={index}
+                      style={[
+                        styles.linkRowItem,
+                        { backgroundColor: isDark ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.025)' },
+                      ]}
+                    >
                       <View style={styles.linkTypePills}>
                         {['youtube', 'spotify', 'cifras'].map((type) => {
                           const isTypeActive = link.type === type;
@@ -742,15 +1163,27 @@ export default function SongDetailScreen({
                                 styles.linkTypePill,
                                 {
                                   backgroundColor: isTypeActive
-                                    ? (type === 'youtube' ? '#ef4444' : type === 'spotify' ? '#1db954' : colors.primary)
-                                    : (isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)'),
-                                }
+                                    ? type === 'youtube'
+                                      ? '#ef4444'
+                                      : type === 'spotify'
+                                      ? '#1db954'
+                                      : colors.primary
+                                    : isDark
+                                    ? 'rgba(255,255,255,0.06)'
+                                    : 'rgba(0,0,0,0.05)',
+                                },
                               ]}
                               onPress={() => updateLink(index, 'type', type)}
                             >
                               <Ionicons
-                                name={type === 'youtube' ? 'logo-youtube' : type === 'spotify' ? 'musical-notes' : 'document-text-outline'}
-                                size={11}
+                                name={
+                                  type === 'youtube'
+                                    ? 'logo-youtube'
+                                    : type === 'spotify'
+                                    ? 'musical-notes'
+                                    : 'document-text-outline'
+                                }
+                                size={12}
                                 color={isTypeActive ? '#ffffff' : colors.textMuted}
                               />
                             </Pressable>
@@ -762,7 +1195,10 @@ export default function SongDetailScreen({
                         maxLength={500}
                         style={[
                           styles.linkUrlInput,
-                          { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)', color: colors.inputText }
+                          {
+                            backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
+                            color: colors.inputText,
+                          },
                         ]}
                         value={link.url}
                         onChangeText={(val) => updateLink(index, 'url', val)}
@@ -777,127 +1213,168 @@ export default function SongDetailScreen({
                         style={({ pressed }) => [styles.linkDeleteBtn, pressed && { opacity: 0.6 }]}
                         onPress={() => removeLink(index)}
                       >
-                        <Ionicons name="trash-outline" size={15} color={colors.danger} />
+                        <Ionicons name="trash-outline" size={16} color={colors.danger} />
                       </Pressable>
                     </View>
                   ))
                 )}
               </View>
-            </View>
-        )}
-      </View>
-    </View>
 
-    {/* INDEX 1: STICKY HEADER - ABAS DE EDIÇÃO (CIFRA, LETRA, TABLATURA) */}
-    <View style={[styles.editorTabBarSticky, { backgroundColor: editorBg }]}>
-      <View style={styles.editorTabBar}>
-        {[
-          { key: 'chords', label: t('chordsFormLabel') || 'Cifra', icon: 'musical-notes-outline' },
-          { key: 'lyrics', label: t('lyricsFormLabel') || 'Letra', icon: 'document-text-outline' },
-          { key: 'tabs', label: t('tabsFormLabel') || 'Tablatura', icon: 'list-outline' }
-        ].map((tab) => {
-          const isActive = activeEditorTab === tab.key;
-          return (
-            <Pressable
-              key={tab.key}
-              style={({ pressed }) => [
-                styles.editorTabButton,
-                {
-                  backgroundColor: isActive
-                    ? colors.primary
-                    : (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)'),
-                },
-                pressed && { opacity: 0.85 },
-              ]}
-              onPress={() => setActiveEditorTab(tab.key)}
-            >
-              <Ionicons
-                name={tab.icon}
-                size={14}
-                color={isActive ? '#ffffff' : colors.textMuted}
-              />
-              <Text
-                style={[
-                  styles.editorTabButtonText,
-                  { color: isActive ? '#ffffff' : colors.textMuted, fontWeight: isActive ? '900' : '700' }
+              {/* Atalho para ir para a aba Editor */}
+              <Pressable
+                onPress={() => handleMainTabChange('editor')}
+                style={({ pressed }) => [
+                  styles.goToEditorTabBtn,
+                  {
+                    backgroundColor: colors.primary + '18',
+                    borderColor: colors.primary + '45',
+                    opacity: pressed ? 0.8 : 1,
+                  },
                 ]}
               >
-                {tab.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
+                <Ionicons name="create-outline" size={16} color={colors.primary} />
+                <Text style={{ fontSize: 13, fontWeight: '900', color: colors.primary }}>
+                  {language === 'en'
+                    ? 'Go to Song Editor'
+                    : language === 'es'
+                    ? 'Ir al Editor'
+                    : 'Ir para o Editor'}
+                </Text>
+                <Ionicons name="arrow-forward" size={15} color={colors.primary} />
+              </Pressable>
+            </View>
+          </ScrollView>
+        ) : (
+          /* ABA 2: EDITOR EM TELA CHEIA (CIFRA, LETRA, TABLATURA) */
+          <View style={{ flex: 1, backgroundColor: editorBg }}>
+            <TourSpot id="song_tabs" style={[styles.editorTabBarSticky, { backgroundColor: editorBg }]}>
+              <View style={styles.editorTabBar}>
+                {[
+                  { key: 'chords', label: t('chordsFormLabel') || 'Cifra', icon: 'musical-notes-outline', dotColor: '#10b981', hasText: Boolean(chords && chords.trim()) },
+                  { key: 'lyrics', label: t('lyricsFormLabel') || 'Letra', icon: 'document-text-outline', dotColor: '#3b82f6', hasText: Boolean(lyrics && lyrics.trim()) },
+                  { key: 'tabs', label: t('tabsFormLabel') || 'Tablatura', icon: 'list-outline', dotColor: '#8b5cf6', hasText: Boolean(tabs && tabs.trim()) },
+                ].map((tab) => {
+                  const isActive = activeEditorTab === tab.key;
+                  return (
+                    <Pressable
+                      key={tab.key}
+                      style={({ pressed }) => [
+                        styles.editorTabButton,
+                        {
+                          backgroundColor: isActive
+                            ? colors.primary
+                            : isDark
+                            ? 'rgba(255,255,255,0.06)'
+                            : 'rgba(0,0,0,0.04)',
+                        },
+                        pressed && { opacity: 0.85 },
+                      ]}
+                      onPress={() => setActiveEditorTab(tab.key)}
+                    >
+                      <Ionicons
+                        name={tab.icon}
+                        size={14}
+                        color={isActive ? '#ffffff' : colors.textMuted}
+                      />
+                      <Text
+                        style={[
+                          styles.editorTabButtonText,
+                          { color: isActive ? '#ffffff' : colors.textMuted, fontWeight: isActive ? '900' : '700' },
+                        ]}
+                      >
+                        {tab.label}
+                      </Text>
+                      {tab.hasText && (
+                        <View
+                          style={{
+                            width: 6,
+                            height: 6,
+                            borderRadius: 3,
+                            backgroundColor: isActive ? '#ffffff' : tab.dotColor,
+                          }}
+                        />
+                      )}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </TourSpot>
 
-    {/* INDEX 2: ÁREA DE TEXTO DO EDITOR ATIVO (EXPANDE NATURALMENTE) */}
-    <View style={[styles.editorContentWrapper, { backgroundColor: editorBg }]}>
-      {activeEditorTab === 'chords' && (
-        <TextInput
-          maxLength={50000}
-          style={[
-            styles.fullTextArea,
-            styles.monoFont,
-            { color: colors.inputText }
-          ]}
-          value={chords}
-          onChangeText={setChords}
-          multiline
-          scrollEnabled={false}
-          placeholder={t('chordsPlaceholder')}
-          placeholderTextColor={colors.textMuted}
-          autoCapitalize="none"
-          autoComplete="off"
-          spellCheck={false}
-          importantForAutofill="no"
-          textAlignVertical="top"
-        />
-      )}
+            <ScrollView
+              ref={scrollViewRef}
+              style={{ flex: 1 }}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={[
+                styles.editorContentWrapper,
+                {
+                  paddingBottom: keyboardHeight > 0 ? keyboardHeight + 80 : 80,
+                },
+              ]}
+            >
+              {activeEditorTab === 'chords' && (
+                <TextInput
+                  maxLength={50000}
+                  style={[styles.fullTextArea, styles.monoFont, { color: colors.inputText }]}
+                  value={chords}
+                  onChangeText={setChords}
+                  multiline
+                  scrollEnabled={false}
+                  placeholder={t('chordsPlaceholder')}
+                  placeholderTextColor={colors.textMuted}
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  spellCheck={false}
+                  importantForAutofill="no"
+                  textAlignVertical="top"
+                />
+              )}
 
-      {activeEditorTab === 'lyrics' && (
-        <TextInput
-          maxLength={50000}
-          style={[
-            styles.fullTextArea,
-            { color: colors.inputText }
-          ]}
-          value={lyrics}
-          onChangeText={setLyrics}
-          multiline
-          scrollEnabled={false}
-          placeholder={t('lyricsPlaceholder')}
-          placeholderTextColor={colors.textMuted}
-          autoCapitalize="none"
-          autoComplete="off"
-          spellCheck={false}
-          importantForAutofill="no"
-          textAlignVertical="top"
-        />
-      )}
+              {activeEditorTab === 'lyrics' && (
+                <TextInput
+                  maxLength={50000}
+                  style={[styles.fullTextArea, { color: colors.inputText }]}
+                  value={lyrics}
+                  onChangeText={setLyrics}
+                  multiline
+                  scrollEnabled={false}
+                  placeholder={t('lyricsPlaceholder')}
+                  placeholderTextColor={colors.textMuted}
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  spellCheck={false}
+                  importantForAutofill="no"
+                  textAlignVertical="top"
+                />
+              )}
 
-      {activeEditorTab === 'tabs' && (
-        <TextInput
-          maxLength={50000}
-          style={[
-            styles.fullTextArea,
-            styles.monoFont,
-            { color: colors.inputText }
-          ]}
-          value={tabs}
-          onChangeText={setTabs}
-          multiline
-          scrollEnabled={false}
-          placeholder={t('tabsPlaceholder')}
-          placeholderTextColor={colors.textMuted}
-          autoCapitalize="none"
-          autoComplete="off"
-          spellCheck={false}
-          importantForAutofill="no"
-          textAlignVertical="top"
-        />
-      )}
-    </View>
-  </ScrollView>
+              {activeEditorTab === 'tabs' && (
+                <TextInput
+                  maxLength={50000}
+                  style={[styles.fullTextArea, styles.monoFont, { color: colors.inputText }]}
+                  value={tabs}
+                  onChangeText={setTabs}
+                  multiline
+                  scrollEnabled={false}
+                  placeholder={t('tabsPlaceholder')}
+                  placeholderTextColor={colors.textMuted}
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  spellCheck={false}
+                  importantForAutofill="no"
+                  textAlignVertical="top"
+                />
+              )}
+            </ScrollView>
+          </View>
+        )}
+      </Animated.View>
+
+      <ContextualHelpModal
+        visible={showSongHelp}
+        topic="songEditor"
+        onClose={() => setShowSongHelp(false)}
+      />
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -925,16 +1402,8 @@ const styles = StyleSheet.create({
   },
   headerTitleLayer: {
     paddingHorizontal: 16,
-    paddingTop: 4,
+    paddingTop: 2,
     paddingBottom: 10,
-    borderBottomLeftRadius: 18,
-    borderBottomRightRadius: 18,
-  },
-  headerControlsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
   },
   circleActionBtn: {
     width: 38,
@@ -959,7 +1428,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     width: '100%',
-    paddingHorizontal: 8,
+    paddingHorizontal: 4,
   },
   headerInputBox: {
     alignItems: 'center',
@@ -970,7 +1439,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   headerTitleInlineInput: {
-    fontSize: 16,
+    fontSize: 15.5,
     fontWeight: '800',
     letterSpacing: -0.2,
     paddingVertical: 0,
@@ -980,7 +1449,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   headerBandInlineInput: {
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: '700',
     paddingVertical: 0,
     paddingHorizontal: 0,
@@ -994,7 +1463,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    marginTop: 4,
+    marginTop: 6,
   },
   headerTagChip: {
     paddingHorizontal: 8,
@@ -1007,46 +1476,55 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
 
-  // ===== LAYER 2: DETAILS =====
-  detailsLayer: {
-    marginHorizontal: 10,
-    marginTop: 8,
-    borderRadius: 16,
-    overflow: 'hidden',
-    zIndex: 5,
-    elevation: 3,
+  // ===== 2-TAB BAR (DETALHES | EDITOR) =====
+  songMainTabBarContainer: {
+    flexDirection: 'row',
+    height: 46,
+    borderBottomWidth: 1,
+    zIndex: 9,
   },
-  detailsToggleBar: {
+  songMainTabItem: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    justifyContent: 'center',
+    gap: 7,
+    height: 46,
+    borderBottomWidth: 3,
+    borderBottomColor: 'transparent',
+    paddingHorizontal: 8,
   },
-  detailsToggleText: {
-    fontSize: 13,
-    fontWeight: '850',
-    letterSpacing: 0.2,
+  songMainTabItemActive: {
+    borderBottomWidth: 3,
   },
-  miniDurationBadge: {
+  songMainTabLabel: {
+    fontSize: 12,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
+  },
+  tabContentDotsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 6,
-    marginLeft: 6,
+    gap: 3.5,
+    marginLeft: 2,
   },
-  miniDurationText: {
-    fontSize: 11,
-    fontWeight: '700',
+  tabContentDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
-  detailsScrollable: {
-    maxHeight: 280,
+
+  // ===== ABA 1: DETALHES DA MÚSICA =====
+  detailsTabScrollContent: {
+    paddingHorizontal: 12,
+    paddingTop: 12,
   },
-  detailsBody: {
-    paddingHorizontal: 14,
-    paddingBottom: 14,
+  detailsCardPanel: {
+    borderRadius: 18,
+    padding: 16,
+  },
+  formFieldGroup: {
+    marginBottom: 14,
   },
   formRow: {
     flexDirection: 'row',
@@ -1054,17 +1532,19 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   fieldLabel: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '900',
     letterSpacing: 0.8,
     marginBottom: 6,
+    textTransform: 'uppercase',
   },
-  cleanInput: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
-    fontSize: 13,
-    fontWeight: '600',
+  spaciousInput: {
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    fontSize: 13.5,
+    fontWeight: '700',
   },
   pillSelectorRow: {
     flexDirection: 'row',
@@ -1076,22 +1556,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 8,
-    borderRadius: 10,
+    paddingVertical: 10,
+    borderRadius: 11,
   },
   pillOptionText: {
     fontSize: 12,
   },
   speedOptionBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    minWidth: 46,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
+    borderRadius: 10,
+    minWidth: 50,
     alignItems: 'center',
     justifyContent: 'center',
   },
   speedOptionText: {
-    fontSize: 11.5,
+    fontSize: 12,
   },
   linksHeaderRow: {
     flexDirection: 'row',
@@ -1102,55 +1582,60 @@ const styles = StyleSheet.create({
   smallLinkAddBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 8,
   },
   smallLinkAddText: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '800',
   },
   linkRowItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    padding: 6,
-    borderRadius: 10,
-    marginBottom: 6,
+    padding: 7,
+    borderRadius: 11,
+    marginBottom: 7,
   },
   linkTypePills: {
     flexDirection: 'row',
     gap: 4,
   },
   linkTypePill: {
-    width: 26,
-    height: 26,
-    borderRadius: 6,
+    width: 28,
+    height: 28,
+    borderRadius: 7,
     justifyContent: 'center',
     alignItems: 'center',
   },
   linkUrlInput: {
     flex: 1,
-    fontSize: 12,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  linkDeleteBtn: {
-    padding: 4,
-  },
-
-  // ===== LAYER 3: EDITOR =====
-  editorTabBarSticky: {
-    zIndex: 15,
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 4,
+    fontSize: 12.5,
     paddingHorizontal: 10,
     paddingVertical: 6,
+    borderRadius: 8,
+  },
+  linkDeleteBtn: {
+    padding: 5,
+  },
+  goToEditorTabBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginTop: 4,
+  },
+
+  // ===== ABA 2: EDITOR =====
+  editorTabBarSticky: {
+    zIndex: 15,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: 'rgba(150, 150, 150, 0.25)',
   },
@@ -1171,8 +1656,7 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
   },
   editorContentWrapper: {
-    flex: 1,
-    minHeight: 400,
+    flexGrow: 1,
     paddingHorizontal: 16,
     paddingTop: 12,
   },
@@ -1180,7 +1664,7 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     lineHeight: 23,
     fontWeight: '500',
-    minHeight: 350,
+    minHeight: 380,
     padding: 0,
   },
   monoFont: {

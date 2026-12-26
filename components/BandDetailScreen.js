@@ -34,6 +34,7 @@ import SongListItem from './SongListItem';
 import ShareAgendaModal, { shareAgendaPillStyles } from './ShareAgendaModal';
 import YearPickerModal from './YearPickerModal';
 import PublishBandModal from './PublishBandModal';
+import ContextualHelpModal, { HelpIconButton, TourSpot } from './ContextualHelpModal';
 
 const { width } = Dimensions.get('window');
 
@@ -476,6 +477,7 @@ export default function BandDetailScreen({
   const { colors } = useTheme();
   const { t, language } = useLanguage();
   const isDark = colors.isDark;
+  const [showBandHelp, setShowBandHelp] = useState(false);
 
   // Dedicated Tab Pages: 'feed' (Histórico) | 'repertoire' | 'members' | 'stats' | 'financial' | 'setlists'
   const [activeTab, setActiveTab] = useState('feed');
@@ -3547,8 +3549,13 @@ export default function BandDetailScreen({
                     </Pressable>
                   </View>
                 ) : (
-                  /* ESTADO PADRÃO: BOTÕES COMPACTOS (NUVEM + REDES SOCIAIS + OPÇÕES) */
+                  /* ESTADO PADRÃO: BOTÕES COMPACTOS (AJUDA (?) + NUVEM + REDES SOCIAIS + OPÇÕES) */
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <HelpIconButton
+                      variant="glass"
+                      onPress={() => setShowBandHelp(true)}
+                    />
+                    <TourSpot id="band_actions" style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     {/* Botão Único de Redes Sociais */}
                     {(hasAnySocialLink || isUserLeader) && (
                       <Pressable
@@ -3588,13 +3595,14 @@ export default function BandDetailScreen({
                     >
                       <Ionicons name="ellipsis-vertical" size={18} color="#ffffff" />
                     </Pressable>
+                    </TourSpot>
                   </View>
                 )}
               </View>
             </View>
 
             {/* NOME DA BANDA SOBRE O DEGRADÊ (base do header) */}
-            <View style={styles.headerBandInfoBottom}>
+            <TourSpot id="band_info" style={styles.headerBandInfoBottom}>
               {(!currentBandImage || imageLoadError) && (
                 <Text style={styles.headerInitialsBig}>{getBandInitials(band.name)}</Text>
               )}
@@ -3666,11 +3674,11 @@ export default function BandDetailScreen({
                   </View>
                 ))}
               </View>
-            </View>
+            </TourSpot>
           </View>
 
         {/* TOP TAB BAR DE 6 PÁGINAS SOMENTE ÍCONES COM DEGRADÊ CINTILANTE */}
-        <View style={[styles.tabBarContainer, { backgroundColor: colors.cardBackground, borderBottomColor: colors.border }]}>
+        <TourSpot id="band_tabs" style={[styles.tabBarContainer, { backgroundColor: colors.cardBackground, borderBottomColor: colors.border }]}>
           <View style={styles.tabBarRow}>
             
             <Pressable
@@ -3760,7 +3768,7 @@ export default function BandDetailScreen({
             </Pressable>
 
           </View>
-        </View>
+        </TourSpot>
 
         {/* ── CONTEÚDO DAS ABAS DA BANDA COM TRANSIÇÃO SUAVE E GESTO DE ARRASTAR ── */}
         <Animated.View
@@ -5126,7 +5134,9 @@ export default function BandDetailScreen({
                     onPress={handleOpenAddFinance}
                   >
                     <Ionicons name="add" size={18} color="#ffffff" style={{ marginRight: 4 }} />
-                    <Text style={styles.addFinanceBtnText}>{t('newEntry')}</Text>
+                    <Text style={styles.addFinanceBtnText} numberOfLines={1}>
+                      {t('entryShortBtn') || 'Lançamento'}
+                    </Text>
                   </Pressable>
 
                   <Pressable
@@ -5138,7 +5148,9 @@ export default function BandDetailScreen({
                     }}
                   >
                     <Ionicons name="wallet-outline" size={16} color="#fbbf24" style={{ marginRight: 6 }} />
-                    <Text style={{ color: '#fbbf24', fontWeight: '800', fontSize: 13 }}>{t('adjustBandCash') || 'Ajustar Caixa'}</Text>
+                    <Text style={{ color: '#fbbf24', fontWeight: '800', fontSize: 13 }} numberOfLines={1}>
+                      {t('adjustBandCash') || 'Ajustar Caixa'}
+                    </Text>
                   </Pressable>
                 </View>
               )}
@@ -5696,6 +5708,12 @@ export default function BandDetailScreen({
 
         </Animated.View>
         </ScrollView>
+
+        <ContextualHelpModal
+          visible={showBandHelp}
+          topic="bandDetail"
+          onClose={() => setShowBandHelp(false)}
+        />
       </View>
 
       {/* MODAL CHECKBOX DA COLEÇÃO DE MÚSICAS */}
@@ -7160,7 +7178,7 @@ export default function BandDetailScreen({
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.modalTitleText, { color: colors.text, fontSize: 16, marginBottom: 2 }]}>
-                    {t('adjustBandCash') || 'Ajustar Caixa da Banda'}
+                    {t('adjustBandCash') || 'Ajustar Caixa'}
                   </Text>
                   <Text style={{ fontSize: 12, color: colors.textMuted }}>
                     {t('bandCashSubtitle') || 'Fundo de reserva disponível'}
@@ -7669,7 +7687,6 @@ export default function BandDetailScreen({
           </View>
         </KeyboardAvoidingView>
       </Modal>
-
 
     </Modal>
   );

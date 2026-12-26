@@ -29,6 +29,7 @@ import { musiciansService } from '../services/musiciansService';
 import MusicianProfileModal from './MusicianProfileModal';
 import ShareAgendaModal from './ShareAgendaModal';
 import YearPickerModal from './YearPickerModal';
+import ContextualHelpModal, { HelpIconButton, TourSpot } from './ContextualHelpModal';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 import { useLanguage } from '../hooks/useLanguage';
@@ -292,9 +293,10 @@ const COUNTRIES = [
   'Uruguai', 'Chile', 'México', 'Colômbia', 'Outro'
 ];
 
-export default function ProfileScreen({ onLogout, onBack, onOpenBandProfile, onOpenSetlist, bands = [] }) {
+export default function ProfileScreen({ onLogout, onBack, onOpenBandProfile, onOpenSetlist, onOpenHelp, bands = [] }) {
   const { colors } = useTheme();
   const { t, language } = useLanguage();
+  const [showProfileHelp, setShowProfileHelp] = useState(false);
   const getInterestLevelLabel = (opt) => {
     switch (opt) {
       case 'Hobbie': return t('proposalHobby') || 'Hobbie';
@@ -3749,47 +3751,55 @@ export default function ProfileScreen({ onLogout, onBack, onOpenBandProfile, onO
             <View />
           )}
 
-          {/* Botões padronizados circulares: Editar Perfil, Ver Página Pública, Exit */}
+          {/* Botões padronizados circulares: Ajuda (?), Editar Perfil, Ver Página Pública, Exit */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <HelpIconButton
+              onPress={() => (onOpenHelp ? onOpenHelp() : setShowProfileHelp(true))}
+              style={{ width: 36, height: 36, borderRadius: 18 }}
+            />
             {/* Editar Perfil */}
-            <Pressable
-              onPress={openEditProfileModal}
-              style={({ pressed }) => [{
-                width: 36,
-                height: 36,
-                borderRadius: 18,
-                backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
-                borderWidth: 1,
-                borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)',
-                justifyContent: 'center',
-                alignItems: 'center',
-                opacity: pressed ? 0.7 : 1
-              }]}
-              hitSlop={8}
-              accessibilityLabel={t('editProfile') || 'Editar Perfil'}
-            >
-              <Ionicons name="pencil" size={16} color={colors.primary} />
-            </Pressable>
+            <TourSpot id="prof_edit">
+              <Pressable
+                onPress={openEditProfileModal}
+                style={({ pressed }) => [{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 18,
+                  backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
+                  borderWidth: 1,
+                  borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  opacity: pressed ? 0.7 : 1
+                }]}
+                hitSlop={8}
+                accessibilityLabel={t('editProfile') || 'Editar Perfil'}
+              >
+                <Ionicons name="pencil" size={16} color={colors.primary} />
+              </Pressable>
+            </TourSpot>
 
             {/* Ver Página Pública */}
-            <Pressable 
-              onPress={handleOpenMyPublicPage}
-              style={({ pressed }) => [{
-                width: 36,
-                height: 36,
-                borderRadius: 18,
-                backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
-                borderWidth: 1,
-                borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)',
-                justifyContent: 'center',
-                alignItems: 'center',
-                opacity: pressed ? 0.7 : 1
-              }]}
-              hitSlop={8}
-              accessibilityLabel={t('viewPublicPage') || 'Ver Página Pública'}
-            >
-              <Ionicons name="globe-outline" size={17} color={colors.primary} />
-            </Pressable>
+            <TourSpot id="prof_public">
+              <Pressable 
+                onPress={handleOpenMyPublicPage}
+                style={({ pressed }) => [{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 18,
+                  backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
+                  borderWidth: 1,
+                  borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  opacity: pressed ? 0.7 : 1
+                }]}
+                hitSlop={8}
+                accessibilityLabel={t('viewPublicPage') || 'Ver Página Pública'}
+              >
+                <Ionicons name="globe-outline" size={17} color={colors.primary} />
+              </Pressable>
+            </TourSpot>
 
             {/* Exit / Sair */}
             <Pressable 
@@ -3812,7 +3822,7 @@ export default function ProfileScreen({ onLogout, onBack, onOpenBandProfile, onO
             </Pressable>
           </View>
         </View>
-        <View style={styles.headerTop}>
+        <TourSpot id="prof_identity" style={styles.headerTop}>
           <Pressable onPress={pickProfileImage}>
             {profileImage ? (
               <Image source={{ uri: profileImage }} style={styles.avatar} />
@@ -3879,10 +3889,10 @@ export default function ProfileScreen({ onLogout, onBack, onOpenBandProfile, onO
               </View>
             ) : null}
           </View>
-        </View>
+        </TourSpot>
 
         {/* ── ABAS DE OPÇÕES COM DEGRADÊ CINTILANTE ── */}
-        <View style={styles.tabBar}>
+        <TourSpot id="prof_tabs" style={styles.tabBar}>
           {[
             { id: 'bio', type: 'ion', icon: 'document-text', iconOutline: 'document-text-outline', label: t('bioTab') || 'Bio' },
             { id: 'skills', type: 'ion', icon: 'flash', iconOutline: 'flash-outline', label: t('skillsTab') || 'Habilidades' },
@@ -3914,7 +3924,7 @@ export default function ProfileScreen({ onLogout, onBack, onOpenBandProfile, onO
               </Pressable>
             );
           })}
-        </View>
+        </TourSpot>
       </View>
 
       {/* ── CONTEÚDO DAS ABAS COM TRANSIÇÃO SUAVE E GESTO DE ARRASTAR ── */}
@@ -4689,6 +4699,12 @@ export default function ProfileScreen({ onLogout, onBack, onOpenBandProfile, onO
         }}
         onOpenBandProfile={onOpenBandProfile}
         onOpenSetlist={onOpenSetlist}
+      />
+
+      <ContextualHelpModal
+        visible={showProfileHelp}
+        topic="profile"
+        onClose={() => setShowProfileHelp(false)}
       />
     </View>
   );

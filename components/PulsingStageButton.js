@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Easing,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../hooks/useTheme';
 import { useLanguage } from '../hooks/useLanguage';
@@ -23,118 +24,127 @@ export default function PulsingStageButton({
 }) {
   const { colors } = useTheme();
   const { t } = useLanguage();
-  const btnColor = color || colors.primary;
+  const btnColor = color || colors.primary || '#0ea5e9';
+  const secondaryAccent =
+    colors.secondary && colors.secondary.toLowerCase() !== btnColor.toLowerCase()
+      ? colors.secondary
+      : '#a855f7';
 
-  // Animação 1: Anel Externo Principal (Expansão até 1.8x)
-  const pulseScale1 = useRef(new Animated.Value(1)).current;
-  const pulseOpacity1 = useRef(new Animated.Value(0.8)).current;
-
-  // Animação 2: Anel Secundário Interno (Ripples de Radar)
-  const pulseScale2 = useRef(new Animated.Value(1)).current;
-  const pulseOpacity2 = useRef(new Animated.Value(0.6)).current;
+  // Continuous shimmering sweep ("degradê cintilante") across the button
+  const shimmerAnim = useRef(new Animated.Value(0)).current;
+  // Smooth luminous halo glow around the button
+  const glowAnim = useRef(new Animated.Value(0.45)).current;
 
   useEffect(() => {
-    const loop1 = Animated.loop(
-      Animated.parallel([
-        Animated.timing(pulseScale1, {
-          toValue: variant === 'icon' ? 1.8 : 1.55,
-          duration: 1600,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseOpacity1, {
-          toValue: 0,
-          duration: 1600,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-
-    const loop2 = Animated.loop(
+    shimmerAnim.setValue(0);
+    const shimmerLoop = Animated.loop(
       Animated.sequence([
-        Animated.delay(400),
-        Animated.parallel([
-          Animated.timing(pulseScale2, {
-            toValue: variant === 'icon' ? 1.45 : 1.3,
-            duration: 1400,
-            easing: Easing.out(Easing.ease),
-            useNativeDriver: true,
-          }),
-          Animated.timing(pulseOpacity2, {
-            toValue: 0,
-            duration: 1400,
-            easing: Easing.out(Easing.ease),
-            useNativeDriver: true,
-          }),
-        ]),
+        Animated.timing(shimmerAnim, {
+          toValue: 1,
+          duration: 1550,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true,
+        }),
+        Animated.delay(550),
       ])
     );
 
-    loop1.start();
-    loop2.start();
+    const glowLoop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(glowAnim, {
+          toValue: 0.95,
+          duration: 950,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(glowAnim, {
+          toValue: 0.4,
+          duration: 950,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+      ])
+    );
+
+    shimmerLoop.start();
+    glowLoop.start();
 
     return () => {
-      loop1.stop();
-      loop2.stop();
+      shimmerLoop.stop();
+      glowLoop.stop();
     };
-  }, [variant]);
+  }, []);
 
   if (variant === 'icon') {
+    const iconShimmerX = shimmerAnim.interpolate({
+      inputRange: [0, 1],
+      outputRange: [-46, 54],
+    });
+
     return (
       <View style={[{ width: 38, height: 38, alignItems: 'center', justifyContent: 'center' }, style]}>
-        {/* Anel 1 Pulsante Externo */}
+        {/* Luminous outer glow ring */}
         <Animated.View
+          pointerEvents="none"
           style={{
             position: 'absolute',
-            width: 38,
-            height: 38,
-            borderRadius: 19,
-            backgroundColor: btnColor + '45',
-            borderColor: btnColor + 'B0',
-            borderWidth: 2,
-            transform: [{ scale: pulseScale1 }],
-            opacity: pulseOpacity1,
+            width: 42,
+            height: 42,
+            borderRadius: 21,
+            borderWidth: 1.8,
+            borderColor: '#ffffff',
+            backgroundColor: btnColor + '38',
+            opacity: glowAnim,
           }}
         />
 
-        {/* Anel 2 Pulsante Interno */}
-        <Animated.View
-          style={{
-            position: 'absolute',
-            width: 38,
-            height: 38,
-            borderRadius: 19,
-            backgroundColor: btnColor + '30',
-            borderColor: btnColor + '80',
-            borderWidth: 1.5,
-            transform: [{ scale: pulseScale2 }],
-            opacity: pulseOpacity2,
-          }}
-        />
-
-        {/* Botão Principal */}
         <Pressable
+          onPress={onPress}
+          hitSlop={6}
           style={({ pressed }) => [
             {
               width: 38,
               height: 38,
               borderRadius: 19,
-              backgroundColor: btnColor,
-              alignItems: 'center',
-              justifyContent: 'center',
-              transform: [{ scale: pressed ? 0.90 : 1 }],
+              overflow: 'hidden',
+              transform: [{ scale: pressed ? 0.91 : 1 }],
+              elevation: 6,
               shadowColor: btnColor,
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.6,
-              shadowRadius: 6,
-              elevation: 5,
+              shadowOffset: { width: 0, height: 3 },
+              shadowOpacity: 0.65,
+              shadowRadius: 7,
             },
           ]}
-          onPress={onPress}
-          hitSlop={6}
         >
-          <Ionicons name={iconName === 'mic' ? 'mic' : 'play'} size={20} color="#ffffff" />
+          <LinearGradient
+            colors={[btnColor, secondaryAccent, btnColor]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.iconGradientFill}
+          >
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.shimmerBandIcon,
+                {
+                  transform: [{ translateX: iconShimmerX }, { rotate: '22deg' }],
+                },
+              ]}
+            >
+              <LinearGradient
+                colors={[
+                  'rgba(255,255,255,0)',
+                  'rgba(255,255,255,0.52)',
+                  'rgba(255,255,255,0)',
+                ]}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={StyleSheet.absoluteFill}
+              />
+            </Animated.View>
+
+            <Ionicons name={iconName === 'mic' ? 'mic' : 'play'} size={19} color="#ffffff" />
+          </LinearGradient>
         </Pressable>
       </View>
     );
@@ -142,64 +152,85 @@ export default function PulsingStageButton({
 
   const buttonLabel = label || t('startStageBtn');
   const iconSize = size === 'small' ? 14 : size === 'large' ? 20 : 16;
-  const paddingVertical = size === 'small' ? 6 : size === 'large' ? 14 : 10;
+  const paddingVertical = size === 'small' ? 7 : size === 'large' ? 14 : 10;
   const paddingHorizontal = size === 'small' ? 14 : size === 'large' ? 26 : 18;
-  const fontSize = size === 'small' ? 11 : size === 'large' ? 15 : 13;
+  const fontSize = size === 'small' ? 11.5 : size === 'large' ? 15 : 13;
+
+  const pillShimmerX = shimmerAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-95, 165],
+  });
 
   return (
     <View style={[styles.outerWrapper, style]}>
-      {/* Anel 1 Pulsante Externo */}
+      {/* Uniform glowing outer aura around the entire pill (no faint dot on top) */}
       <Animated.View
+        pointerEvents="none"
         style={[
-          styles.pulseRing,
+          styles.glowHaloPill,
           {
-            backgroundColor: btnColor + '40',
-            borderColor: btnColor + '99',
-            borderRadius: 30,
-            borderWidth: 2,
-            transform: [{ scale: pulseScale1 }],
-            opacity: pulseOpacity1,
+            backgroundColor: btnColor + '36',
+            borderColor: secondaryAccent + 'CC',
+            opacity: glowAnim,
           },
         ]}
       />
 
-      {/* Anel 2 Pulsante Interno */}
-      <Animated.View
-        style={[
-          styles.pulseRing,
-          {
-            backgroundColor: btnColor + '25',
-            borderColor: btnColor + '70',
-            borderRadius: 30,
-            borderWidth: 1.5,
-            transform: [{ scale: pulseScale2 }],
-            opacity: pulseOpacity2,
-          },
-        ]}
-      />
-
-      {/* Botão Principal */}
       <Pressable
+        onPress={onPress}
         style={({ pressed }) => [
-          styles.button,
+          styles.buttonPressable,
           {
-            backgroundColor: btnColor,
-            paddingVertical,
-            paddingHorizontal,
             transform: [{ scale: pressed ? 0.95 : 1 }],
             shadowColor: btnColor,
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.5,
-            shadowRadius: 10,
-            elevation: 6,
           },
         ]}
-        onPress={onPress}
       >
-        <Ionicons name={iconName === 'mic' ? 'mic' : 'play'} size={iconSize} color="#ffffff" style={{ marginRight: 6 }} />
-        <Text style={[styles.buttonText, { fontSize }, textStyle]}>
-          {buttonLabel}
-        </Text>
+        <LinearGradient
+          colors={[btnColor, secondaryAccent, btnColor]}
+          locations={[0, 0.55, 1]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[
+            styles.buttonGradient,
+            {
+              paddingVertical,
+              paddingHorizontal,
+            },
+          ]}
+        >
+          {/* Shimmering diagonal light sheen ("degradê cintilante") */}
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.shimmerBandPill,
+              {
+                transform: [{ translateX: pillShimmerX }, { rotate: '22deg' }],
+              },
+            ]}
+          >
+            <LinearGradient
+              colors={[
+                'rgba(255,255,255,0)',
+                'rgba(255,255,255,0.48)',
+                'rgba(255,255,255,0)',
+              ]}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+              style={StyleSheet.absoluteFill}
+            />
+          </Animated.View>
+
+          <Ionicons
+            name={iconName === 'mic' ? 'mic' : 'play'}
+            size={iconSize}
+            color="#ffffff"
+            style={styles.buttonIcon}
+          />
+          <Text style={[styles.buttonText, { fontSize }, textStyle]} numberOfLines={1}>
+            {buttonLabel}
+          </Text>
+        </LinearGradient>
       </Pressable>
     </View>
   );
@@ -207,24 +238,72 @@ export default function PulsingStageButton({
 
 const styles = StyleSheet.create({
   outerWrapper: {
+    position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 4,
+    marginVertical: 2,
   },
-  pulseRing: {
-    ...StyleSheet.absoluteFillObject,
+  glowHaloPill: {
+    position: 'absolute',
+    top: -2.5,
+    bottom: -2.5,
+    left: -2.5,
+    right: -2.5,
+    borderRadius: 26,
+    borderWidth: 1.5,
   },
-  button: {
+  buttonPressable: {
+    borderRadius: 24,
+    overflow: 'hidden',
+    borderWidth: 1.2,
+    borderColor: 'rgba(255,255,255,0.52)',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.55,
+    shadowRadius: 10,
+    elevation: 6,
+  },
+  buttonGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 24,
-    zIndex: 2,
+    overflow: 'hidden',
+  },
+  iconGradientFill: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 19,
+    borderWidth: 1.2,
+    borderColor: 'rgba(255,255,255,0.48)',
+    overflow: 'hidden',
+  },
+  shimmerBandPill: {
+    position: 'absolute',
+    top: -18,
+    bottom: -18,
+    width: 44,
+  },
+  shimmerBandIcon: {
+    position: 'absolute',
+    top: -14,
+    bottom: -14,
+    width: 24,
+  },
+  buttonIcon: {
+    marginRight: 5,
+    textShadowColor: 'rgba(0,0,0,0.35)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
   buttonText: {
     color: '#ffffff',
     fontWeight: '900',
     letterSpacing: 0.8,
     includeFontPadding: false,
+    textTransform: 'uppercase',
+    textShadowColor: 'rgba(0,0,0,0.32)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
 });

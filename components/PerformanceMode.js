@@ -93,6 +93,67 @@ function MarqueeText({ text, style }) {
   );
 }
 
+const DEVICE_SONG_VIEWS_STORAGE_KEY = 'stage_mode_device_song_views_v1';
+const STAGE_VIEW_ORDER = ['lyrics', 'chords', 'tabs'];
+const STAGE_VIEW_META = {
+  lyrics: { key: 'lyrics', label: 'L', color: '#3b82f6' },
+  chords: { key: 'chords', label: 'C', color: '#10b981' },
+  tabs: { key: 'tabs', label: 'T', color: '#8b5cf6' },
+};
+
+const getDeviceSongPrefKey = (song) => {
+  if (!song || song.id === -1 || song.id === -2) return null;
+  const normName = String(song.name || '').trim().toLowerCase();
+  const normBand = String(song.originalBand || '').trim().toLowerCase();
+  if (normName) {
+    return `s_${normName}__${normBand}`;
+  }
+  if (song.cloudSongId) return `cloud_${song.cloudSongId}`;
+  return `id_${song.id}`;
+};
+
+const getAvailableViewsForSong = (song) => {
+  if (!song || song.id === -1 || song.id === -2) return [];
+  const list = [];
+  if (song.lyrics && song.lyrics.trim()) list.push('lyrics');
+  if (song.chords && song.chords.trim()) list.push('chords');
+  if (song.tabs && song.tabs.trim()) list.push('tabs');
+  return list;
+};
+
+const resolveEffectiveSongView = (song, overridesMap, globalDefault) => {
+  if (!song || song.id === -1 || song.id === -2) return 'lyrics';
+  const available = getAvailableViewsForSong(song);
+  const prefKey = getDeviceSongPrefKey(song);
+  const personalOverride = prefKey && overridesMap ? overridesMap[prefKey] : null;
+
+  if (available.length === 0) {
+    return personalOverride || song.stageInitialTab || globalDefault || song.defaultView || 'chords';
+  }
+
+  // Se a música só tem uma aba cadastrada (ex: só Tablatura), abre sempre nela para nunca abrir em branco
+  if (available.length === 1) {
+    return available[0];
+  }
+
+  const candidates = [
+    personalOverride,
+    song.stageInitialTab,
+    globalDefault,
+    song.defaultView,
+    'chords',
+    'lyrics',
+    'tabs',
+  ].filter(Boolean);
+
+  for (const cand of candidates) {
+    if (available.includes(cand)) {
+      return cand;
+    }
+  }
+  return available[0];
+};
+
 export default function PerformanceMode({ 
   visible, 
   onClose, 
@@ -109,37 +170,110 @@ export default function PerformanceMode({
   const [fontSize, setFontSize] = useState(14); // Menor fonte por padrão
   const [activeView, setActiveView] = useState('lyrics');
   const [stageDefaultView, setStageDefaultView] = useState('lyrics');
+  // Mapa salvo EXCLUSIVAMENTE neste aparelho (AsyncStorage local) para cada músico ter sua preferência por música
+  const [deviceSongViews, setDeviceSongViews] = useState({});
   const [showLinks, setShowLinks] = useState(false);
   const [showSongList, setShowSongList] = useState(false);
 
-  // Carregar visualização padrão do modo palco persistida
+  // Carregar visualização padrão global e preferências individuais por música salvas neste aparelho
   useEffect(() => {
-    const loadDefaultView = async () => {
+    const loadDeviceStagePrefs = async () => {
       try {
-        const saved = await AsyncStorage.getItem('stage_mode_default_view');
-        if (saved && (saved === 'lyrics' || saved === 'chords' || saved === 'tabs')) {
-          setStageDefaultView(saved);
+        const [savedDefault, savedPerSongRaw] = await Promise.all([
+          AsyncStorage.getItem('stage_mode_default_view'),
+          AsyncStorage.getItem(DEVICE_SONG_VIEWS_STORAGE_KEY),
+        ]);
+        if (savedDefault && STAGE_VIEW_ORDER.includes(savedDefault)) {
+          setStageDefaultView(savedDefault);
+        }
+        if (savedPerSongRaw) {
+          const parsed = JSON.parse(savedPerSongRaw);
+          if (parsed && typeof parsed === 'object') {
+            setDeviceSongViews(parsed);
+          }
         }
       } catch (e) {
-        console.warn('Erro ao carregar visualização padrão do modo palco:', e);
+        console.warn('Erro ao carregar preferências locais do modo palco:', e);
       }
     };
-    loadDefaultView();
+    loadDeviceStagePrefs();
   }, []);
 
+  const persistDeviceSongViews = async (nextMap) => {
+    setDeviceSongViews(nextMap);
+    try {
+      await AsyncStorage.setItem(DEVICE_SONG_VIEWS_STORAGE_KEY, JSON.stringify(nextMap));
+    } catch (e) {
+      console.warn('Erro ao salvar preferência individual da música no aparelho:', e);
+    }
+  };
+
+  // Topo (3 círculos L / C / T): muda o padrão para TODAS as músicas deste aparelho
   const handleSelectStageDefaultView = async (viewType) => {
     setStageDefaultView(viewType);
+    const updatedMap = { ...deviceSongViews };
+    (setlist?.songs || []).forEach((s) => {
+      const k = getDeviceSongPrefKey(s);
+      if (k && updatedMap[k]) {
+        delete updatedMap[k];
+      }
+    });
+    setDeviceSongViews(updatedMap);
+
     try {
-      await AsyncStorage.setItem('stage_mode_default_view', viewType);
+      await Promise.all([
+        AsyncStorage.setItem('stage_mode_default_view', viewType),
+        AsyncStorage.setItem(DEVICE_SONG_VIEWS_STORAGE_KEY, JSON.stringify(updatedMap)),
+      ]);
     } catch (e) {
       console.warn('Erro ao salvar visualização padrão do modo palco:', e);
     }
+
     if (currentSong && currentSong.id !== -1 && currentSong.id !== -2) {
-      const hasTarget = (viewType === 'lyrics' && currentSong.lyrics?.trim()) ||
-                        (viewType === 'chords' && currentSong.chords?.trim()) ||
-                        (viewType === 'tabs' && currentSong.tabs?.trim());
-      if (hasTarget) {
-        setActiveView(viewType);
+      setActiveView(resolveEffectiveSongView(currentSong, updatedMap, viewType));
+    }
+  };
+
+  // Círculo único na direita de cada card na lista: alterna a aba individual desta música APENAS neste aparelho
+  const handleCycleSongPersonalView = (song, idx) => {
+    if (!song || song.id === -1 || song.id === -2) return;
+    const available = getAvailableViewsForSong(song);
+    const cyclePool =
+      available.length > 0
+        ? STAGE_VIEW_ORDER.filter((v) => available.includes(v))
+        : STAGE_VIEW_ORDER;
+
+    if (cyclePool.length <= 1) {
+      // Só existe 1 aba preenchida nesta música — mantém nela para nunca abrir em branco
+      return;
+    }
+
+    const currentEffective = resolveEffectiveSongView(song, deviceSongViews, stageDefaultView);
+    const curPos = cyclePool.indexOf(currentEffective);
+    const nextView = cyclePool[(curPos + 1) % cyclePool.length];
+    const prefKey = getDeviceSongPrefKey(song);
+    if (!prefKey) return;
+
+    const nextMap = {
+      ...deviceSongViews,
+      [prefKey]: nextView,
+    };
+    persistDeviceSongViews(nextMap);
+
+    if (idx === activeIndex) {
+      setActiveView(nextView);
+    }
+  };
+
+  const handleManualSelectActiveSongView = (viewKey) => {
+    setActiveView(viewKey);
+    if (currentSong && currentSong.id !== -1 && currentSong.id !== -2) {
+      const prefKey = getDeviceSongPrefKey(currentSong);
+      if (prefKey) {
+        persistDeviceSongViews({
+          ...deviceSongViews,
+          [prefKey]: viewKey,
+        });
       }
     }
   };
@@ -242,7 +376,7 @@ export default function PerformanceMode({
     };
   }, [visible, showSongList, currentScrollSpeed, currentSong]);
 
-  // Efeito para resetar a posição de rolagem e carregar a velocidade e visualização padrão
+  // Efeito para resetar a posição de rolagem e carregar a velocidade ao trocar de música
   useEffect(() => {
     if (visible && currentSong) {
       scrollY.current = 0;
@@ -255,30 +389,15 @@ export default function PerformanceMode({
         setCurrentScrollSpeed(currentSong.scrollSpeed || 'none');
       }
       setShowLinks(false);
-
-      // Aplica a visualização padrão do modo palco (com fallback inteligente conforme disponibilidade)
-      const targetPreference = stageDefaultView || currentSong.defaultView || 'lyrics';
-      const hasLyrics = !!currentSong.lyrics?.trim();
-      const hasChords = !!currentSong.chords?.trim();
-      const hasTabs = !!currentSong.tabs?.trim();
-
-      if (targetPreference === 'chords' && hasChords) {
-        setActiveView('chords');
-      } else if (targetPreference === 'lyrics' && hasLyrics) {
-        setActiveView('lyrics');
-      } else if (targetPreference === 'tabs' && hasTabs) {
-        setActiveView('tabs');
-      } else if (hasChords) {
-        setActiveView('chords');
-      } else if (hasLyrics) {
-        setActiveView('lyrics');
-      } else if (hasTabs) {
-        setActiveView('tabs');
-      } else {
-        setActiveView(targetPreference);
-      }
     }
-  }, [visible, activeIndex, currentSong, stageDefaultView]);
+  }, [visible, activeIndex, currentSong]);
+
+  // Aplica a preferência individual salva neste aparelho (ou o padrão global do músico), com fallback inteligente para abas preenchidas
+  useEffect(() => {
+    if (visible && currentSong && currentSong.id !== -1 && currentSong.id !== -2) {
+      setActiveView(resolveEffectiveSongView(currentSong, deviceSongViews, stageDefaultView));
+    }
+  }, [visible, activeIndex, currentSong, stageDefaultView, deviceSongViews]);
 
   useEffect(() => {
     if (!visible) {
@@ -353,7 +472,7 @@ export default function PerformanceMode({
                     (showSongList || !tab.hasContent) && { opacity: 0.15 },
                     pressed && !showSongList && tab.hasContent && { opacity: 0.8 }
                   ]}
-                  onPress={() => setActiveView(tab.key)}
+                  onPress={() => handleManualSelectActiveSongView(tab.key)}
                 >
                   <Ionicons 
                     name={activeView === tab.key ? tab.iconActive : tab.icon} 
@@ -738,29 +857,21 @@ export default function PerformanceMode({
                       </View>
                     ) : (
                       <View style={{ flex: 1 }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                          <Text 
-                            style={{
-                              fontSize: 13.5,
-                              fontWeight: '800',
-                              color: colors.text,
-                              flex: 1,
-                            }}
-                            numberOfLines={1}
-                          >
-                            {song.name}
-                            {song.originalBand ? (
-                              <Text style={{ fontSize: 12, fontWeight: '600', color: colors.textMuted }}>
-                                {` (${song.originalBand})`}
-                              </Text>
-                            ) : null}
-                          </Text>
-                          <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center', marginLeft: 8 }}>
-                            <View style={[styles.contentDotMini, { backgroundColor: (song.lyrics && song.lyrics.trim()) ? '#3b82f6' : (isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)') }]} />
-                            <View style={[styles.contentDotMini, { backgroundColor: (song.chords && song.chords.trim()) ? '#10b981' : (isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)') }]} />
-                            <View style={[styles.contentDotMini, { backgroundColor: (song.tabs && song.tabs.trim()) ? '#8b5cf6' : (isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)') }]} />
-                          </View>
-                        </View>
+                        <Text 
+                          style={{
+                            fontSize: 13.5,
+                            fontWeight: '800',
+                            color: colors.text,
+                          }}
+                          numberOfLines={1}
+                        >
+                          {song.name}
+                          {song.originalBand ? (
+                            <Text style={{ fontSize: 12, fontWeight: '600', color: colors.textMuted }}>
+                              {` (${song.originalBand})`}
+                            </Text>
+                          ) : null}
+                        </Text>
                         {song.rehearsalNotes ? (
                           <Text style={{
                             fontSize: 10.5,
@@ -775,8 +886,95 @@ export default function PerformanceMode({
                     )}
                   </Pressable>
 
-                  {isActive && (
-                    <Ionicons name="mic" size={16} color={colors.primary} style={{ marginLeft: 8 }} />
+                  {/* Bloco Simétrico à Direita: [ 🎤 Ativo ] -> [ 3 Pontinhos Verticais ] -> [ Círculo Seletor (L/C/T) ] */}
+                  {isPause || isNote ? (
+                    isActive ? (
+                      <Ionicons name="mic" size={15} color={colors.primary} style={{ marginLeft: 8 }} />
+                    ) : null
+                  ) : (
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 8, gap: 8 }}>
+                      {isActive && (
+                        <Ionicons name="mic" size={15} color={colors.primary} />
+                      )}
+
+                      {/* 3 Pontinhos Verticais (Azul = Letra, Verde = Cifra, Roxo = Tablatura) */}
+                      <View style={{ flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 3 }}>
+                        <View
+                          style={[
+                            styles.contentDotMini,
+                            {
+                              backgroundColor:
+                                song.lyrics && song.lyrics.trim()
+                                  ? '#3b82f6'
+                                  : isDark
+                                  ? 'rgba(255,255,255,0.12)'
+                                  : 'rgba(0,0,0,0.1)',
+                            },
+                          ]}
+                        />
+                        <View
+                          style={[
+                            styles.contentDotMini,
+                            {
+                              backgroundColor:
+                                song.chords && song.chords.trim()
+                                  ? '#10b981'
+                                  : isDark
+                                  ? 'rgba(255,255,255,0.12)'
+                                  : 'rgba(0,0,0,0.1)',
+                            },
+                          ]}
+                        />
+                        <View
+                          style={[
+                            styles.contentDotMini,
+                            {
+                              backgroundColor:
+                                song.tabs && song.tabs.trim()
+                                  ? '#8b5cf6'
+                                  : isDark
+                                  ? 'rgba(255,255,255,0.12)'
+                                  : 'rgba(0,0,0,0.1)',
+                            },
+                          ]}
+                        />
+                      </View>
+
+                      {/* Botão Circular Individual (L / C / T): alterna a aba desta música APENAS neste aparelho */}
+                      {(() => {
+                        const effectiveSongView = resolveEffectiveSongView(song, deviceSongViews, stageDefaultView);
+                        const viewMeta = STAGE_VIEW_META[effectiveSongView] || STAGE_VIEW_META.chords;
+                        const availableCount = getAvailableViewsForSong(song).length;
+                        const canCycle = availableCount !== 1;
+                        const prefKey = getDeviceSongPrefKey(song);
+                        const hasCustomOverride = Boolean(prefKey && deviceSongViews[prefKey]);
+
+                        return (
+                          <Pressable
+                            onPress={() => handleCycleSongPersonalView(song, idx)}
+                            hitSlop={{ top: 10, bottom: 10, left: 6, right: 8 }}
+                            style={({ pressed }) => [
+                              styles.stageDefaultCircleBtn,
+                              {
+                                backgroundColor: viewMeta.color,
+                                borderColor: hasCustomOverride
+                                  ? '#ffffff'
+                                  : canCycle
+                                  ? 'rgba(255,255,255,0.65)'
+                                  : 'rgba(255,255,255,0.28)',
+                                opacity: availableCount === 0 ? 0.35 : pressed && canCycle ? 0.75 : 1,
+                                transform: [{ scale: pressed && canCycle ? 0.92 : 1 }],
+                              },
+                              hasCustomOverride && styles.stageDefaultCircleSelected,
+                            ]}
+                          >
+                            <Text style={styles.stageDefaultCircleText}>
+                              {viewMeta.label}
+                            </Text>
+                          </Pressable>
+                        );
+                      })()}
+                    </View>
                   )}
                 </View>
               );

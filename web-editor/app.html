@@ -6246,6 +6246,363 @@
       cursor: grabbing;
       color: var(--cyan);
     }
+
+    /* =========================================================================
+       CLEAN FULL-WIDTH RESPONSIVE OPTIONS VIEW (#view-options)
+       ========================================================================= */
+    #view-options {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 18px 32px 44px 32px;
+      box-sizing: border-box;
+    }
+    .options-page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 6px 0 18px 0;
+      margin-bottom: 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .options-page-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .options-page-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #38bdf8;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+    .options-page-heading {
+      margin: 0;
+      font-size: 1.38rem;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .options-active-lang-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #38bdf8;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .options-bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+      width: 100%;
+      align-items: stretch;
+    }
+    .options-bento-card {
+      background: #1a2333;
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      box-sizing: border-box;
+      box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .options-bento-card:hover {
+      border-color: rgba(56, 189, 248, 0.22);
+    }
+    .opt-card-account { grid-column: span 6; }
+    .opt-card-language { grid-column: span 6; }
+    .opt-card-theme { grid-column: span 4; }
+    .opt-card-mobile { grid-column: span 4; }
+    .opt-card-about { grid-column: span 4; }
+
+    .options-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .options-card-head-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .options-card-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .options-card-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .options-card-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    /* Language 3-Tile Grid */
+    .options-lang-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+    }
+    .options-lang-card {
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
+      border-radius: 13px;
+      padding: 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.18s ease;
+      min-height: 58px;
+      box-sizing: border-box;
+    }
+    .options-lang-card:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+      background: rgba(15, 23, 42, 0.9);
+    }
+    .options-lang-card-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .options-lang-flag {
+      font-size: 1.45rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .options-lang-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .options-lang-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0ea5e9;
+      color: #ffffff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    /* Account Strip & Action Tiles */
+    .options-account-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 13px;
+      padding: 12px 14px;
+      min-height: 58px;
+      box-sizing: border-box;
+    }
+    .options-user-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .options-user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.95rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .options-user-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .options-user-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .options-user-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .options-action-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+    .options-tile-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #e2e8f0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      box-sizing: border-box;
+      min-height: 46px;
+      text-align: center;
+    }
+    .options-tile-btn:hover {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #ffffff;
+    }
+    .options-tile-btn.primary-accent {
+      background: rgba(14, 165, 233, 0.15);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #38bdf8;
+    }
+    .options-tile-btn.primary-accent:hover {
+      background: rgba(14, 165, 233, 0.25);
+      color: #ffffff;
+    }
+    .options-tile-btn.danger-accent {
+      color: #fb7185;
+      border-color: rgba(244, 63, 94, 0.28);
+      background: rgba(244, 63, 94, 0.08);
+    }
+    .options-tile-btn.danger-accent:hover {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(244, 63, 94, 0.5);
+      color: #ffe4e6;
+    }
+    .options-theme-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      min-height: 46px;
+      box-sizing: border-box;
+    }
+    .options-swatch-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .options-swatch-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    @media (max-width: 1220px) {
+      .opt-card-language { grid-column: span 12; order: 1; }
+      .opt-card-account { grid-column: span 6; order: 2; }
+      .opt-card-mobile { grid-column: span 6; order: 3; }
+      .opt-card-theme { grid-column: span 6; order: 4; }
+      .opt-card-about { grid-column: span 6; order: 5; }
+    }
+    @media (max-width: 960px) {
+      #view-options {
+        padding: 14px 18px 36px 18px;
+      }
+    }
+    @media (max-width: 760px) {
+      #view-options {
+        padding: 10px 12px 32px 12px;
+      }
+      .options-bento-grid {
+        gap: 14px;
+      }
+      .opt-card-language,
+      .opt-card-account,
+      .opt-card-mobile,
+      .opt-card-theme,
+      .opt-card-about {
+        grid-column: span 12;
+      }
+      .options-bento-card {
+        padding: 16px;
+        gap: 14px;
+      }
+    }
+    @media (max-width: 480px) {
+      .options-lang-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .options-lang-card {
+        min-height: 48px;
+        padding: 11px 14px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -7358,168 +7715,161 @@
       </section>
 
       <!-- ============================================================== -->
-      <!-- MAIN VIEW 6: OPÇÕES & CONFIGURAÇÕES (OPTIONS & SETTINGS)        -->
+      <!-- MAIN VIEW 6: OPÇÕES & CONFIGURAÇÕES (CLEAN FULL-WIDTH BENTO)    -->
       <!-- ============================================================== -->
-      <section class="main-view" id="view-options" style="padding: 24px 20px; max-width: 960px; margin: 0 auto; width: 100%;">
-        
-        <!-- OPTIONS HERO HEADER -->
-        <div style="background: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 28px 24px; margin-bottom: 24px; backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
-          <div style="display: flex; align-items: center; gap: 18px;">
-            <div style="width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(56, 189, 248, 0.08)); border: 1px solid rgba(56, 189, 248, 0.3); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(14, 165, 233, 0.15);">
-              <ion-icon name="settings-outline" style="font-size: 1.9rem; color: #38bdf8;"></ion-icon>
+      <section class="main-view" id="view-options">
+
+        <!-- MINIMAL PAGE HEADER -->
+        <div class="options-page-header">
+          <div class="options-page-title-wrap">
+            <div class="options-page-icon-box">
+              <ion-icon name="settings-outline"></ion-icon>
             </div>
-            <div>
-              <h1 style="margin: 0; font-size: 1.6rem; font-weight: 800; color: #fff; letter-spacing: -0.02em;" data-i18n="optionsTitle">Settings & Options</h1>
-              <p style="margin: 4px 0 0 0; font-size: 0.9rem; color: #94a3b8;" data-i18n="optionsSubtitle">Customize your preferences, language, and account on BandLink Web</p>
-            </div>
+            <h1 class="options-page-heading" data-i18n="optionsTitle">Options & Settings</h1>
           </div>
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.25); color: #38bdf8; font-size: 0.8rem; font-weight: 700;">
-              <span id="optionsActiveLangPill">English 🇺🇸</span>
-            </span>
-          </div>
+          <span class="options-active-lang-pill">
+            <ion-icon name="globe-outline" style="font-size: 0.95rem;"></ion-icon>
+            <span id="optionsActiveLangPill">English 🇺🇸</span>
+          </span>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- FULL-WIDTH 12-COLUMN RESPONSIVE BENTO GRID -->
+        <div class="options-bento-grid">
 
-          <!-- 1. IDIOMA / LANGUAGE CARD -->
-          <div style="background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);">
-            <div style="display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px;">
-              <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(56, 189, 248, 0.12); display: flex; align-items: center; justify-content: center; color: #38bdf8; flex-shrink: 0;">
-                <ion-icon name="globe-outline" style="font-size: 1.35rem;"></ion-icon>
+          <!-- 1. CONTA & SESSÃO (SPAN 6) -->
+          <div class="options-bento-card opt-card-account">
+            <div class="options-card-head">
+              <div class="options-card-head-left">
+                <div class="options-card-icon" style="background: rgba(16, 185, 129, 0.14); color: #34d399;">
+                  <ion-icon name="person-circle-outline"></ion-icon>
+                </div>
+                <h3 class="options-card-title" data-i18n="optionsAccountTitle">Account & Session</h3>
               </div>
-              <div>
-                <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #fff;" data-i18n="optionsLanguageTitle">Platform Language</h3>
-                <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: #94a3b8;" data-i18n="optionsLanguageDesc">Select the default language for the interface, forms, buttons, and notifications.</p>
-              </div>
+              <span class="options-card-chip" id="optionsAccountStatusBadge" style="background: rgba(148, 163, 184, 0.14); color: #94a3b8;">
+                <span data-i18n="optionsStatusGuest">Guest</span>
+              </span>
             </div>
 
-            <!-- LANGUAGE CARDS GRID (3 LANGUAGES: EN, PT, ES) -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;" id="optionsLanguageGrid">
-              
-              <!-- English (Default) -->
-              <div class="options-lang-card" id="langCard-en" onclick="setLanguage('en')" style="cursor: pointer; background: rgba(15, 23, 42, 0.7); border: 2px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 18px 16px; transition: all 0.2s ease; position: relative; display: flex; flex-direction: column; gap: 10px;">
-                <div style="display: flex; align-items: center; justify-content: space-between;">
-                  <div style="display: flex; align-items: center; gap: 12px;">
-                    <span style="font-size: 1.8rem; line-height: 1;">🇺🇸</span>
-                    <div>
-                      <div style="font-size: 1.05rem; font-weight: 800; color: #fff;">English</div>
-                      <div style="font-size: 0.75rem; color: #38bdf8; font-weight: 700;">Default • Standard</div>
-                    </div>
-                  </div>
-                  <div class="lang-check-icon" id="langCheck-en" style="width: 24px; height: 24px; border-radius: 50%; background: #0ea5e9; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">
-                    <ion-icon name="checkmark"></ion-icon>
-                  </div>
-                </div>
-                <div style="font-size: 0.8rem; color: #94a3b8;" data-i18n="optionsLangEnDesc">English (US) • International default</div>
-              </div>
-
-              <!-- Português -->
-              <div class="options-lang-card" id="langCard-pt" onclick="setLanguage('pt')" style="cursor: pointer; background: rgba(15, 23, 42, 0.7); border: 2px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 18px 16px; transition: all 0.2s ease; position: relative; display: flex; flex-direction: column; gap: 10px;">
-                <div style="display: flex; align-items: center; justify-content: space-between;">
-                  <div style="display: flex; align-items: center; gap: 12px;">
-                    <span style="font-size: 1.8rem; line-height: 1;">🇧🇷</span>
-                    <div>
-                      <div style="font-size: 1.05rem; font-weight: 800; color: #fff;">Português</div>
-                      <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 600;">Brasil</div>
-                    </div>
-                  </div>
-                  <div class="lang-check-icon" id="langCheck-pt" style="width: 24px; height: 24px; border-radius: 50%; background: #0ea5e9; color: #fff; display: none; align-items: center; justify-content: center; font-size: 0.9rem;">
-                    <ion-icon name="checkmark"></ion-icon>
-                  </div>
-                </div>
-                <div style="font-size: 0.8rem; color: #94a3b8;" data-i18n="optionsLangPtDesc">Português do Brasil • Configurações completas</div>
-              </div>
-
-              <!-- Español -->
-              <div class="options-lang-card" id="langCard-es" onclick="setLanguage('es')" style="cursor: pointer; background: rgba(15, 23, 42, 0.7); border: 2px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 18px 16px; transition: all 0.2s ease; position: relative; display: flex; flex-direction: column; gap: 10px;">
-                <div style="display: flex; align-items: center; justify-content: space-between;">
-                  <div style="display: flex; align-items: center; gap: 12px;">
-                    <span style="font-size: 1.8rem; line-height: 1;">🇪🇸</span>
-                    <div>
-                      <div style="font-size: 1.05rem; font-weight: 800; color: #fff;">Español</div>
-                      <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 600;">España / Latam</div>
-                    </div>
-                  </div>
-                  <div class="lang-check-icon" id="langCheck-es" style="width: 24px; height: 24px; border-radius: 50%; background: #0ea5e9; color: #fff; display: none; align-items: center; justify-content: center; font-size: 0.9rem;">
-                    <ion-icon name="checkmark"></ion-icon>
-                  </div>
-                </div>
-                <div style="font-size: 0.8rem; color: #94a3b8;" data-i18n="optionsLangEsDesc">Español • Interfaz y opciones</div>
-              </div>
-
+            <div class="options-account-body">
+              <div id="optionsAccountInfo" style="flex: 1; min-width: 180px;"></div>
+              <div id="optionsAccountAction" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;"></div>
             </div>
           </div>
 
-          <!-- 2. APARÊNCIA & TEMA -->
-          <div style="background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);">
-            <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
-              <div style="display: flex; align-items: flex-start; gap: 14px;">
-                <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(139, 92, 246, 0.15); display: flex; align-items: center; justify-content: center; color: #a78bfa; flex-shrink: 0;">
-                  <ion-icon name="color-palette-outline" style="font-size: 1.35rem;"></ion-icon>
+          <!-- 2. IDIOMA (SPAN 6) -->
+          <div class="options-bento-card opt-card-language">
+            <div class="options-card-head">
+              <div class="options-card-head-left">
+                <div class="options-card-icon" style="background: rgba(56, 189, 248, 0.14); color: #38bdf8;">
+                  <ion-icon name="language-outline"></ion-icon>
                 </div>
-                <div>
-                  <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #fff;" data-i18n="optionsThemeTitle">Appearance & Theme</h3>
-                  <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: #94a3b8;" data-i18n="optionsThemeDesc">Interface optimized for stage, studio, and low-light environments.</p>
+                <h3 class="options-card-title" data-i18n="optionsLanguageTitle">Language</h3>
+              </div>
+            </div>
+
+            <div class="options-lang-grid" id="optionsLanguageGrid">
+              <div class="options-lang-card" id="langCard-pt" onclick="setLanguage('pt')">
+                <div class="options-lang-card-left">
+                  <span class="options-lang-flag">🇧🇷</span>
+                  <span class="options-lang-name">Português</span>
+                </div>
+                <div class="options-lang-check" id="langCheck-pt">
+                  <ion-icon name="checkmark"></ion-icon>
                 </div>
               </div>
-              <div style="display: flex; align-items: center; gap: 10px; background: rgba(15, 23, 42, 0.6); padding: 8px 16px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.08);">
-                <ion-icon name="moon" style="color: #38bdf8; font-size: 1.1rem;"></ion-icon>
-                <span style="font-size: 0.88rem; font-weight: 700; color: #fff;" data-i18n="optionsThemeDark">Dark Theme (Cyber Stage)</span>
-                <span style="background: rgba(16, 185, 129, 0.2); color: #34d399; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 8px; margin-left: 6px;" data-i18n="optionsThemeActive">Active by Default</span>
+
+              <div class="options-lang-card" id="langCard-en" onclick="setLanguage('en')">
+                <div class="options-lang-card-left">
+                  <span class="options-lang-flag">🇺🇸</span>
+                  <span class="options-lang-name">English</span>
+                </div>
+                <div class="options-lang-check" id="langCheck-en">
+                  <ion-icon name="checkmark"></ion-icon>
+                </div>
+              </div>
+
+              <div class="options-lang-card" id="langCard-es" onclick="setLanguage('es')">
+                <div class="options-lang-card-left">
+                  <span class="options-lang-flag">🇪🇸</span>
+                  <span class="options-lang-name">Español</span>
+                </div>
+                <div class="options-lang-check" id="langCheck-es">
+                  <ion-icon name="checkmark"></ion-icon>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- 3. CONTA & SESSÃO -->
-          <div style="background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);">
-            <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
-              <div style="display: flex; align-items: flex-start; gap: 14px;">
-                <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(16, 185, 129, 0.15); display: flex; align-items: center; justify-content: center; color: #34d399; flex-shrink: 0;">
-                  <ion-icon name="person-circle-outline" style="font-size: 1.45rem;"></ion-icon>
+          <!-- 3. APARÊNCIA & TEMA (SPAN 4) -->
+          <div class="options-bento-card opt-card-theme">
+            <div class="options-card-head">
+              <div class="options-card-head-left">
+                <div class="options-card-icon" style="background: rgba(139, 92, 246, 0.16); color: #a78bfa;">
+                  <ion-icon name="color-palette-outline"></ion-icon>
                 </div>
-                <div>
-                  <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #fff;" data-i18n="optionsAccountTitle">Account & Session</h3>
-                  <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: #94a3b8;" data-i18n="optionsAccountDesc">Manage your connected account and synchronization status with the mobile app.</p>
-                  <div id="optionsAccountInfo" style="margin-top: 10px; font-size: 0.85rem; color: #cbd5e1;"></div>
-                </div>
+                <h3 class="options-card-title" data-i18n="optionsThemeTitle">Appearance & Theme</h3>
               </div>
-              <div id="optionsAccountAction"></div>
+              <span class="options-card-chip" style="background: rgba(16, 185, 129, 0.16); color: #34d399;" data-i18n="optionsThemeActive">Active</span>
+            </div>
+
+            <div class="options-theme-box">
+              <div style="display: flex; align-items: center; gap: 9px;">
+                <ion-icon name="moon" style="color: #38bdf8; font-size: 1.08rem;"></ion-icon>
+                <span style="font-size: 0.86rem; font-weight: 800; color: #f8fafc;" data-i18n="optionsThemeDark">Cyber Stage • Dark</span>
+              </div>
+              <div class="options-swatch-dots">
+                <span class="options-swatch-dot" style="background: #0f172a;"></span>
+                <span class="options-swatch-dot" style="background: #0ea5e9;"></span>
+                <span class="options-swatch-dot" style="background: #8b5cf6;"></span>
+              </div>
             </div>
           </div>
 
-          <!-- 4. APLICATIVO MOBILE & SINCRONIZAÇÃO -->
-          <div style="background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; padding: 24px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);">
-            <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
-              <div style="display: flex; align-items: flex-start; gap: 14px;">
-                <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(245, 158, 11, 0.15); display: flex; align-items: center; justify-content: center; color: #fbbf24; flex-shrink: 0;">
-                  <ion-icon name="phone-portrait-outline" style="font-size: 1.35rem;"></ion-icon>
+          <!-- 4. APP MOBILE & SYNC (SPAN 4) -->
+          <div class="options-bento-card opt-card-mobile">
+            <div class="options-card-head">
+              <div class="options-card-head-left">
+                <div class="options-card-icon" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">
+                  <ion-icon name="phone-portrait-outline"></ion-icon>
                 </div>
-                <div>
-                  <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #fff;" data-i18n="optionsAppTitle">Mobile App</h3>
-                  <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: #94a3b8;" data-i18n="optionsAppDesc">Sync your repertoire, setlists, lyrics, and chords with your phone or tablet on stage.</p>
-                  <div style="margin-top: 8px; display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 0.78rem; font-weight: 700; color: #10b981; background: rgba(16, 185, 129, 0.15); padding: 2px 8px; border-radius: 6px;" data-i18n="optionsAppAndroid">Available for Android</span>
-                  </div>
-                </div>
+                <h3 class="options-card-title" data-i18n="optionsAppTitle">Mobile App & Sync</h3>
               </div>
-              <button class="btn btn-outline" onclick="openCentralProfile(); switchProfileTab('agenda');" style="border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px;">
-                <ion-icon name="qr-code-outline" style="font-size: 1.2rem; color: var(--cyan);"></ion-icon>
-                <span data-i18n="syncWeb">Sync & QR</span>
-              </button>
+              <span class="options-card-chip" style="background: rgba(16, 185, 129, 0.15); color: #34d399;" data-i18n="optionsAppAndroid">Android</span>
+            </div>
+
+            <div class="options-action-pair">
+              <a href="https://play.google.com/store/apps/details?id=com.setlistbandmanager.com" target="_blank" rel="noopener" class="options-tile-btn">
+                <ion-icon name="logo-google-playstore" style="font-size: 1.05rem; color: #34d399;"></ion-icon>
+                <span data-i18n="optionsPlayStoreBtn">Google Play</span>
+              </a>
+              <a href="editor.html" class="options-tile-btn primary-accent">
+                <ion-icon name="qr-code-outline" style="font-size: 1.05rem;"></ion-icon>
+                <span data-i18n="optionsQrPinBtn">QR-PIN Editor</span>
+              </a>
             </div>
           </div>
 
-          <!-- 5. SOBRE / ABOUT -->
-          <div style="background: rgba(15, 23, 42, 0.5); border: 1px dashed rgba(255, 255, 255, 0.1); border-radius: 18px; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
-            <div>
-              <div style="font-size: 0.95rem; font-weight: 800; color: #fff;" data-i18n="optionsAboutTitle">About BandLink</div>
-              <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px;" data-i18n="optionsAboutVersion">Web Version 2.5 • Music Platform & Social Network for Musicians</div>
+          <!-- 5. SOBRE O BANDLINK (SPAN 4) -->
+          <div class="options-bento-card opt-card-about">
+            <div class="options-card-head">
+              <div class="options-card-head-left">
+                <div class="options-card-icon" style="background: rgba(56, 189, 248, 0.14); color: #38bdf8;">
+                  <ion-icon name="information-circle-outline"></ion-icon>
+                </div>
+                <h3 class="options-card-title" data-i18n="optionsAboutTitle">About BandLink</h3>
+              </div>
+              <span class="options-card-chip" style="background: rgba(56, 189, 248, 0.12); color: #38bdf8;" data-i18n="optionsAboutBadge">Web v2.5</span>
             </div>
-            <div style="display: flex; align-items: center; gap: 16px; font-size: 0.82rem;">
-              <a href="terms.html" target="_blank" style="color: #94a3b8; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#38bdf8'" onmouseout="this.style.color='#94a3b8'" data-i18n="optionsTerms">Terms of Use</a>
-              <span style="color: rgba(255,255,255,0.15);">•</span>
-              <a href="privacy.html" target="_blank" style="color: #94a3b8; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#38bdf8'" onmouseout="this.style.color='#94a3b8'" data-i18n="optionsPrivacy">Privacy Policy</a>
+
+            <div class="options-action-pair">
+              <a href="terms.html" target="_blank" rel="noopener" class="options-tile-btn">
+                <ion-icon name="document-text-outline" style="font-size: 1.05rem; color: #94a3b8;"></ion-icon>
+                <span data-i18n="optionsTerms">Terms of Use</span>
+              </a>
+              <a href="privacy.html" target="_blank" rel="noopener" class="options-tile-btn">
+                <ion-icon name="shield-checkmark-outline" style="font-size: 1.05rem; color: #94a3b8;"></ion-icon>
+                <span data-i18n="optionsPrivacy">Privacy Policy</span>
+              </a>
             </div>
           </div>
 
@@ -24061,30 +24411,63 @@
     // ==========================================
     function updateOptionsView() {
       updateOptionsLanguageUI();
-      
+
       const accountInfo = document.getElementById('optionsAccountInfo');
       const accountAction = document.getElementById('optionsAccountAction');
+      const statusBadge = document.getElementById('optionsAccountStatusBadge');
       if (accountInfo && accountAction) {
         if (currentUser) {
+          const dispName = currentUser.displayName || currentUser.username || 'Músico';
+          const initial = dispName.trim().charAt(0).toUpperCase() || 'M';
+          const avatarSrc = currentUser.avatarUrl || currentUser.photoUrl || currentUser.imageUri || '';
+          const avatarInner = avatarSrc
+            ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(dispName)}">`
+            : escapeHtml(initial);
+
+          if (statusBadge) {
+            statusBadge.style.background = 'rgba(16, 185, 129, 0.16)';
+            statusBadge.style.color = '#34d399';
+            statusBadge.innerHTML = `<span style="width:6px;height:6px;border-radius:50%;background:#34d399;display:inline-block;"></span><span>${typeof t === 'function' ? t('optionsStatusOnline', 'Connected') : 'Connected'}</span>`;
+          }
+
           accountInfo.innerHTML = `
-            <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px;">
-              <span style="font-weight: 700; color: #fff;">${escapeHtml(currentUser.displayName || currentUser.username)}</span>
-              <span style="color: #64748b;">(@${escapeHtml(currentUser.username)})</span>
+            <div class="options-user-strip">
+              <div class="options-user-avatar">${avatarInner}</div>
+              <div class="options-user-meta">
+                <div class="options-user-title-row">
+                  <span style="font-weight: 800; color: #ffffff; font-size: 0.92rem;">${escapeHtml(dispName)}</span>
+                  <span style="color: #38bdf8; font-size: 0.8rem; font-weight: 700;">@${escapeHtml(currentUser.username || '')}</span>
+                </div>
+                ${currentUser.email ? `<div style="font-size: 0.76rem; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(currentUser.email)}</div>` : ''}
+              </div>
             </div>
-            <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">${escapeHtml(currentUser.email || '')}</div>
           `;
           accountAction.innerHTML = `
-            <button class="btn btn-outline" onclick="logout()" style="border-radius: 12px; font-weight: 700; color: #f43f5e; border-color: rgba(244, 63, 94, 0.4); display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px;">
-              <ion-icon name="log-out-outline" style="font-size: 1.15rem;"></ion-icon>
+            <button class="options-tile-btn" onclick="openCentralProfile()" style="min-height: 38px; padding: 8px 13px;">
+              <ion-icon name="person-outline" style="font-size: 1rem; color: #38bdf8;"></ion-icon>
+              <span>${typeof t === 'function' ? t('optionsMyProfileBtn', 'My Profile') : 'My Profile'}</span>
+            </button>
+            <button class="options-tile-btn danger-accent" onclick="executeLogout()" style="min-height: 38px; padding: 8px 13px;">
+              <ion-icon name="log-out-outline" style="font-size: 1.05rem;"></ion-icon>
               <span>${typeof t === 'function' ? t('optionsLogoutBtn', 'Log Out') : 'Log Out'}</span>
             </button>
           `;
         } else {
-          accountInfo.innerHTML = `<span style="color: #94a3b8;">${typeof t === 'function' ? t('optionsNotLoggedIn', 'You are not currently logged in.') : 'You are not currently logged in.'}</span>`;
+          if (statusBadge) {
+            statusBadge.style.background = 'rgba(148, 163, 184, 0.14)';
+            statusBadge.style.color = '#94a3b8';
+            statusBadge.innerHTML = `<span>${typeof t === 'function' ? t('optionsStatusGuest', 'Guest') : 'Guest'}</span>`;
+          }
+          accountInfo.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <ion-icon name="cloud-offline-outline" style="font-size: 1.25rem; color: #64748b; flex-shrink: 0;"></ion-icon>
+              <span style="color: #94a3b8; font-size: 0.86rem; font-weight: 600;">${typeof t === 'function' ? t('optionsNotLoggedIn', 'No account connected') : 'No account connected'}</span>
+            </div>
+          `;
           accountAction.innerHTML = `
-            <button class="btn btn-primary" onclick="openLoginModal()" style="border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px;">
-              <ion-icon name="log-in-outline" style="font-size: 1.15rem;"></ion-icon>
-              <span>${typeof t === 'function' ? t('optionsLoginBtn', 'Log In / Register') : 'Log In / Register'}</span>
+            <button class="options-tile-btn primary-accent" onclick="openLoginModal()" style="min-height: 38px; padding: 8px 15px;">
+              <ion-icon name="log-in-outline" style="font-size: 1.05rem;"></ion-icon>
+              <span>${typeof t === 'function' ? t('optionsLoginBtn', 'Sign In / Register') : 'Sign In / Register'}</span>
             </button>
           `;
         }
@@ -24093,7 +24476,7 @@
 
     function updateOptionsLanguageUI() {
       const cur = (typeof window.i18n !== 'undefined' ? window.i18n.getCurrentLanguage() : (localStorage.getItem('bandlink_lang') || 'en'));
-      
+
       const pill = document.getElementById('optionsActiveLangPill');
       if (pill) {
         const flag = cur === 'pt' ? 'Português 🇧🇷' : cur === 'es' ? 'Español 🇪🇸' : 'English 🇺🇸';
@@ -24106,12 +24489,12 @@
         if (card && check) {
           if (code === cur) {
             card.style.borderColor = '#0ea5e9';
-            card.style.background = 'rgba(14, 165, 233, 0.1)';
-            card.style.boxShadow = '0 0 20px rgba(14, 165, 233, 0.2)';
+            card.style.background = 'rgba(14, 165, 233, 0.14)';
+            card.style.boxShadow = '0 0 18px rgba(14, 165, 233, 0.18)';
             check.style.display = 'flex';
           } else {
             card.style.borderColor = 'rgba(255, 255, 255, 0.08)';
-            card.style.background = 'rgba(15, 23, 42, 0.7)';
+            card.style.background = 'rgba(15, 23, 42, 0.65)';
             card.style.boxShadow = 'none';
             check.style.display = 'none';
           }

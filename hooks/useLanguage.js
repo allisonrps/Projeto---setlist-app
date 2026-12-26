@@ -127,6 +127,7 @@ const translations = {
     hideInactiveMembers: 'Ocultar Integrantes Inativos',
     showInactiveMembers: 'Exibir Integrantes Inativos',
     newEntry: 'Novo Lançamento',
+    entryShortBtn: 'Lançamento',
     editEntry: 'Editar Lançamento',
     noShowsForBand: 'Nenhum show cadastrado para esta banda ainda.',
     untitledShow: 'Show Sem Nome',
@@ -325,6 +326,7 @@ const translations = {
     emptyAgendaShareTitle: 'Agenda vazia',
     emptyAgendaShareAlert: 'Cadastre ao menos um show desta banda para compartilhar a agenda.',
     cachêLabel: 'Cachê',
+    cacheLabel: 'Cachê',
     notesLabel: 'OBSERVAÇÕES DO EVENTO',
     selectAll: 'Selecionar Todas',
     deselectAll: 'Desmarcar Todas',
@@ -751,7 +753,7 @@ const translations = {
     // Band Cash (Caixa da Banda)
     bandCash: 'Caixa',
     revenueLabel: 'Receita',
-    adjustBandCash: 'Ajustar Caixa da Banda',
+    adjustBandCash: 'Ajustar Caixa',
     bandCashSubtitle: 'Fundo de reserva disponível',
     bandCashBalanceLabel: 'Saldo do Caixa da Banda ($) *',
     bandCashHelp: 'Ao salvar, este valor se tornará o saldo oficial do fundo de reserva da banda.',
@@ -1398,6 +1400,7 @@ const translations = {
     hideInactiveMembers: 'Hide Inactive Members',
     showInactiveMembers: 'Show Inactive Members',
     newEntry: 'New Entry',
+    entryShortBtn: 'Entry',
     editEntry: 'Edit Entry',
     noShowsForBand: 'No shows registered for this band yet.',
     untitledShow: 'Untitled Show',
@@ -1596,6 +1599,7 @@ const translations = {
     emptyAgendaShareTitle: 'Empty Schedule',
     emptyAgendaShareAlert: 'Add at least one show for this band to share the schedule.',
     cachêLabel: 'Cachet',
+    cacheLabel: 'Cachet',
     notesLabel: 'EVENT NOTES',
     selectAll: 'Select All',
     deselectAll: 'Deselect All',
@@ -2022,7 +2026,7 @@ const translations = {
     // Band Cash (Caixa da Banda)
     bandCash: 'Cash',
     revenueLabel: 'Revenue',
-    adjustBandCash: 'Adjust Band Cash',
+    adjustBandCash: 'Adjust Cash',
     bandCashSubtitle: 'Available reserve fund',
     bandCashBalanceLabel: 'Band Cash Balance ($) *',
     bandCashHelp: 'Upon saving, this value will become the official reserve balance for the band.',
@@ -2669,6 +2673,7 @@ const translations = {
     hideInactiveMembers: 'Ocultar Integrantes Inactivos',
     showInactiveMembers: 'Mostrar Integrantes Inactivos',
     newEntry: 'Nuevo Registro',
+    entryShortBtn: 'Registro',
     editEntry: 'Editar Registro',
     noShowsForBand: 'Ningún show registrado para esta banda aún.',
     untitledShow: 'Show Sin Nombre',
@@ -2867,6 +2872,7 @@ const translations = {
     emptyAgendaShareTitle: 'Agenda vacía',
     emptyAgendaShareAlert: 'Registra al menos un show de esta banda para compartir la agenda.',
     cachêLabel: 'Pago',
+    cacheLabel: 'Caché / Pago',
     notesLabel: 'NOTAS DEL EVENTO',
     selectAll: 'Seleccionar Todas',
     deselectAll: 'Desmarcar Todas',
@@ -3293,7 +3299,7 @@ const translations = {
     // Band Cash (Caixa da Banda)
     bandCash: 'Caja',
     revenueLabel: 'Ingresos',
-    adjustBandCash: 'Ajustar Caja de la Banda',
+    adjustBandCash: 'Ajustar Caja',
     bandCashSubtitle: 'Fondo de reserva disponible',
     bandCashBalanceLabel: 'Saldo de Caja de la Banda ($) *',
     bandCashHelp: 'Al guardar, este valor se convertirá en el saldo oficial del fondo de reserva de la banda.',
@@ -3817,27 +3823,43 @@ const translations = {
 
 const LanguageContext = createContext();
 
+function detectDeviceLanguage() {
+  try {
+    const loc = String((typeof Intl !== 'undefined' && Intl.DateTimeFormat().resolvedOptions().locale) || '').toLowerCase();
+    if (loc.startsWith('pt')) return 'pt';
+    if (loc.startsWith('es')) return 'es';
+  } catch (e) {}
+  return 'en';
+}
+
 export function LanguageProvider({ children }) {
-  const [language, setLanguageState] = useState('en');
+  const [language, setLanguageState] = useState(detectDeviceLanguage());
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    async function loadLang() {
-      try {
-        const savedLang = await settingsService.getSetting('appLanguage', 'en');
+  const reloadStoredLanguage = async () => {
+    try {
+      const savedLang = await settingsService.getSetting('appLanguage', null);
+      if (savedLang && (savedLang === 'pt' || savedLang === 'en' || savedLang === 'es')) {
         setLanguageState(savedLang);
-      } catch (error) {
-        console.error('Error loading language setting:', error);
-      } finally {
-        setLoading(false);
+      } else {
+        setLanguageState(detectDeviceLanguage());
       }
+    } catch (error) {
+      setLanguageState(detectDeviceLanguage());
+    } finally {
+      setLoading(false);
     }
-    loadLang();
+  };
+
+  useEffect(() => {
+    reloadStoredLanguage();
   }, []);
 
   const setLanguage = async (lang) => {
     setLanguageState(lang);
-    await settingsService.setSetting('appLanguage', lang);
+    try {
+      await settingsService.setSetting('appLanguage', lang);
+    } catch (e) {}
   };
 
   const t = (key) => {
@@ -3850,6 +3872,7 @@ export function LanguageProvider({ children }) {
       value={{
         language,
         setLanguage,
+        reloadStoredLanguage,
         t,
         loading
       }}

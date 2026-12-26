@@ -25,6 +25,7 @@ import { bandService } from '../services/bandService';
 import { musiciansService } from '../services/musiciansService';
 import MusicianProfileModal from './MusicianProfileModal';
 import BandProfileModal from './BandProfileModal';
+import ContextualHelpModal, { HelpIconButton, TourSpot } from './ContextualHelpModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api } from '../services/api';
 
@@ -99,10 +100,11 @@ const calculateAge = (birthDateOrAge) => {
   return age > 0 && age < 120 ? age : null;
 };
 
-export default function NetworkScreen({ onOpenProfile, onLogout, onNavigateToProfile, isLoggedIn = true }) {
+export default function NetworkScreen({ onOpenProfile, onLogout, onNavigateToProfile, onOpenHelp, isLoggedIn = true }) {
   const { colors } = useTheme();
   const isDark = colors.isDark;
   const { t } = useLanguage();
+  const [showNetworkHelp, setShowNetworkHelp] = useState(false);
 
   const handleConfirmLogout = () => {
     Alert.alert(
@@ -2102,8 +2104,9 @@ export default function NetworkScreen({ onOpenProfile, onLogout, onNavigateToPro
                 <Text style={[styles.headerTitle, { color: colors.text }]}>{t('networkTab') || 'Network'}</Text>
               </View>
 
-              {/* Ações da Direita: Perfil (se disponível) + Ícone de Desligar / Logout (quando logado) */}
+              {/* Ações da Direita: Ajuda (?) + Perfil (se disponível) + Ícone de Desligar / Logout (quando logado) */}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <HelpIconButton onPress={() => (onOpenHelp ? onOpenHelp() : setShowNetworkHelp(true))} />
                 {onOpenProfile ? (
                   <Pressable
                     onPress={onOpenProfile}
@@ -2155,6 +2158,7 @@ export default function NetworkScreen({ onOpenProfile, onLogout, onNavigateToPro
             </View>
 
             {/* BARRA DE PESQUISA (ARREDONDADA E RESPONSIVA) */}
+            <TourSpot id="net_search">
             <View style={[styles.searchContainer, { backgroundColor: isDark ? 'rgba(0,0,0,0.25)' : '#f1f5f9', borderColor: colors.border }]}>
               <Ionicons name="search" size={16} color={colors.textMuted} style={{ marginLeft: 4 }} />
               <TextInput
@@ -2282,11 +2286,12 @@ export default function NetworkScreen({ onOpenProfile, onLogout, onNavigateToPro
                 </Pressable>
               ) : null}
             </View>
+            </TourSpot>
           </View>
         </View>
 
         {/* INDEX 1: STICKY TAB BAR (FIXA NO TOPO AO ROLAR) */}
-        <View style={[styles.tabBarContainer, { backgroundColor: colors.cardBackground, borderBottomColor: colors.border }]}>
+        <TourSpot id="net_tabs" style={[styles.tabBarContainer, { backgroundColor: colors.cardBackground, borderBottomColor: colors.border }]}>
           <View style={[styles.webContainer, styles.tabBarRow]}>
             {/* 1. Músicos / Usuários */}
             <Pressable
@@ -2416,14 +2421,14 @@ export default function NetworkScreen({ onOpenProfile, onLogout, onNavigateToPro
               </View>
             </Pressable>
           </View>
-        </View>
+        </TourSpot>
 
         {/* INDEX 2: CONTEÚDO DAS ABAS COM TRANSIÇÃO ANIMADA E GESTOS HORIZONTAIS */}
         <Animated.View
           {...panResponder.panHandlers}
           style={{ flex: 1, opacity: tabOpacity, transform: [{ translateX }] }}
         >
-          <View style={[styles.webContainer, { paddingTop: 14 }]}>
+          <TourSpot id="net_feed" style={[styles.webContainer, { paddingTop: 14 }]}>
           {subTab === 'projects' ? (
           /* ── FEED DE ANÚNCIOS ── */
           <View>
@@ -3275,7 +3280,7 @@ export default function NetworkScreen({ onOpenProfile, onLogout, onNavigateToPro
             {renderPagination(musiciansPage, totalMusiciansPages, displayedMusicians.length, musiciansVisibleCount, currentBlockMusicians.length, (p) => handlePageChange('musicians', p))}
           </View>
         )}
-          </View>
+          </TourSpot>
         </Animated.View>
       </ScrollView>
 
@@ -3822,6 +3827,11 @@ export default function NetworkScreen({ onOpenProfile, onLogout, onNavigateToPro
         </KeyboardAvoidingView>
       </Modal>
 
+      <ContextualHelpModal
+        visible={showNetworkHelp}
+        topic="network"
+        onClose={() => setShowNetworkHelp(false)}
+      />
       </View>
   );
 }

@@ -23,6 +23,7 @@ import { useLanguage } from '../hooks/useLanguage';
 import { Ionicons } from '@expo/vector-icons';
 import { DraggableSortableList } from './SetlistModal';
 import PulsingStageButton from './PulsingStageButton';
+import ContextualHelpModal, { HelpIconButton, TourSpot } from './ContextualHelpModal';
 import DateTimePicker from '@react-native-community/datetimepicker';
 
 const { width } = Dimensions.get('window');
@@ -65,6 +66,7 @@ export default function SetlistDetailScreen({
   const { colors } = useTheme();
   const { t, language } = useLanguage();
   const isDark = colors.isDark;
+  const [setlistHelpTopic, setSetlistHelpTopic] = useState(null);
 
   // Form states
   const [name, setName] = useState('');
@@ -80,8 +82,14 @@ export default function SetlistDetailScreen({
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // UI Layers
-  const [showDetailsLayer, setShowDetailsLayer] = useState(false); // Collapsed by default
+  // UI Tabs ('details' = Dados do Evento | 'setlist' = Editar Setlist)
+  const SETLIST_TABS = ['details', 'setlist'];
+  const [activeTab, setActiveTab] = useState('setlist');
+  const activeTabRef = useRef('setlist');
+  activeTabRef.current = activeTab;
+  const tabTranslateX = useRef(new Animated.Value(0)).current;
+  const tabOpacity = useRef(new Animated.Value(1)).current;
+
   const [showSongSelectorModal, setShowSongSelectorModal] = useState(false);
   const [selectedPickerSongIds, setSelectedPickerSongIds] = useState(new Set());
   const [pickerSearch, setPickerSearch] = useState('');
@@ -92,8 +100,171 @@ export default function SetlistDetailScreen({
   const [tempCustomNotes, setTempCustomNotes] = useState('');
   const [tempCustomDuration, setTempCustomDuration] = useState('');
   const [isDraggingActive, setIsDraggingActive] = useState(false);
+  const isDraggingActiveRef = useRef(false);
+  isDraggingActiveRef.current = isDraggingActive;
+  const isTouchingBandCarouselRef = useRef(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
+
+  const handleTabChange = useCallback((nextTabId) => {
+    if (nextTabId === activeTabRef.current) return;
+    const oldIdx = SETLIST_TABS.indexOf(activeTabRef.current);
+    const newIdx = SETLIST_TABS.indexOf(nextTabId);
+    const direction = newIdx > oldIdx ? -1 : 1;
+
+    Animated.parallel([
+      Animated.timing(tabTranslateX, {
+        toValue: direction * 32,
+        duration: 85,
+        useNativeDriver: true,
+      }),
+      Animated.timing(tabOpacity, {
+        toValue: 0.18,
+        duration: 85,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      setActiveTab(nextTabId);
+      tabTranslateX.setValue(-direction * 32);
+      Animated.parallel([
+        Animated.spring(tabTranslateX, {
+          toValue: 0,
+          tension: 80,
+          friction: 11,
+          useNativeDriver: true,
+        }),
+        Animated.timing(tabOpacity, {
+          toValue: 1,
+          duration: 140,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    });
+  }, [tabTranslateX, tabOpacity]);
+
+  const tabSwipePanResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gestureState) => {
+        if (isDraggingActiveRef.current || isTouchingBandCarouselRef.current) return false;
+        return Math.abs(gestureState.dx) > 14 && Math.abs(gestureState.dx) > Math.abs(gestureState.dy) * 1.3;
+      },
+      onMoveShouldSetPanResponderCapture: (_, gestureState) => {
+        if (isDraggingActiveRef.current || isTouchingBandCarouselRef.current) return false;
+        return Math.abs(gestureState.dx) > 18 && Math.abs(gestureState.dx) > Math.abs(gestureState.dy) * 1.35;
+      },
+      onPanResponderTerminationRequest: () => false,
+      onShouldBlockNativeResponder: () => true,
+      onPanResponderGrant: () => {
+        tabTranslateX.stopAnimation();
+        tabOpacity.stopAnimation();
+      },
+      onPanResponderMove: (_, gestureState) => {
+        const curIdx = SETLIST_TABS.indexOf(activeTabRef.current);
+        const isFirst = curIdx === 0 && gestureState.dx > 0;
+        const isLast = curIdx === SETLIST_TABS.length - 1 && gestureState.dx < 0;
+        const damped = isFirst || isLast ? gestureState.dx * 0.22 : gestureState.dx;
+        tabTranslateX.setValue(damped);
+        const dragProgress = Math.min(1, Math.abs(damped) / (width * 0.45));
+        tabOpacity.setValue(Math.max(0.25, 1 - dragProgress * 0.75));
+      },
+      onPanResponderRelease: (_, gestureState) => {
+        const curIdx = SETLIST_TABS.indexOf(activeTabRef.current);
+        const swipeThreshold = 30;
+        const speedThreshold = 0.2;
+
+        if ((gestureState.dx < -swipeThreshold || gestureState.vx < -speedThreshold) && curIdx < SETLIST_TABS.length - 1) {
+          const nextTab = SETLIST_TABS[curIdx + 1];
+          Animated.parallel([
+            Animated.timing(tabTranslateX, {
+              toValue: -width * 0.32,
+              duration: 85,
+              useNativeDriver: true,
+            }),
+            Animated.timing(tabOpacity, {
+              toValue: 0.12,
+              duration: 85,
+              useNativeDriver: true,
+            }),
+          ]).start(() => {
+            setActiveTab(nextTab);
+            tabTranslateX.setValue(width * 0.32);
+            Animated.parallel([
+              Animated.spring(tabTranslateX, {
+                toValue: 0,
+                tension: 85,
+                friction: 12,
+                useNativeDriver: true,
+              }),
+              Animated.timing(tabOpacity, {
+                toValue: 1,
+                duration: 145,
+                useNativeDriver: true,
+              }),
+            ]).start();
+          });
+        } else if ((gestureState.dx > swipeThreshold || gestureState.vx > speedThreshold) && curIdx > 0) {
+          const prevTab = SETLIST_TABS[curIdx - 1];
+          Animated.parallel([
+            Animated.timing(tabTranslateX, {
+              toValue: width * 0.32,
+              duration: 85,
+              useNativeDriver: true,
+            }),
+            Animated.timing(tabOpacity, {
+              toValue: 0.12,
+              duration: 85,
+              useNativeDriver: true,
+            }),
+          ]).start(() => {
+            setActiveTab(prevTab);
+            tabTranslateX.setValue(-width * 0.32);
+            Animated.parallel([
+              Animated.spring(tabTranslateX, {
+                toValue: 0,
+                tension: 85,
+                friction: 12,
+                useNativeDriver: true,
+              }),
+              Animated.timing(tabOpacity, {
+                toValue: 1,
+                duration: 145,
+                useNativeDriver: true,
+              }),
+            ]).start();
+          });
+        } else {
+          Animated.parallel([
+            Animated.spring(tabTranslateX, {
+              toValue: 0,
+              tension: 85,
+              friction: 12,
+              useNativeDriver: true,
+            }),
+            Animated.timing(tabOpacity, {
+              toValue: 1,
+              duration: 130,
+              useNativeDriver: true,
+            }),
+          ]).start();
+        }
+      },
+      onPanResponderTerminate: () => {
+        Animated.parallel([
+          Animated.spring(tabTranslateX, {
+            toValue: 0,
+            tension: 85,
+            friction: 12,
+            useNativeDriver: true,
+          }),
+          Animated.timing(tabOpacity, {
+            toValue: 1,
+            duration: 130,
+            useNativeDriver: true,
+          }),
+        ]).start();
+      },
+    })
+  ).current;
 
   const initialDataRef = useRef(null);
 
@@ -139,7 +310,9 @@ export default function SetlistDetailScreen({
         setNotes(sNotes);
         setIsFavorite(sFav);
         setSelectedSongs(sSongs);
-        setShowDetailsLayer(false); // Closed by default
+        tabTranslateX.setValue(0);
+        tabOpacity.setValue(1);
+        setActiveTab('setlist');
 
         initialDataRef.current = {
           name: sName,
@@ -165,7 +338,9 @@ export default function SetlistDetailScreen({
         setNotes('');
         setIsFavorite(false);
         setSelectedSongs([]);
-        setShowDetailsLayer(false); // Closed by default for all setlists
+        tabTranslateX.setValue(0);
+        tabOpacity.setValue(1);
+        setActiveTab('details');
 
         initialDataRef.current = {
           name: '',
@@ -233,16 +408,17 @@ export default function SetlistDetailScreen({
   const handleSaveInternal = async () => {
     if (!name.trim()) {
       Alert.alert(t('attention'), t('alertSetlistName'));
-      setShowDetailsLayer(true);
+      handleTabChange('details');
       return;
     }
     if (!bandId && bands.length > 0) {
       Alert.alert(t('attention'), t('alertSelectBand'));
-      setShowDetailsLayer(true);
+      handleTabChange('details');
       return;
     }
     if (selectedSongs.length === 0) {
       Alert.alert(t('attention'), t('alertSelectSong'));
+      handleTabChange('setlist');
       return;
     }
 
@@ -634,21 +810,25 @@ export default function SetlistDetailScreen({
         <View style={[styles.headerLayer, { backgroundColor: headerBg }]}>
           {/* Top Controls Row */}
           <View style={styles.headerControlsRow}>
-            {/* Back Button */}
-            <Pressable
-              style={({ pressed }) => [
-                styles.circleActionBtn,
-                { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' },
-                pressed && { opacity: 0.7, transform: [{ scale: 0.92 }] },
-              ]}
-              onPress={handleBackWithCheck}
-              hitSlop={8}
-            >
-              <Ionicons name="arrow-back" size={20} color={colors.text} />
-            </Pressable>
+            {/* Back Button + Help (?) */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.circleActionBtn,
+                  { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' },
+                  pressed && { opacity: 0.7, transform: [{ scale: 0.92 }] },
+                ]}
+                onPress={handleBackWithCheck}
+                hitSlop={8}
+              >
+                <Ionicons name="arrow-back" size={20} color={colors.text} />
+              </Pressable>
+              <HelpIconButton onPress={() => setSetlistHelpTopic('setlistEditor')} />
+            </View>
 
             {/* Right Action Buttons: Save, Share, Word, Delete, Mic (Stage) */}
             <View style={styles.headerActionsRight}>
+              <TourSpot id="set_save" style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               {/* Save */}
               <Pressable
                 style={({ pressed }) => [
@@ -687,7 +867,9 @@ export default function SetlistDetailScreen({
                   <Ionicons name="copy-outline" size={18} color={colors.primary} />
                 </Pressable>
               ) : null}
+              </TourSpot>
 
+              <TourSpot id="set_share_doc" style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               {/* Share */}
               <Pressable
                 style={({ pressed }) => [
@@ -713,6 +895,7 @@ export default function SetlistDetailScreen({
               >
                 <Ionicons name="document-text-outline" size={18} color="#3b82f6" />
               </Pressable>
+              </TourSpot>
 
               {/* Delete (if existing setlist) */}
               {setlist && setlist.id ? (
@@ -735,25 +918,27 @@ export default function SetlistDetailScreen({
               ) : null}
 
               {/* MODO PALCO COM EFEITO PULSANTE */}
-              <PulsingStageButton
-                variant="icon"
-                onPress={() => onStartPerformance && onStartPerformance(getFullSetlistPayload())}
-                color={colors.primary}
-                iconName="mic"
-              />
+              <TourSpot id="set_stage">
+                <PulsingStageButton
+                  variant="icon"
+                  onPress={() => onStartPerformance && onStartPerformance(getFullSetlistPayload())}
+                  color={colors.primary}
+                  iconName="mic"
+                />
+              </TourSpot>
             </View>
           </View>
 
-          {/* Header Event Container: Logo da banda à esquerda em CÍRCULO ocupando 2 linhas + Coluna (Linha 1: Tag de Tipo + Nome do Evento, Linha 2: Tags com primária/secundária) */}
-          <View style={styles.headerEventContainer}>
-            {/* Logo da Banda à esquerda (Círculo) */}
+          {/* Header Event Container: Avatar maior da banda à esquerda + Linha 1 (Nome completo) + Linha 2 (Pílula Show/Ensaio + Metadados) */}
+          <TourSpot id="set_header" style={styles.headerEventContainer}>
+            {/* Logo da Banda à esquerda (Círculo Ampliado 60x60) */}
             <Pressable
-              onPress={() => setShowDetailsLayer(prev => !prev)}
+              onPress={() => handleTabChange('details')}
               style={({ pressed }) => [
                 styles.headerBandLogoBox,
                 {
                   backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
-                  borderColor: isDark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.12)',
+                  borderColor: isDark ? colors.primary + '55' : colors.primary + '40',
                   opacity: pressed ? 0.8 : 1,
                 }
               ]}
@@ -773,15 +958,33 @@ export default function SetlistDetailScreen({
 
             {/* Coluna com as 2 linhas */}
             <View style={styles.headerEventInfoCol}>
-              {/* Linha 1: Tag de Tipo (SHOW/ENSAIO/REPERTÓRIO) NA FRENTE + Nome do Evento */}
+              {/* Linha 1: Espaço total dedicado ao Nome do Evento */}
               <View style={styles.headerEventNameRow}>
+                <TextInput
+                  style={[
+                    styles.headerTitleInlineInput,
+                    { color: colors.text, fontSize: 17.5 }
+                  ]}
+                  value={name}
+                  onChangeText={setName}
+                  placeholder={t('setlistNamePlaceholder') || 'Nome do Evento'}
+                  placeholderTextColor={colors.textMuted}
+                  maxLength={200}
+                  autoComplete="off"
+                  importantForAutofill="no"
+                  textAlign="left"
+                />
+              </View>
+
+              {/* Linha 2: Pílula SHOW/ENSAIO junto com as demais pílulas de metadados */}
+              <View style={styles.headerBadgesRow}>
                 <Pressable
-                  onPress={() => setShowDetailsLayer(prev => !prev)}
+                  onPress={() => handleTabChange('details')}
                   style={[
                     styles.headerTypePill,
                     {
                       backgroundColor: typeColor + '20',
-                      borderColor: typeColor + '40',
+                      borderColor: typeColor + '45',
                     }
                   ]}
                   hitSlop={4}
@@ -796,24 +999,6 @@ export default function SetlistDetailScreen({
                   </Text>
                 </Pressable>
 
-                <TextInput
-                  style={[
-                    styles.headerTitleInlineInput,
-                    { color: colors.text, fontSize: 16 }
-                  ]}
-                  value={name}
-                  onChangeText={setName}
-                  placeholder={t('setlistNamePlaceholder') || 'Nome do Evento'}
-                  placeholderTextColor={colors.textMuted}
-                  maxLength={200}
-                  autoComplete="off"
-                  importantForAutofill="no"
-                  textAlign="left"
-                />
-              </View>
-
-              {/* Linha 2: Tags Abaixo (Cores Primária e Secundária) */}
-              <View style={styles.headerBadgesRow}>
                 {/* Tag de Músicas: SÓ O ÍCONE E O NÚMERO (Cor Primária) */}
                 <View style={[styles.headerMetaBadge, { backgroundColor: colors.primary + '18', borderColor: colors.primary + '35' }]}>
                   <Ionicons name="musical-notes" size={11} color={colors.primary} />
@@ -863,46 +1048,151 @@ export default function SetlistDetailScreen({
                 ) : null}
               </View>
             </View>
-          </View>
+          </TourSpot>
         </View>
 
         {/* ========================================================
-            CAMADA 2: DETALHES (ESCURECIDO, EXPANSÍVEL COM SETINHA v)
-            Tipo de evento, Banda, Data, Local, Cachê, Observações
+            BARRA DE 2 ABAS LADO A LADO (ESTILO PÁGINA DA BANDA COM SWIPE)
+            Aba 1: Dados do Evento | Aba 2: Editar Setlist
            ======================================================== */}
-        <View style={[styles.detailsLayer, { backgroundColor: detailsBg }]}>
-          {/* Toggle Button */}
+        <TourSpot
+          id="set_tabs"
+          style={[
+            styles.setlistTabBarContainer,
+            {
+              backgroundColor: isDark ? '#0b101d' : '#f1f5f9',
+              borderBottomColor: colors.border,
+            },
+          ]}
+        >
           <Pressable
-            style={({ pressed }) => [
-              styles.detailsToggleBar,
-              pressed && { opacity: 0.8 },
+            onPress={() => handleTabChange('details')}
+            style={[
+              styles.setlistTabItem,
+              activeTab === 'details' && [styles.setlistTabItemActive, { borderBottomColor: colors.primary }],
             ]}
-            onPress={() => setShowDetailsLayer(!showDetailsLayer)}
           >
-            <View style={styles.detailsToggleLeft}>
-              <Ionicons
-                name={showDetailsLayer ? 'chevron-up' : 'chevron-down'}
-                size={16}
-                color={colors.primary}
-              />
-              <Text style={[styles.detailsToggleTitle, { color: colors.text }]}>
-                {t('setlistTabDetails')}
+            <Ionicons
+              name={activeTab === 'details' ? 'calendar' : 'calendar-outline'}
+              size={16}
+              color={activeTab === 'details' ? colors.primary : colors.textMuted}
+            />
+            <Text
+              style={[
+                styles.setlistTabLabel,
+                {
+                  color: activeTab === 'details' ? colors.primary : colors.textMuted,
+                  fontWeight: activeTab === 'details' ? '900' : '700',
+                },
+              ]}
+              numberOfLines={1}
+            >
+              {t('setlistTabDetails') || 'DADOS DO EVENTO'}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => handleTabChange('setlist')}
+            style={[
+              styles.setlistTabItem,
+              activeTab === 'setlist' && [styles.setlistTabItemActive, { borderBottomColor: colors.primary }],
+            ]}
+          >
+            <Ionicons
+              name={activeTab === 'setlist' ? 'musical-notes' : 'musical-notes-outline'}
+              size={16}
+              color={activeTab === 'setlist' ? colors.primary : colors.textMuted}
+            />
+            <Text
+              style={[
+                styles.setlistTabLabel,
+                {
+                  color: activeTab === 'setlist' ? colors.primary : colors.textMuted,
+                  fontWeight: activeTab === 'setlist' ? '900' : '700',
+                },
+              ]}
+              numberOfLines={1}
+            >
+              {language === 'en' ? 'EDIT SETLIST' : 'EDITAR SETLIST'}
+            </Text>
+            <View
+              style={[
+                styles.setlistTabBadge,
+                {
+                  backgroundColor:
+                    activeTab === 'setlist'
+                      ? colors.primary
+                      : isDark
+                      ? 'rgba(255,255,255,0.1)'
+                      : 'rgba(0,0,0,0.08)',
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.setlistTabBadgeText,
+                  { color: activeTab === 'setlist' ? '#ffffff' : colors.textMuted },
+                ]}
+              >
+                {totalRealSongsCount}
               </Text>
             </View>
           </Pressable>
+        </TourSpot>
 
-          {/* Collapsible Details Content (Expandido completo sem rolagem interna) */}
-          {showDetailsLayer && (
-            <View style={styles.detailsForm}>
-                {/* Row 1: Tipo do Setlist */}
-                <View style={{ marginBottom: 10 }}>
+        {/* ========================================================
+            CONTEÚDO DESLIZÁVEL DAS ABAS (PUXAR PRO LADO PARA ALTERNAR)
+           ======================================================== */}
+        <Animated.View
+          style={{
+            flex: 1,
+            opacity: tabOpacity,
+            transform: [{ translateX: tabTranslateX }],
+          }}
+          {...tabSwipePanResponder.panHandlers}
+        >
+          {activeTab === 'details' ? (
+            /* ABA 1: FORMULÁRIO COMPLETO DE DADOS DO EVENTO */
+            <ScrollView
+              style={{ flex: 1 }}
+              contentContainerStyle={styles.detailsTabScrollContent}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+            >
+              <View style={[styles.detailsCardPanel, { backgroundColor: editorBg }]}>
+                {/* Nome do Evento */}
+                <View style={styles.formFieldGroup}>
+                  <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>
+                    {language === 'en' ? 'EVENT NAME' : language === 'es' ? 'NOMBRE DEL EVENTO' : 'NOME DO EVENTO'}
+                  </Text>
+                  <TextInput
+                    style={[
+                      styles.spaciousInput,
+                      {
+                        backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.035)',
+                        borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                        color: colors.inputText,
+                      },
+                    ]}
+                    value={name}
+                    onChangeText={setName}
+                    placeholder={t('setlistNamePlaceholder') || 'Nome do Evento'}
+                    placeholderTextColor={colors.textMuted}
+                    maxLength={200}
+                    autoComplete="off"
+                    importantForAutofill="no"
+                  />
+                </View>
+
+                {/* Tipo do Evento */}
+                <View style={styles.formFieldGroup}>
                   <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>
                     {t('typeText')}
                   </Text>
                   <View style={styles.pillSelectorRow}>
                     {[
                       { key: 'show', label: t('show'), icon: 'mic-outline' },
-                      { key: 'ensaio', label: t('rehearsal'), icon: 'musical-notes-outline' }
+                      { key: 'ensaio', label: t('rehearsal'), icon: 'musical-notes-outline' },
                     ].map((item) => {
                       const isSelected = type === item.key;
                       const itemColor = getTypeColor(item.key);
@@ -910,11 +1200,18 @@ export default function SetlistDetailScreen({
                         <Pressable
                           key={item.key}
                           style={({ pressed }) => [
-                            styles.pillOptionBtn,
+                            styles.pillOptionBtnWide,
                             {
                               backgroundColor: isSelected
                                 ? itemColor
-                                : (isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)'),
+                                : isDark
+                                ? 'rgba(255,255,255,0.05)'
+                                : 'rgba(0,0,0,0.04)',
+                              borderColor: isSelected
+                                ? itemColor
+                                : isDark
+                                ? 'rgba(255,255,255,0.1)'
+                                : 'rgba(0,0,0,0.08)',
                             },
                             pressed && { opacity: 0.8 },
                           ]}
@@ -922,13 +1219,16 @@ export default function SetlistDetailScreen({
                         >
                           <Ionicons
                             name={item.icon}
-                            size={13}
+                            size={15}
                             color={isSelected ? '#ffffff' : colors.textMuted}
                           />
                           <Text
                             style={[
                               styles.pillOptionText,
-                              { color: isSelected ? '#ffffff' : colors.textMuted, fontWeight: isSelected ? '800' : '600' }
+                              {
+                                color: isSelected ? '#ffffff' : colors.textMuted,
+                                fontWeight: isSelected ? '900' : '700',
+                              },
                             ]}
                           >
                             {item.label}
@@ -939,16 +1239,37 @@ export default function SetlistDetailScreen({
                   </View>
                 </View>
 
-                {/* Row 2: Banda Vinculada */}
+                {/* Banda Vinculada: Carrossel Horizontal somente com Círculos + Nome Menor Embaixo */}
                 {bands.length > 0 && (
-                  <View style={{ marginBottom: 10 }}>
+                  <View
+                    style={styles.formFieldGroup}
+                    onTouchStart={() => {
+                      isTouchingBandCarouselRef.current = true;
+                    }}
+                    onTouchEnd={() => {
+                      isTouchingBandCarouselRef.current = false;
+                    }}
+                    onTouchCancel={() => {
+                      isTouchingBandCarouselRef.current = false;
+                    }}
+                  >
                     <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>
                       {t('band')}
                     </Text>
                     <ScrollView
                       horizontal
                       showsHorizontalScrollIndicator={false}
-                      contentContainerStyle={{ gap: 6, paddingVertical: 2 }}
+                      nestedScrollEnabled={true}
+                      contentContainerStyle={styles.bandCarouselContent}
+                      onScrollBeginDrag={() => {
+                        isTouchingBandCarouselRef.current = true;
+                      }}
+                      onScrollEndDrag={() => {
+                        isTouchingBandCarouselRef.current = false;
+                      }}
+                      onMomentumScrollEnd={() => {
+                        isTouchingBandCarouselRef.current = false;
+                      }}
                     >
                       {bands.map((b) => {
                         const isSelected = String(bandId) === String(b.id);
@@ -956,26 +1277,49 @@ export default function SetlistDetailScreen({
                           <Pressable
                             key={b.id}
                             style={({ pressed }) => [
-                              styles.pillOptionBtn,
-                              {
-                                backgroundColor: isSelected
-                                  ? colors.secondary
-                                  : (isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)'),
-                              },
-                              pressed && { opacity: 0.8 },
+                              styles.bandAvatarOnlyItem,
+                              { opacity: pressed ? 0.78 : isSelected ? 1 : 0.65 },
                             ]}
                             onPress={() => setBandId(b.id)}
                           >
-                            <Ionicons
-                              name="people-outline"
-                              size={13}
-                              color={isSelected ? '#ffffff' : colors.textMuted}
-                            />
+                            <View style={styles.bandAvatarCircleWrap}>
+                              <View
+                                style={[
+                                  styles.bandAvatarCircle,
+                                  {
+                                    borderColor: isSelected
+                                      ? colors.primary
+                                      : isDark
+                                      ? 'rgba(255,255,255,0.18)'
+                                      : 'rgba(0,0,0,0.12)',
+                                    borderWidth: isSelected ? 2.5 : 1.3,
+                                    backgroundColor: colors.primary + '18',
+                                  },
+                                ]}
+                              >
+                                {b.imageUri ? (
+                                  <Image source={{ uri: b.imageUri }} style={styles.bandAvatarImg} />
+                                ) : (
+                                  <Text style={[styles.bandAvatarInitials, { color: colors.primary }]}>
+                                    {getBandInitials(b.name)}
+                                  </Text>
+                                )}
+                              </View>
+                              {isSelected && (
+                                <View style={[styles.bandAvatarCheckBadge, { backgroundColor: colors.primary, borderColor: editorBg }]}>
+                                  <Ionicons name="checkmark" size={10} color="#ffffff" />
+                                </View>
+                              )}
+                            </View>
                             <Text
                               style={[
-                                styles.pillOptionText,
-                                { color: isSelected ? '#ffffff' : colors.textMuted, fontWeight: isSelected ? '800' : '600' }
+                                styles.bandAvatarName,
+                                {
+                                  color: isSelected ? colors.primary : colors.textMuted,
+                                  fontWeight: isSelected ? '900' : '700',
+                                },
                               ]}
+                              numberOfLines={1}
                             >
                               {b.name}
                             </Text>
@@ -986,8 +1330,8 @@ export default function SetlistDetailScreen({
                   </View>
                 )}
 
-                {/* Row 3: Data & Horário */}
-                <View style={styles.formTwoColumns}>
+                {/* Data & Horário */}
+                <View style={[styles.formTwoColumns, styles.formFieldGroup]}>
                   <View style={{ flex: 1.1 }}>
                     <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>
                       {t('dateLabel')}
@@ -995,18 +1339,25 @@ export default function SetlistDetailScreen({
                     <Pressable
                       onPress={() => setShowDatePicker(true)}
                       style={({ pressed }) => [
-                        styles.cleanInput,
+                        styles.spaciousInput,
                         {
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
+                          backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.035)',
+                          borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
                           flexDirection: 'row',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          opacity: pressed ? 0.7 : 1
-                        }
+                          opacity: pressed ? 0.75 : 1,
+                        },
                       ]}
                     >
-                      <Text style={{ color: date ? colors.inputText : colors.textMuted, fontSize: 13, fontWeight: date ? '600' : '400' }}>
-                        {date || ''}
+                      <Text
+                        style={{
+                          color: date ? colors.inputText : colors.textMuted,
+                          fontSize: 13.5,
+                          fontWeight: date ? '700' : '500',
+                        }}
+                      >
+                        {date || (language === 'en' ? 'Select date' : 'Selecionar')}
                       </Text>
                       <Ionicons name="calendar-outline" size={16} color={colors.primary} />
                     </Pressable>
@@ -1015,10 +1366,10 @@ export default function SetlistDetailScreen({
                       <DateTimePicker
                         value={(() => {
                           if (date && date.includes('-')) {
-                            const [y, m, d] = date.split('-').map(n => parseInt(n, 10));
+                            const [y, m, d] = date.split('-').map((n) => parseInt(n, 10));
                             if (y && m && d) return new Date(y, m - 1, d);
                           } else if (date && date.includes('/')) {
-                            const parts = date.split('/').map(n => parseInt(n, 10));
+                            const parts = date.split('/').map((n) => parseInt(n, 10));
                             if (parts.length === 3) {
                               const [d, m, y] = parts;
                               const fullY = y < 100 ? 2000 + y : y;
@@ -1049,23 +1400,30 @@ export default function SetlistDetailScreen({
                     <Pressable
                       onPress={() => setShowTimePicker(true)}
                       style={({ pressed }) => [
-                        styles.cleanInput,
+                        styles.spaciousInput,
                         {
-                          backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
+                          backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.035)',
+                          borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
                           flexDirection: 'row',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          opacity: pressed ? 0.7 : 1
-                        }
+                          opacity: pressed ? 0.75 : 1,
+                        },
                       ]}
                     >
-                      <Text style={{ color: time ? colors.inputText : colors.textMuted, fontSize: 13, fontWeight: time ? '600' : '400' }}>
+                      <Text
+                        style={{
+                          color: time ? colors.inputText : colors.textMuted,
+                          fontSize: 13.5,
+                          fontWeight: time ? '700' : '500',
+                        }}
+                      >
                         {time || (t('timePlaceholder') || '--:--')}
                       </Text>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                         {time ? (
                           <Pressable hitSlop={6} onPress={(e) => { e.stopPropagation(); setTime(''); }}>
-                            <Ionicons name="close-circle" size={14} color={colors.textMuted} />
+                            <Ionicons name="close-circle" size={15} color={colors.textMuted} />
                           </Pressable>
                         ) : null}
                         <Ionicons name="time-outline" size={16} color={colors.primary} />
@@ -1076,7 +1434,7 @@ export default function SetlistDetailScreen({
                       <DateTimePicker
                         value={(() => {
                           if (time && time.includes(':')) {
-                            const [h, m] = time.split(':').map(n => parseInt(n, 10));
+                            const [h, m] = time.split(':').map((n) => parseInt(n, 10));
                             const d = new Date();
                             d.setHours(h || 0, m || 0, 0, 0);
                             return d;
@@ -1102,14 +1460,18 @@ export default function SetlistDetailScreen({
                 </View>
 
                 {/* Local */}
-                <View style={{ marginTop: 10 }}>
+                <View style={styles.formFieldGroup}>
                   <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>
                     {t('localLabel')}
                   </Text>
                   <TextInput
                     style={[
-                      styles.cleanInput,
-                      { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)', color: colors.inputText }
+                      styles.spaciousInput,
+                      {
+                        backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.035)',
+                        borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                        color: colors.inputText,
+                      },
                     ]}
                     value={local}
                     onChangeText={setLocal}
@@ -1121,144 +1483,199 @@ export default function SetlistDetailScreen({
                   />
                 </View>
 
-                {/* Row 4: Cachê & Observações */}
-                <View style={styles.formTwoColumns}>
-                  {type === 'show' && (
-                    <View style={{ flex: 0.9 }}>
-                      <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>
-                        {t('cacheLabel')}
-                      </Text>
-                      <TextInput
-                        style={[
-                          styles.cleanInput,
-                          { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)', color: colors.inputText }
-                        ]}
-                        value={cachê}
-                        onChangeText={setCachê}
-                        placeholder=""
-                        placeholderTextColor={colors.textMuted}
-                        keyboardType="numeric"
-                        maxLength={20}
-                        autoComplete="off"
-                        importantForAutofill="no"
-                      />
-                    </View>
-                  )}
-
-                  <View style={{ flex: 1.5 }}>
+                {/* Cachê (apenas Show) */}
+                {type === 'show' && (
+                  <View style={styles.formFieldGroup}>
                     <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>
-                      {t('notesLabel')}
+                      {t('cacheLabel') || t('cachêLabel') || 'CACHÊ'}
                     </Text>
                     <TextInput
                       style={[
-                        styles.cleanInput,
-                        { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)', color: colors.inputText }
+                        styles.spaciousInput,
+                        {
+                          backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.035)',
+                          borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                          color: colors.inputText,
+                        },
                       ]}
-                      value={notes}
-                      onChangeText={setNotes}
+                      value={cachê}
+                      onChangeText={setCachê}
                       placeholder=""
                       placeholderTextColor={colors.textMuted}
-                      maxLength={1000}
+                      keyboardType="numeric"
+                      maxLength={20}
                       autoComplete="off"
                       importantForAutofill="no"
                     />
                   </View>
-                </View>
-              </View>
-          )}
-        </View>
+                )}
 
-        {/* ========================================================
-            CAMADA 3: ROTEIRO & MÚSICAS (DRAG AND DROP, PAUSAS, NOTAS)
-           ======================================================== */}
-        <View style={[styles.editorLayer, { backgroundColor: editorBg }]}>
-          {/* Roteiro Action Bar: + MÚSICAS, + PAUSA, + ANOTAÇÃO */}
-          <View style={styles.roteiroActionBar}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.roteiroBtn,
-                { backgroundColor: colors.primary },
-                pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] }
-              ]}
-              onPress={handleOpenPicker}
-            >
-              <Ionicons name="add-circle-outline" size={15} color="#fff" />
-              <Text style={styles.roteiroBtnText}>
-                {t('song')}
-              </Text>
-            </Pressable>
-
-            <Pressable
-              style={({ pressed }) => [
-                styles.roteiroBtn,
-                { backgroundColor: colors.primary + '18', borderColor: colors.primary + '35', borderWidth: 1 },
-                pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] }
-              ]}
-              onPress={handleAddPause}
-            >
-              <Ionicons name="pause-outline" size={15} color={colors.primary} />
-              <Text style={[styles.roteiroBtnText, { color: colors.primary }]}>
-                {t('pause')}
-              </Text>
-            </Pressable>
-
-            <Pressable
-              style={({ pressed }) => [
-                styles.roteiroBtn,
-                { backgroundColor: colors.secondary + '18', borderColor: colors.secondary + '35', borderWidth: 1 },
-                pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] }
-              ]}
-              onPress={handleAddNote}
-            >
-              <Ionicons name="document-text-outline" size={15} color={colors.secondary} />
-              <Text style={[styles.roteiroBtnText, { color: colors.secondary }]}>
-                {t('note')}
-              </Text>
-            </Pressable>
-          </View>
-
-          {/* List of Sortable Songs / Pauses / Notes */}
-          <ScrollView
-            style={styles.roteiroScrollView}
-            contentContainerStyle={styles.roteiroContentContainer}
-            scrollEnabled={!isDraggingActive}
-            showsVerticalScrollIndicator={!isDraggingActive}
-            keyboardShouldPersistTaps="handled"
-          >
-            {orderedSongs.length === 0 ? (
-              <View style={styles.emptyRoteiroContainer}>
-                <Ionicons name="musical-notes-outline" size={38} color={colors.textMuted} style={{ opacity: 0.5, marginBottom: 8 }} />
-                <Text style={[styles.emptyRoteiroText, { color: colors.textMuted }]}>
-                  {t('noSongsInSetlistYet')}
-                </Text>
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.emptyAddBtn,
-                    { backgroundColor: colors.primary + '18' },
-                    pressed && { opacity: 0.7 }
-                  ]}
-                  onPress={handleOpenPicker}
-                >
-                  <Ionicons name="add" size={16} color={colors.primary} />
-                  <Text style={{ fontSize: 12.5, fontWeight: '800', color: colors.primary }}>
-                    {t('addFirstSong')}
+                {/* Observações */}
+                <View style={styles.formFieldGroup}>
+                  <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>
+                    {t('notesLabel')}
                   </Text>
+                  <TextInput
+                    style={[
+                      styles.spaciousInput,
+                      {
+                        backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.035)',
+                        borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                        color: colors.inputText,
+                        minHeight: 82,
+                        textAlignVertical: 'top',
+                        paddingTop: 10,
+                      },
+                    ]}
+                    value={notes}
+                    onChangeText={setNotes}
+                    placeholder=""
+                    placeholderTextColor={colors.textMuted}
+                    multiline
+                    maxLength={1000}
+                    autoComplete="off"
+                    importantForAutofill="no"
+                  />
+                </View>
+
+                {/* Atalho para ir para a aba Editar Setlist */}
+                <Pressable
+                  onPress={() => handleTabChange('setlist')}
+                  style={({ pressed }) => [
+                    styles.goToSetlistTabBtn,
+                    {
+                      backgroundColor: colors.primary + '18',
+                      borderColor: colors.primary + '45',
+                      opacity: pressed ? 0.8 : 1,
+                    },
+                  ]}
+                >
+                  <Ionicons name="musical-notes-outline" size={16} color={colors.primary} />
+                  <Text style={{ fontSize: 13, fontWeight: '900', color: colors.primary }}>
+                    {language === 'en'
+                      ? 'Go to Edit Setlist'
+                      : language === 'es'
+                      ? 'Ir a Editar Setlist'
+                      : 'Ir para Editar Setlist'}
+                  </Text>
+                  <Ionicons name="arrow-forward" size={15} color={colors.primary} />
                 </Pressable>
               </View>
-            ) : (
-              <DraggableSortableList
-                songs={orderedSongs}
-                onReorder={handleReorderSongs}
-                onRemove={removeSongByIndex}
-                onEditCustomItem={handleOpenCustomItemEditor}
-                onEditSong={onEditSong}
-                colors={colors}
-                t={t}
-                onDragStateChange={setIsDraggingActive}
-              />
-            )}
-          </ScrollView>
-        </View>
+            </ScrollView>
+          ) : (
+            /* ABA 2: ROTEIRO & MÚSICAS (+ Música, + Pausa, + Anotação + Ajuda (?)) */
+            <View style={[styles.editorLayer, { backgroundColor: editorBg }]}>
+              {/* Roteiro Action Bar: + Música, + Pausa, + Anotação, (?) */}
+              <View style={styles.roteiroActionBar}>
+                <TourSpot id="set_btn_song" style={{ flex: 1 }}>
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.roteiroBtn,
+                      { backgroundColor: colors.primary },
+                      pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] },
+                    ]}
+                    onPress={handleOpenPicker}
+                  >
+                    <Text style={styles.roteiroBtnText} numberOfLines={1}>
+                      {`+ ${t('song') || 'Música'}`}
+                    </Text>
+                  </Pressable>
+                </TourSpot>
+
+                <TourSpot id="set_btn_pause" style={{ flex: 1 }}>
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.roteiroBtn,
+                      {
+                        backgroundColor: colors.primary + '18',
+                        borderColor: colors.primary + '38',
+                        borderWidth: 1,
+                      },
+                      pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] },
+                    ]}
+                    onPress={handleAddPause}
+                  >
+                    <Text style={[styles.roteiroBtnText, { color: colors.primary }]} numberOfLines={1}>
+                      {language === 'en' ? '+ Pause' : '+ Pausa'}
+                    </Text>
+                  </Pressable>
+                </TourSpot>
+
+                <TourSpot id="set_btn_note" style={{ flex: 1 }}>
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.roteiroBtn,
+                      {
+                        backgroundColor: colors.secondary + '18',
+                        borderColor: colors.secondary + '38',
+                        borderWidth: 1,
+                      },
+                      pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] },
+                    ]}
+                    onPress={handleAddNote}
+                  >
+                    <Text style={[styles.roteiroBtnText, { color: colors.secondary }]} numberOfLines={1}>
+                      {language === 'en' ? '+ Note' : language === 'es' ? '+ Anotación' : '+ Anotação'}
+                    </Text>
+                  </Pressable>
+                </TourSpot>
+
+                <HelpIconButton
+                  onPress={() => setSetlistHelpTopic('setlistPlaylist')}
+                  style={{ width: 38, height: 38, borderRadius: 12 }}
+                />
+              </View>
+
+              {/* List of Sortable Songs / Pauses / Notes */}
+              <TourSpot id="set_playlist_area" style={{ flex: 1 }}>
+              <ScrollView
+                style={styles.roteiroScrollView}
+                contentContainerStyle={styles.roteiroContentContainer}
+                scrollEnabled={!isDraggingActive}
+                showsVerticalScrollIndicator={!isDraggingActive}
+                keyboardShouldPersistTaps="handled"
+              >
+                {orderedSongs.length === 0 ? (
+                  <View style={styles.emptyRoteiroContainer}>
+                    <Ionicons
+                      name="musical-notes-outline"
+                      size={38}
+                      color={colors.textMuted}
+                      style={{ opacity: 0.5, marginBottom: 8 }}
+                    />
+                    <Text style={[styles.emptyRoteiroText, { color: colors.textMuted }]}>
+                      {t('noSongsInSetlistYet')}
+                    </Text>
+                    <Pressable
+                      style={({ pressed }) => [
+                        styles.emptyAddBtn,
+                        { backgroundColor: colors.primary + '18' },
+                        pressed && { opacity: 0.7 },
+                      ]}
+                      onPress={handleOpenPicker}
+                    >
+                      <Text style={{ fontSize: 12.5, fontWeight: '900', color: colors.primary }}>
+                        {`+ ${t('song') || 'Música'}`}
+                      </Text>
+                    </Pressable>
+                  </View>
+                ) : (
+                  <DraggableSortableList
+                    songs={orderedSongs}
+                    onReorder={handleReorderSongs}
+                    onRemove={removeSongByIndex}
+                    onEditCustomItem={handleOpenCustomItemEditor}
+                    onEditSong={onEditSong}
+                    colors={colors}
+                    t={t}
+                    onDragStateChange={setIsDraggingActive}
+                  />
+                )}
+              </ScrollView>
+              </TourSpot>
+            </View>
+          )}
+        </Animated.View>
 
         {/* Modal: Song Picker (Multi-seleção com Busca e Filtros) */}
         <Modal
@@ -1506,6 +1923,11 @@ export default function SetlistDetailScreen({
             </KeyboardAvoidingView>
           </Modal>
         )}
+        <ContextualHelpModal
+          visible={!!setlistHelpTopic}
+          topic={setlistHelpTopic}
+          onClose={() => setSetlistHelpTopic(null)}
+        />
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -1520,15 +1942,13 @@ const styles = StyleSheet.create({
   headerLayer: {
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 24) + 12 : (Platform.OS === 'ios' ? 56 : 12),
     paddingHorizontal: 16,
-    paddingBottom: 8,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
+    paddingBottom: 10,
     zIndex: 10,
-    elevation: 6,
+    elevation: 4,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.18,
+    shadowRadius: 6,
   },
   headerControlsRow: {
     flexDirection: 'row',
@@ -1551,14 +1971,14 @@ const styles = StyleSheet.create({
   headerEventContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 6,
-    gap: 12,
+    paddingHorizontal: 4,
+    gap: 13,
   },
   headerBandLogoBox: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: 1.5,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    borderWidth: 2,
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1566,23 +1986,23 @@ const styles = StyleSheet.create({
   headerBandLogoImg: {
     width: '100%',
     height: '100%',
-    borderRadius: 24,
+    borderRadius: 36,
   },
   headerBandLogoPlaceholder: {
     width: '100%',
     height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 24,
+    borderRadius: 36,
   },
   headerBandLogoInitial: {
-    fontSize: 18,
+    fontSize: 25,
     fontWeight: '900',
   },
   headerEventInfoCol: {
     flex: 1,
     justifyContent: 'center',
-    gap: 4,
+    gap: 5,
   },
   headerEventNameRow: {
     flexDirection: 'row',
@@ -1633,69 +2053,155 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
 
-  // ===== LAYER 2: DETAILS =====
-  detailsLayer: {
-    marginHorizontal: 10,
-    marginTop: 8,
+  // ===== 2-TAB BAR & DETAILS TAB =====
+  setlistTabBarContainer: {
+    flexDirection: 'row',
+    height: 46,
+    borderBottomWidth: 1,
+    zIndex: 9,
+  },
+  setlistTabItem: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    height: 46,
+    borderBottomWidth: 3,
+    borderBottomColor: 'transparent',
+    paddingHorizontal: 8,
+  },
+  setlistTabItemActive: {
+    borderBottomWidth: 3,
+  },
+  setlistTabLabel: {
+    fontSize: 12,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
+  },
+  setlistTabBadge: {
+    minWidth: 20,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  setlistTabBadgeText: {
+    fontSize: 10.5,
+    fontWeight: '900',
+  },
+  detailsTabScrollContent: {
+    paddingHorizontal: 12,
+    paddingTop: 12,
+    paddingBottom: Platform.OS === 'ios' ? 54 : 64,
+  },
+  detailsCardPanel: {
     borderRadius: 18,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
+    padding: 16,
   },
-  detailsToggleBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  detailsToggleLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  detailsToggleTitle: {
-    fontSize: 13,
-    fontWeight: '800',
-    letterSpacing: 0.2,
-  },
-  detailsContentScroll: {
-    maxHeight: 220,
-  },
-  detailsForm: {
-    paddingHorizontal: 14,
-    paddingBottom: 12,
+  formFieldGroup: {
+    marginBottom: 14,
   },
   fieldLabel: {
-    fontSize: 10,
+    fontSize: 10.5,
     fontWeight: '900',
     letterSpacing: 0.8,
-    marginBottom: 4,
+    marginBottom: 6,
+    textTransform: 'uppercase',
   },
   pillSelectorRow: {
     flexDirection: 'row',
+    gap: 10,
+  },
+  pillOptionBtnWide: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  bandCarouselContent: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 14,
+    paddingVertical: 4,
+    paddingHorizontal: 2,
+  },
+  bandAvatarOnlyItem: {
+    width: 64,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    gap: 5,
+  },
+  bandAvatarCircleWrap: {
+    position: 'relative',
+    width: 52,
+    height: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bandAvatarCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bandAvatarImg: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 26,
+  },
+  bandAvatarInitials: {
+    fontSize: 17,
+    fontWeight: '900',
+  },
+  bandAvatarCheckBadge: {
+    position: 'absolute',
+    bottom: -1,
+    right: -1,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 1.8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bandAvatarName: {
+    fontSize: 9,
+    textAlign: 'center',
+    width: '100%',
+    letterSpacing: 0.1,
   },
   pillOptionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    marginHorizontal: 2,
+    paddingVertical: 9,
+    paddingHorizontal: 13,
     borderRadius: 10,
   },
   pillOptionText: {
-    fontSize: 11.5,
+    fontSize: 12,
   },
   formTwoColumns: {
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: 8,
+    gap: 10,
+  },
+  spaciousInput: {
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    borderRadius: 12,
+    borderWidth: 1,
+    fontSize: 13.5,
+    fontWeight: '600',
   },
   cleanInput: {
     paddingHorizontal: 12,
@@ -1704,35 +2210,47 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
   },
+  goToSetlistTabBtn: {
+    marginTop: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 13,
+    borderRadius: 12,
+    borderWidth: 1.2,
+  },
 
   // ===== LAYER 3: ROTEIRO & EDITOR =====
   editorLayer: {
     flex: 1,
     marginHorizontal: 10,
-    marginTop: 8,
+    marginTop: 10,
     marginBottom: Platform.OS === 'ios' ? 36 : 48,
     borderRadius: 18,
     overflow: 'hidden',
   },
   roteiroActionBar: {
     flexDirection: 'row',
+    alignItems: 'center',
     padding: 8,
     gap: 6,
   },
   roteiroBtn: {
-    flex: 1,
+    width: '100%',
+    height: 38,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
-    paddingVertical: 9,
+    gap: 4,
+    paddingHorizontal: 6,
     borderRadius: 12,
   },
   roteiroBtnText: {
     color: '#fff',
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: '900',
-    letterSpacing: 0.3,
+    letterSpacing: 0.2,
   },
   roteiroScrollView: {
     flex: 1,
