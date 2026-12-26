@@ -5,10 +5,6 @@
       "rewrite": "/en/index.html"
     },
     {
-      "route": "/en/",
-      "rewrite": "/en/index.html"
-    },
-    {
       "route": "/en/index.html",
       "rewrite": "/en/index.html"
     },
